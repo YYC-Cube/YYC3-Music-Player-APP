@@ -75,7 +75,16 @@ complexity: basic
 | `tests/browser/controls.spec.ts` | 焦点断言改为键盘流程（Enter/Escape + 菜单隐藏与焦点恢复显式等待），移除超时的鼠标点击断言 | 同上 |
 | `public/yyc3-family.png`、`public/yyc3-dong-music.png` | 新增图资 | 尺寸已核（原尺寸展示） |
 
-## 六、遗留问题
+## 六、漏洞扫描与远程同步（2026-12-18 补记）
+
+1. `pnpm audit`：发现 15 项（1 critical cross-spawn、3 high source-map-js/cross-spawn、8 moderate fast-uri/glob/minimatch/terser/semver/serialize-javascript、3 low），全部位于 `vite-plugin-pwa → workbox-build` 构建链的传递依赖；运行时依赖（react/idb/radix 等）无风险。
+2. 修复：`package.json` 新增 `pnpm.overrides`（11 条范围限定，按 audit 建议版本），`pnpm install` 后复审计 **0 漏洞**；`pnpm-workspace.yaml` 由 pnpm 自动生成用于存放 overrides。
+3. 修复后全套复验：tsc ✅ · Vitest 20/20 ✅ · build ✅ · build:lib ✅ · 浏览器测试 20 通过/1 跳过 ✅。
+4. `.gitignore` 修正：`logs/` → `/logs/` + `!docs/logs/`，会话日志不再被误忽略。
+5. 提交同步：`0b38e43` 提交（18 文件，+846/−289）并推送至 `origin/main`（`2a11f9a..0b38e43`）；GitHub 推送时的"13 vulnerabilities"提示为旧 lockfile 缓存扫描，Dependabot 将随新 lockfile 重新评估。
+6. 仓库标签/关键词索引已生成：`YYC3-团队文档-logo图资/docs/YYC3-仓库标签-关键词索引.md`（44 仓库 GitHub Topics + 中文关键词；音乐项目 9 个标记 🎵；`yyc3-logo-purple` 未登记差异已记录）。
+
+## 七、遗留问题
 
 1. 远程 CI 需推送后确认首次运行结果；如浏览器测试在 ubuntu runner 上失败，按报告 artifact 定位。
 2. 测试覆盖率维度：`vitest` 未配置 coverage（缺 `@vitest/coverage-v8`），建议下一轮补覆盖率门禁。
