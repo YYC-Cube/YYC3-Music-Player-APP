@@ -31,8 +31,8 @@ jobs:
       - name: Type check
         run: pnpm exec tsc --noEmit
 
-      - name: Unit tests (Vitest)
-        run: pnpm run test
+      - name: Unit tests with coverage gate
+        run: pnpm run test:coverage
 
       - name: Production build (PWA)
         run: pnpm run build

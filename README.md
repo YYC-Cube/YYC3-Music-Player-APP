@@ -12,8 +12,10 @@
 
 **English** | [中文](#中文)
 
+[![CI](https://github.com/YYC-Cube/YYC3-Music-Player-APP/actions/workflows/ci.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-Music-Player-APP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](package.json)
+[![Coverage](https://img.shields.io/badge/coverage-65%25_lines-yellowgreen)](vitest.config.ts)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
