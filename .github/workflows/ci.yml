@@ -71,8 +71,10 @@ jobs:
         run: pnpm run build
 
       - name: Start preview server on port 3000
+        env:
+          PORT: "3000"
         run: |
-          pnpm run preview -- --port 3000 --strictPort &
+          pnpm exec vite preview &
           for i in $(seq 1 30); do
             if curl -sf http://localhost:3000 >/dev/null; then echo "server ready"; exit 0; fi
             sleep 1
