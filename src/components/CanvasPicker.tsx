@@ -55,7 +55,11 @@ export default function CanvasPicker({ onGuide }: { onGuide: () => void }) {
         <ChevronDown size={15} />
       </button>
       {open && (
-        <div className="canvas-picker-menu" role="listbox" aria-label="画布样式">
+        <div
+          className="canvas-picker-menu"
+          role="listbox"
+          aria-label="画布样式"
+        >
           <p>挑选播放时的视觉样式。</p>
           <div className="canvas-picker-grid">
             {canvasModes.map((item) => (

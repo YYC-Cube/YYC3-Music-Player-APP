@@ -57,11 +57,8 @@ test("theme-aware menus have no pointer focus ring and retain keyboard focus", a
   page,
 }) => {
   await page.goto("/#library")
-  await chooseOption(
-    page.getByRole("combobox", { name: "App theme" }),
-    "analog",
-  )
-  const filter = page.getByRole("combobox", { name: "Filter tracks" })
+  await chooseOption(page.getByRole("combobox", { name: "应用主题" }), "analog")
+  const filter = page.getByRole("combobox", { name: "筛选曲目" })
   await filter.click()
   const menu = page.getByRole("listbox")
   await expect(menu).toBeVisible()
@@ -71,14 +68,14 @@ test("theme-aware menus have no pointer focus ring and retain keyboard focus", a
   expect(
     await menu.evaluate((element) => getComputedStyle(element).backgroundColor),
   ).toBe("rgb(232, 223, 210)")
-  await page.getByRole("option", { name: "Favorites", exact: true }).click()
-  await expect(filter).toHaveText("Favorites")
+  await page.getByRole("option", { name: "最爱", exact: true }).click()
+  await expect(filter).toHaveText("最爱")
   expect(
     await filter.evaluate((element) => getComputedStyle(element).outlineStyle),
   ).toBe("none")
 
   const sort = page.getByRole("combobox", {
-    name: "Sort tracks",
+    name: "排序曲目",
     includeHidden: true,
   })
   await filter.focus()
@@ -119,10 +116,7 @@ test("small-screen menus remain inside the viewport and filters stay readable", 
   page,
 }) => {
   await page.goto("/#library")
-  await chooseOption(
-    page.getByRole("combobox", { name: "App theme" }),
-    "analog",
-  )
+  await chooseOption(page.getByRole("combobox", { name: "应用主题" }), "analog")
   for (const [width, height] of [
     [280, 700],
     [320, 360],
@@ -131,7 +125,7 @@ test("small-screen menus remain inside the viewport and filters stay readable", 
     [768, 480],
   ]) {
     await page.setViewportSize({ width, height })
-    const filter = page.getByRole("combobox", { name: "Filter tracks" })
+    const filter = page.getByRole("combobox", { name: "筛选曲目" })
     await filter.click()
     const menu = page.getByRole("listbox")
     await expect(menu).toBeVisible()
@@ -139,9 +133,7 @@ test("small-screen menus remain inside the viewport and filters stay readable", 
     expect(bounds!.x).toBeGreaterThanOrEqual(0)
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width)
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height)
-    await page
-      .getByRole("option", { name: "Recently added", exact: true })
-      .click()
+    await page.getByRole("option", { name: "最近添加", exact: true }).click()
     expect(
       await filter.evaluate((element) =>
         Number.parseFloat(getComputedStyle(element).fontSize),
@@ -156,14 +148,14 @@ test("small-screen menus remain inside the viewport and filters stay readable", 
   }
   await page.setViewportSize({ width: 320, height: 800 })
   await page.screenshot({ path: "/tmp/aura-controls-mobile.png" })
-  await page.getByRole("combobox", { name: "Filter tracks" }).click()
+  await page.getByRole("combobox", { name: "筛选曲目" }).click()
   await page.screenshot({ path: "/tmp/aura-controls-mobile-menu.png" })
 })
 
 test("dropdown animation respects reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/#library")
-  await page.getByRole("combobox", { name: "Filter tracks" }).click()
+  await page.getByRole("combobox", { name: "筛选曲目" }).click()
   expect(
     await page
       .getByRole("listbox")

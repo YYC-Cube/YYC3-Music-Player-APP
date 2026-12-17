@@ -91,7 +91,8 @@ function spectrum(count: number, playing: boolean, buffer: Bytes) {
   return out
 }
 
-const bufferFor = () => new Uint8Array(player.analyser?.frequencyBinCount || 128)
+const bufferFor = () =>
+  new Uint8Array(player.analyser?.frequencyBinCount || 128)
 
 function useCanvas(canvas: React.RefObject<HTMLCanvasElement | null>) {
   const colors = useRef({ at: 0, accent: "", secondary: "" })
@@ -128,7 +129,12 @@ function useCanvas(canvas: React.RefObject<HTMLCanvasElement | null>) {
   }
 }
 
-export function CassetteStage({ track, position, progress, scrub }: StageProps) {
+export function CassetteStage({
+  track,
+  position,
+  progress,
+  scrub,
+}: StageProps) {
   const left = 14 + (1 - progress) * 16,
     right = 14 + progress * 16
   return (
@@ -145,7 +151,10 @@ export function CassetteStage({ track, position, progress, scrub }: StageProps) 
               className="reel"
               data-grip
               style={
-                { "--tape": `${tape}px`, rotate: `${scrub.spin}deg` } as CSSProperties
+                {
+                  "--tape": `${tape}px`,
+                  rotate: `${scrub.spin}deg`,
+                } as CSSProperties
               }
             >
               <i />
@@ -163,7 +172,12 @@ export function CassetteStage({ track, position, progress, scrub }: StageProps) 
   )
 }
 
-export function TurntableStage({ track, playing, progress, scrub }: StageProps) {
+export function TurntableStage({
+  track,
+  playing,
+  progress,
+  scrub,
+}: StageProps) {
   return (
     <div
       className={`turntable-stage ${scrub.scrubbing ? "scrubbing" : ""}`}
@@ -243,15 +257,27 @@ export function ScopeStage({ playing, settings, track }: StageProps) {
     context.lineJoin = "round"
     context.shadowBlur = 14 * s.intensity
     for (let pass = 0; pass < 2; pass++) {
-      const colour = paletteColor(s, live.current.seed, pass, time, view.accent, view.secondary)
+      const colour = paletteColor(
+        s,
+        live.current.seed,
+        pass,
+        time,
+        view.accent,
+        view.secondary,
+      )
       context.strokeStyle = colour
       context.shadowColor = colour
       context.globalAlpha = pass ? 0.45 : 1
       context.beginPath()
       for (let i = 0; i < points; i++) {
         const x = (i / (points - 1)) * width,
-          sample = on && a ? (samples[Math.floor((i / points) * samples.length)] - 128) / 128 : Math.sin(i * 0.12 + (time / 600) * s.speed + pass) * 0.08,
-          y = height / 2 + sample * height * 0.42 * (0.4 + s.intensity) * (pass ? 0.7 : 1)
+          sample =
+            on && a
+              ? (samples[Math.floor((i / points) * samples.length)] - 128) / 128
+              : Math.sin(i * 0.12 + (time / 600) * s.speed + pass) * 0.08,
+          y =
+            height / 2 +
+            sample * height * 0.42 * (0.4 + s.intensity) * (pass ? 0.7 : 1)
         if (i) context.lineTo(x, y)
         else context.moveTo(x, y)
       }
@@ -267,7 +293,13 @@ export function ScopeStage({ playing, settings, track }: StageProps) {
   )
 }
 
-export function TypographyStage({ track, playing, position, duration, settings }: StageProps) {
+export function TypographyStage({
+  track,
+  playing,
+  position,
+  duration,
+  settings,
+}: StageProps) {
   const host = useRef<HTMLDivElement>(null),
     live = useLive({ playing }),
     buffer = useRef<Bytes | null>(null),
@@ -276,7 +308,11 @@ export function TypographyStage({ track, playing, position, duration, settings }
     const el = host.current
     if (!el) return
     buffer.current ??= bufferFor()
-    const bass = spectrum(4, live.current.playing, buffer.current).reduce((a, b) => a + b, 0) / 4
+    const bass =
+      spectrum(4, live.current.playing, buffer.current).reduce(
+        (a, b) => a + b,
+        0,
+      ) / 4
     level.current += (bass - level.current) * 0.25
     el.style.setProperty("--bass", level.current.toFixed(3))
   })
@@ -295,7 +331,9 @@ export function TypographyStage({ track, playing, position, duration, settings }
         {formatTime(position)} / {formatTime(duration)}
       </span>
       <strong>{track?.title || "按下播放"}</strong>
-      <span className="type-artist">{track?.artist || "你的音乐，你的文字。"}</span>
+      <span className="type-artist">
+        {track?.artist || "你的音乐，你的文字。"}
+      </span>
     </div>
   )
 }
@@ -310,7 +348,8 @@ export function AuroraStage({ track, playing, settings }: StageProps) {
     if (!el) return
     buffer.current ??= bufferFor()
     const all = spectrum(16, live.current.playing, buffer.current)
-    level.current += (all.reduce((a, b) => a + b, 0) / 16 - level.current) * 0.15
+    level.current +=
+      (all.reduce((a, b) => a + b, 0) / 16 - level.current) * 0.15
     el.style.setProperty("--level", level.current.toFixed(3))
   })
   return (
@@ -356,7 +395,10 @@ export function RadioStage({ track, progress, duration, scrub }: StageProps) {
           aria-valuenow={Math.round(progress * duration)}
         >
           <div className="radio-scale" />
-          <div className="radio-needle" style={{ left: `${progress * 100}%` }} />
+          <div
+            className="radio-needle"
+            style={{ left: `${progress * 100}%` }}
+          />
         </div>
         <div className="radio-station">
           <strong>{track?.title || "没有电台"}</strong>
@@ -403,11 +445,25 @@ export function OrbitStage({ track, playing, settings }: StageProps) {
       unit = Math.min(width, height) / 2
     particles.current.forEach((p, i) => {
       p.angle += p.speed * dt * s.speed * (1 + bands[p.band] * 6 * s.intensity)
-      const radius = unit * (0.42 + p.ring * 0.13) * (1 + bands[p.band] * 0.12 * s.intensity)
-      context.fillStyle = paletteColor(s, live.current.seed, i, time, view.accent, view.secondary)
+      const radius =
+        unit * (0.42 + p.ring * 0.13) * (1 + bands[p.band] * 0.12 * s.intensity)
+      context.fillStyle = paletteColor(
+        s,
+        live.current.seed,
+        i,
+        time,
+        view.accent,
+        view.secondary,
+      )
       context.globalAlpha = 0.5 + bands[p.band] * 0.5
       context.beginPath()
-      context.arc(cx + Math.cos(p.angle) * radius, cy + Math.sin(p.angle) * radius, p.size, 0, Math.PI * 2)
+      context.arc(
+        cx + Math.cos(p.angle) * radius,
+        cy + Math.sin(p.angle) * radius,
+        p.size,
+        0,
+        Math.PI * 2,
+      )
       context.fill()
     })
     context.globalAlpha = 1

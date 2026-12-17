@@ -92,17 +92,13 @@ export default function Appearance({
       if (file.size > 100000) throw new Error("主题文件过大。")
       const t: unknown = JSON.parse(await file.text())
       if (!validTheme(t))
-        throw new Error(
-          "无效的 AURA 主题。颜色必须是六位十六进制值。",
-        )
+        throw new Error("无效的 AURA 主题。颜色必须是六位十六进制值。")
       if (
         [t.bg, t.surface].some(
           (bg) => contrast(bg, t.text) < 4.5 || contrast(bg, t.muted) < 4.5,
         )
       )
-        throw new Error(
-          "该主题的文字对比度需要更高（至少 4.5:1）。",
-        )
+        throw new Error("该主题的文字对比度需要更高（至少 4.5:1）。")
       const value = { ...t, id: `custom-${crypto.randomUUID()}` }
       await aura.preferences({ customs: [...aura.prefs.customs, value] })
       aura.notify("主题已导入。选择它即可应用。")
@@ -188,20 +184,18 @@ export default function Appearance({
                           : t.material === "anime"
                             ? "赛璐璐波普"
                             : t.material === "velvet"
-                          ? "柔软温暖"
-                          : t.material === "holographic"
-                            ? "虹彩"
-                            : t.material === "neon"
-                              ? "电光霓虹"
-                              : t.material === "aurora"
-                                ? "环境光"
-                                : t.material === "solar"
-                                  ? "大胆图形"
-                                  : "简约科技"}
+                              ? "柔软温暖"
+                              : t.material === "holographic"
+                                ? "虹彩"
+                                : t.material === "neon"
+                                  ? "电光霓虹"
+                                  : t.material === "aurora"
+                                    ? "环境光"
+                                    : t.material === "solar"
+                                      ? "大胆图形"
+                                      : "简约科技"}
                 </span>
-                <p className="muted">
-                  {t.description || "属于你自己的世界。"}
-                </p>
+                <p className="muted">{t.description || "属于你自己的世界。"}</p>
               </div>
               <Button
                 variant="ghost"
@@ -241,11 +235,7 @@ export default function Appearance({
                 <Button
                   variant="ghost"
                   onClick={() => {
-                    if (
-                      confirm(
-                        "删除这个自定义主题？音乐和播放列表不受影响。",
-                      )
-                    )
+                    if (confirm("删除这个自定义主题？音乐和播放列表不受影响。"))
                       void aura.preferences({
                         customs: aura.prefs.customs.filter(
                           (c) => c.id !== t.id,
@@ -292,9 +282,7 @@ export default function Appearance({
         <label className="settings-row">
           <div>
             <strong>减少动效</strong>
-            <p className="muted">
-              让界面更安静，同时也会遵循系统偏好。
-            </p>
+            <p className="muted">让界面更安静，同时也会遵循系统偏好。</p>
           </div>
           <Field
             type="checkbox"
@@ -307,9 +295,7 @@ export default function Appearance({
         <label className="settings-row">
           <div>
             <strong>一个小伙伴</strong>
-            <p className="muted">
-              显示一个原创的装饰性 AURA 小伙伴。
-            </p>
+            <p className="muted">显示一个原创的装饰性 AURA 小伙伴。</p>
           </div>
           <Field
             type="checkbox"
@@ -472,7 +458,8 @@ export default function Appearance({
             柔和强调光
           </label>
           <p className="muted">
-            强调色按钮文字会自动调整对比度。画布和表面上的文字需达到 4.5:1 对比度才能保存。
+            强调色按钮文字会自动调整对比度。画布和表面上的文字需达到 4.5:1
+            对比度才能保存。
           </p>
           <div className="hero-actions">
             <Button variant="primary" onClick={() => void save()}>

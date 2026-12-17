@@ -84,6 +84,35 @@ pnpm run build:lib    # UI 套件构建 + 类型声明
 
 音乐永不上传：每次导入都会在本浏览器（当前源）中保存一份永久音频副本。存储可能被清除或驱逐（包括隐私浏览模式）；申请持久化存储可降低风险但并非永久备份保证，请保留原始文件。元数据备份不包含音频、封面与文件权限，恢复新曲目需要重新关联。文件引用与文件夹选择器需要浏览器支持；编解码支持因浏览器而异；移动端后台播放取决于浏览器/OS。大文件去重指纹采样首尾 1MB 加文件大小，用于识别疑似重复，并非逐字节一致性证明。
 
+### 多端适配
+
+依据《YYC³ 团队通用-多端适配》标规落地，以 PC Web 为基准端，覆盖 PWA 与移动 H5 响应式版本：
+
+**端矩阵**（对标规第 7 章功能裁剪清单）
+
+| 功能 | PC Web（基准端） | PWA | 移动 H5 |
+| --- | --- | --- | --- |
+| 完整播放引擎 / 导入 / 播放列表 / 统计 | ✅ | ✅ | ✅ |
+| 沉浸式聆听画布 / 音效工作室 | ✅ | ✅ | ✅ |
+| 离线外壳（Service Worker + offline.html） | ❌ | ✅ | ❌ |
+| 安装引导（beforeinstallprompt + standalone 检测） | 桌面手动 | ✅ | ✅ |
+| 底部导航 + 滑出抽屉 | ❌ | ❌ | ✅ |
+| 主题系统（CSS Variables 全端共享） | ✅ | ✅ | ✅ |
+| 小程序 / 跨端 App / 桌面客户端 | 路线图（Taro / RN·Flutter 桥 / Tauri） | — | — |
+
+**响应式断点**（对齐标规 md 边界 768px，内部设更细分档）
+
+| 档位 | 范围 | 布局 |
+| --- | --- | --- |
+| 移动 H5（xs/sm） | ≤ 767px（内部分档 520/420/360/300） | 底部导航、抽屉导航、精简播放坞 |
+| 平板/折叠屏（md） | 768–1023px（内部分档 850/1000） | 收窄图标侧栏 |
+| 桌面小屏（lg） | 1024–1279px（内部 1150 档） | 完整侧栏 + 双列网格 |
+| 桌面大屏（xl） | ≥ 1280px（1600 放大档） | 宽幅页面容器 |
+
+**端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；品牌图标（192/512/maskable）与 favicon/apple-touch 全端点引用 `yyc3-music-logo` 资产。
+
+**多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`AURA_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
+
 ### 验证
 
 ```bash
@@ -210,6 +239,24 @@ Music never uploads. Every import saves a permanent audio copy in this browser, 
 File references and folder pickers require supporting browsers. Codec support varies; accepting an extension does not guarantee successful decoding. Mobile background playback depends on the browser/OS. Loading the app itself may require network access; service-worker offline-shell caching is deliberately deferred.
 
 Large-file duplicate fingerprints sample the first/last megabyte plus size to bound memory; small files use full SHA-256. These identify likely duplicates, not a proof of byte-for-byte identity for large files.
+
+## Multi-platform adaptation / 多端适配
+
+Implemented per the YYC³ multi-platform standard, with PC Web as the baseline tier, plus PWA and a responsive mobile H5 layout:
+
+| Feature | PC Web (baseline) | PWA | Mobile H5 |
+| --- | --- | --- | --- |
+| Full playback engine / import / playlists / stats | ✅ | ✅ | ✅ |
+| Immersive listening canvas / sound studio | ✅ | ✅ | ✅ |
+| Offline shell (service worker + offline.html) | ❌ | ✅ | ❌ |
+| Install prompt (beforeinstallprompt + standalone detection) | manual | ✅ | ✅ |
+| Bottom navigation + slide-out drawer | ❌ | ❌ | ✅ |
+| Theme system (CSS variables, shared across tiers) | ✅ | ✅ | ✅ |
+| Mini-app / cross-platform app / desktop shell | roadmap (Taro / RN·Flutter bridge / Tauri) | — | — |
+
+Responsive tiers align with the standard's 768px md boundary (with finer internal breakpoints): mobile H5 ≤ 767px (bottom navigation, drawer, compact dock), tablet/foldable 768–1023px (collapsed icon rail), desktop small 1024–1279px, desktop large ≥ 1280px. Platform details include `viewport-fit=cover` with four-way `env(safe-area-inset-*)` support, ≥ 44px touch targets, zh-CN default language persisted via `@yyc3/i18n-core/browser`, and brand icons (192/512/maskable, favicon, apple-touch) referenced from the `yyc3-music-logo` asset set at every endpoint.
+
+Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `AURA_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
 
 ## Verification / 验证
 

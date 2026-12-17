@@ -344,8 +344,7 @@ export default function Provider({ children }: { children: ReactNode }) {
     saveTrackOffline: async (track) => {
       await mutation(async () => {
         const source = await (await database()).get("sources", track.id)
-        if (!source)
-          throw new Error("请先重新关联这首曲目，再保存离线副本。")
+        if (!source) throw new Error("请先重新关联这首曲目，再保存离线副本。")
         await saveOfflineCopy(track.id, await resolveSource(source, true))
       })
       notify(`“${track.title}”已保存为离线播放副本。`)

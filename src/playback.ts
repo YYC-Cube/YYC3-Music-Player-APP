@@ -195,9 +195,7 @@ class Playback {
     this.writes = this.writes
       .then(() => saveEvent(event))
       .then(() => this.onStats())
-      .catch((e) =>
-        this.onError(`收听历史无法保存：${String(e)}`),
-      )
+      .catch((e) => this.onError(`收听历史无法保存：${String(e)}`))
   }
   async start(ids: string[], index = 0) {
     const queue = ids.map((trackId) => ({ id: crypto.randomUUID(), trackId }))
@@ -229,9 +227,7 @@ class Playback {
       const db = await database()
       const source = await db.get("sources", entry.trackId)
       if (!source)
-        throw new Error(
-          "这首曲目需要它的音频文件。请在媒体库中重新关联。",
-        )
+        throw new Error("这首曲目需要它的音频文件。请在媒体库中重新关联。")
       const blob = await resolveSource(source)
       if (generation !== this.generation) return
       if (this.url) URL.revokeObjectURL(this.url)
@@ -275,8 +271,7 @@ class Playback {
       this.persist()
     } catch (e) {
       if (generation !== this.generation) return
-      const error =
-        e instanceof Error ? e.message : "无法播放这首曲目。"
+      const error = e instanceof Error ? e.message : "无法播放这首曲目。"
       this.patch({ loading: false, playing: false, error })
       this.onError(error)
       if (
@@ -298,9 +293,7 @@ class Playback {
       await this.enableAnalysis()
       await this.audio.play()
     } catch (e) {
-      this.onError(
-        e instanceof Error ? e.message : "播放需要用户先进行交互。",
-      )
+      this.onError(e instanceof Error ? e.message : "播放需要用户先进行交互。")
     }
   }
   async next(ended = false) {

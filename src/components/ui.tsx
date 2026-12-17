@@ -97,9 +97,7 @@ export function Select({
         form={form}
         className={`field select select-trigger ${className}`}
       >
-        <SelectPrimitive.Value
-          placeholder={placeholder || "请选择一个选项"}
-        />
+        <SelectPrimitive.Value placeholder={placeholder || "请选择一个选项"} />
         {icon && (
           <SelectPrimitive.Icon className="select-leading-icon">
             {icon}
@@ -249,7 +247,8 @@ export function Modal({
       cancelAnimationFrame(frame)
       frame = 0
       if (dy > 110 || speed > 0.55) {
-        content.style.transition = "translate .28s cubic-bezier(.4,0,1,1), opacity .28s"
+        content.style.transition =
+          "translate .28s cubic-bezier(.4,0,1,1), opacity .28s"
         content.style.translate = "0 100vh"
         content.style.opacity = "0"
         setTimeout(() => {

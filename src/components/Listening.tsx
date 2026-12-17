@@ -318,19 +318,30 @@ export function NowPlaying({
     track = aura.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
   const mode = aura.prefs.mode
   const [guide, setGuide] = useState(false)
-  const canvas ={ ...canvasDefaults, ...aura.prefs.canvas }
+  const canvas = { ...canvasDefaults, ...aura.prefs.canvas }
   const setCanvas = (patch: Partial<typeof canvas>) =>
     void aura.preferences({ canvas: { ...canvas, ...patch } })
   useLayoutEffect(() => {
-    const mini = document.querySelector(".mini-player")?.getBoundingClientRect(),
+    const mini = document
+        .querySelector(".mini-player")
+        ?.getBoundingClientRect(),
       root = document.documentElement.style,
       vw = window.innerWidth,
       vh = window.innerHeight
     if (!mini) return
     const width = vw <= 650 ? vw - 20 : Math.min(1080, vw - 64)
-    root.setProperty("--canvas-from-x", `${mini.left + mini.width / 2 - vw / 2}px`)
-    root.setProperty("--canvas-from-y", `${mini.top + mini.height / 2 - vh / 2}px`)
-    root.setProperty("--canvas-from-scale", String(Math.max(0.12, mini.width / width)))
+    root.setProperty(
+      "--canvas-from-x",
+      `${mini.left + mini.width / 2 - vw / 2}px`,
+    )
+    root.setProperty(
+      "--canvas-from-y",
+      `${mini.top + mini.height / 2 - vh / 2}px`,
+    )
+    root.setProperty(
+      "--canvas-from-scale",
+      String(Math.max(0.12, mini.width / width)),
+    )
   }, [open])
   return (
     <Modal
@@ -367,7 +378,9 @@ export function NowPlaying({
                 max={1}
                 step={0.05}
                 value={canvas.intensity}
-                onChange={(e) => setCanvas({ intensity: Number(e.target.value) })}
+                onChange={(e) =>
+                  setCanvas({ intensity: Number(e.target.value) })
+                }
               />
             </label>
             <label>
@@ -411,9 +424,7 @@ export function NowPlaying({
             </Button>
           </details>
           <div className="now-title">
-            <span className="eyebrow">
-              {track?.album || "你的专属原声"}
-            </span>
+            <span className="eyebrow">{track?.album || "你的专属原声"}</span>
             <Heading>{track?.title || "世界可以先等等。"}</Heading>
             <p className="muted">
               {track
@@ -498,9 +509,7 @@ export function QueuePanel({
         <div className="empty-small">
           <ListMusic size={40} />
           <Heading>队列里还空着。</Heading>
-          <p className="muted">
-            从曲库播放，或将曲目加入队列。
-          </p>
+          <p className="muted">从曲库播放，或将曲目加入队列。</p>
         </div>
       )}
       <div className="queue-list">

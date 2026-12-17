@@ -81,8 +81,7 @@ export default function Playlists({
               <span className="eyebrow">由你创建</span>
               <Heading level={1}>{selected.name}</Heading>
               <p className="muted">
-                {selected.description ||
-                  "为属于你的那种时刻配乐。"}
+                {selected.description || "为属于你的那种时刻配乐。"}
               </p>
               <p className="muted">{selected.tracks.length} 首曲目</p>
               <div className="hero-actions">
@@ -124,9 +123,7 @@ export default function Playlists({
               variant="ghost"
               onClick={() => {
                 if (
-                  confirm(
-                    "删除这个播放列表？你的音频文件仍会保留在媒体库中。",
-                  )
+                  confirm("删除这个播放列表？你的音频文件仍会保留在媒体库中。")
                 ) {
                   void aura.deletePlaylist(selected.id)
                   navigate("playlists")

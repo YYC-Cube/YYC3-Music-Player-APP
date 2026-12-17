@@ -113,7 +113,9 @@ export default function ImportDialog({
     try {
       for (const [i, item] of files.entries()) {
         if (cancel.current) break
-        setProgress(`正在读取第 ${i + 1} / ${files.length} 个 · ${item.file.name}`)
+        setProgress(
+          `正在读取第 ${i + 1} / ${files.length} 个 · ${item.file.name}`,
+        )
         try {
           const { track, source } = await inspectFile(
             item.file,
@@ -180,7 +182,9 @@ export default function ImportDialog({
         aura.notify(`已保存 ${saved} 首曲目到本地。`)
       }
       setMessages([
-        `已保存 ${saved} 首${reconnected ? `（重新关联 ${reconnected} 首）` : ""}。${
+        `已保存 ${saved} 首${
+          reconnected ? `（重新关联 ${reconnected} 首）` : ""
+        }。${
           cancel.current
             ? "导入已停止；已完成的保存会保留。"
             : "你的音乐不会离开这台设备。"
@@ -257,16 +261,14 @@ export default function ImportDialog({
     let file: File | undefined
     try {
       const response = await fetch(url)
-      if (!response.ok)
-        throw new Error(`服务器返回了 ${response.status}。`)
+      if (!response.ok) throw new Error(`服务器返回了 ${response.status}。`)
       const blob = await response.blob()
       const name =
         decodeURIComponent(url.pathname.split("/").pop() || "") || "audio-link"
       const candidate = new File([blob], name, {
         type: blob.type || response.headers.get("content-type") || "",
       })
-      if (!isAudio(candidate))
-        throw new Error("该链接不是直接的音频文件。")
+      if (!isAudio(candidate)) throw new Error("该链接不是直接的音频文件。")
       file = candidate
     } catch (e) {
       setMessages([
@@ -557,9 +559,7 @@ export default function ImportDialog({
           <Button type="submit" disabled={busy || !linkUrl.trim()}>
             从链接添加
           </Button>
-          <small className="muted">
-            只添加你拥有或有权使用的音频。
-          </small>
+          <small className="muted">只添加你拥有或有权使用的音频。</small>
         </form>
       )}
       {!review.length && (
@@ -575,9 +575,7 @@ export default function ImportDialog({
           {guide && (
             <ol>
               <li>把歌曲或整个文件夹拖进上方的框里。</li>
-              <li>
-                有音频文件的直接链接？粘贴后选择“从链接添加”。
-              </li>
+              <li>有音频文件的直接链接？粘贴后选择“从链接添加”。</li>
               <li>
                 收藏很多？使用“导入文件夹”，确认列表后选择“保存永久副本”，即可离线使用。
               </li>

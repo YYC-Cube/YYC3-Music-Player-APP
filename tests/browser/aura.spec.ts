@@ -31,28 +31,24 @@ test("real WAV persists, plays, qualifies once and resumes paused", async ({
   page.on("pageerror", (e) => errors.push(e.message))
   await page.goto("/")
   await expect(
-    page.getByRole("heading", { name: "Your listening room" }),
+    page.getByRole("heading", { name: "你的聆听空间" }),
   ).toBeVisible()
-  await page
-    .getByRole("button", { name: "Import your music", exact: true })
-    .click()
+  await page.getByRole("button", { name: "导入你的音乐", exact: true }).click()
   await page
     .locator("#audio-import")
     .setInputFiles({ name: "Signal.wav", mimeType: "audio/wav", buffer: wav() })
-  await expect(page.getByText("1 saved.", { exact: false })).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await expect(page.getByText("已保存 1 首。", { exact: false })).toBeVisible()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Your library" })
+    .getByRole("button", { name: "你的媒体库" })
     .click()
-  await page
-    .getByRole("button", { name: "Favorite Signal", exact: true })
-    .click()
-  await page.getByRole("button", { name: "Play Signal", exact: true }).click()
+  await page.getByRole("button", { name: "收藏 Signal", exact: true }).click()
+  await page.getByRole("button", { name: "播放 Signal", exact: true }).click()
   await expect(
     page
       .locator(".mini-controls")
-      .getByRole("button", { name: "Pause", exact: true }),
+      .getByRole("button", { name: "暂停", exact: true }),
   ).toBeVisible()
   await expect
     .poll(async () =>
@@ -61,54 +57,52 @@ test("real WAV persists, plays, qualifies once and resumes paused", async ({
     .not.toBe("0")
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Home", exact: true })
+    .getByRole("button", { name: "首页", exact: true })
     .click()
   await page.waitForTimeout(4800)
   await page
     .locator(".mini-controls")
-    .getByRole("button", { name: "Pause", exact: true })
+    .getByRole("button", { name: "暂停", exact: true })
     .click()
   await page.reload()
   await expect(page.locator(".mini-track strong")).toHaveText("Signal")
   await expect(
     page
       .locator(".mini-controls")
-      .getByRole("button", { name: "Play", exact: true }),
+      .getByRole("button", { name: "播放", exact: true }),
   ).toBeVisible()
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Your library" })
+    .getByRole("button", { name: "你的媒体库" })
     .click()
   await expect(
-    page.getByRole("button", { name: "Favorite Signal", exact: true }),
+    page.getByRole("button", { name: "收藏 Signal", exact: true }),
   ).toHaveClass(/active/)
-  await page.getByRole("button", { name: "Options for Signal" }).click()
-  await expect(page.getByText(/1 qualified plays/)).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await page.getByRole("button", { name: "Signal 的更多操作" }).click()
+  await expect(page.getByText(/1 次有效播放/)).toBeVisible()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page
     .locator(".mini-controls")
-    .getByRole("button", { name: "Play", exact: true })
+    .getByRole("button", { name: "播放", exact: true })
     .click()
   await expect(
     page
       .locator(".mini-controls")
-      .getByRole("button", { name: "Pause", exact: true }),
+      .getByRole("button", { name: "暂停", exact: true }),
   ).toBeVisible()
   expect(errors).toEqual([])
 })
 test("playlists and all-app appearance persist", async ({ page }) => {
   await page.goto("/#playlists")
-  await page.getByRole("button", { name: "New playlist", exact: true }).click()
-  await page.getByLabel("Name", { exact: true }).fill("After hours")
-  await page.getByRole("button", { name: "Save playlist" }).click()
+  await page.getByRole("button", { name: "新建播放列表", exact: true }).click()
+  await page.getByLabel("名称", { exact: true }).fill("After hours")
+  await page.getByRole("button", { name: "保存播放列表" }).click()
   await expect(page.getByRole("heading", { name: "After hours" })).toBeVisible()
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Themes & appearance" })
+    .getByRole("button", { name: "主题与外观" })
     .click()
-  await page
-    .getByRole("button", { name: "Apply Analog Soul", exact: true })
-    .click()
+  await page.getByRole("button", { name: "应用 模拟灵魂", exact: true }).click()
   await expect
     .poll(() =>
       page
@@ -126,14 +120,14 @@ test("playlists and all-app appearance persist", async ({ page }) => {
     .toBe("#f3ede3")
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Playlists", exact: true })
+    .getByRole("button", { name: "播放列表", exact: true })
     .click()
   await expect(page.getByRole("heading", { name: "After hours" })).toBeVisible()
 })
 test("responsive layouts have no horizontal overflow", async ({ page }) => {
   await page.goto("/")
   await expect(
-    page.getByRole("heading", { name: "Your listening room" }),
+    page.getByRole("heading", { name: "你的聆听空间" }),
   ).toBeVisible()
   for (const width of [320, 390, 768, 1024, 1366, 1920]) {
     await page.setViewportSize({ width, height: 1000 })
@@ -153,34 +147,32 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
   page,
 }) => {
   await page.goto("/")
-  await page
-    .getByRole("button", { name: "Import your music", exact: true })
-    .click()
+  await page.getByRole("button", { name: "导入你的音乐", exact: true }).click()
   await page.locator("#audio-import").setInputFiles({
     name: "Long signal.wav",
     mimeType: "audio/wav",
     buffer: wav(60),
   })
-  await expect(page.getByText("1 saved.", { exact: false })).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await expect(page.getByText("已保存 1 首。", { exact: false })).toBeVisible()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Your library" })
+    .getByRole("button", { name: "你的媒体库" })
     .click()
   await page
-    .getByRole("button", { name: "Play Long signal", exact: true })
+    .getByRole("button", { name: "播放 Long signal", exact: true })
     .click()
   await expect(
     page
       .locator(".mini-controls")
-      .getByRole("button", { name: "Pause", exact: true }),
+      .getByRole("button", { name: "暂停", exact: true }),
   ).toBeVisible()
-  await page.getByRole("button", { name: "Expand player", exact: true }).click()
-  await chooseCanvasMode(page, "Atmosphere")
+  await page.getByRole("button", { name: "展开播放器", exact: true }).click()
+  await chooseCanvasMode(page, "氛围")
   await expect
     .poll(async () =>
       page
-        .getByLabel("Live audio frequency visualization")
+        .getByLabel("实时音频频率可视化")
         .evaluate((element: HTMLCanvasElement) => {
           const pixels = element
             .getContext("2d")!
@@ -191,18 +183,16 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
         }),
     )
     .toBeGreaterThan(0.02)
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Themes & appearance" })
+    .getByRole("button", { name: "主题与外观" })
     .click()
-  await page
-    .getByRole("button", { name: "Apply Neon Bloom", exact: true })
-    .click()
+  await page.getByRole("button", { name: "应用 霓虹绽放", exact: true }).click()
   await expect(
     page
       .locator(".mini-controls")
-      .getByRole("button", { name: "Pause", exact: true }),
+      .getByRole("button", { name: "暂停", exact: true }),
   ).toBeVisible()
   const seek = page.locator(".mini-controls input[type=range]")
   const bounds = await seek.boundingBox()
@@ -218,43 +208,37 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
     .toBeGreaterThan(44)
   await page
     .locator(".mini-controls")
-    .getByRole("button", { name: "Pause", exact: true })
+    .getByRole("button", { name: "暂停", exact: true })
     .click()
-  await page.getByRole("button", { name: "Expand player", exact: true }).click()
-  await chooseCanvasMode(page, "Atmosphere")
-  await expect(
-    page.getByLabel("Live audio frequency visualization"),
-  ).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await page.getByRole("button", { name: "展开播放器", exact: true }).click()
+  await chooseCanvasMode(page, "氛围")
+  await expect(page.getByLabel("实时音频频率可视化")).toBeVisible()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Your library" })
+    .getByRole("button", { name: "你的媒体库" })
     .click()
-  await page.getByRole("button", { name: "Options for Long signal" }).click()
-  await expect(page.getByText(/0 qualified plays/)).toBeVisible()
+  await page.getByRole("button", { name: "Long signal 的更多操作" }).click()
+  await expect(page.getByText(/0 次有效播放/)).toBeVisible()
 })
 test("duplicate import, unavailable audio and relink preserve track identity", async ({
   page,
 }) => {
   await page.goto("/")
-  await page
-    .getByRole("button", { name: "Import your music", exact: true })
-    .click()
+  await page.getByRole("button", { name: "导入你的音乐", exact: true }).click()
   const file = { name: "Recover.wav", mimeType: "audio/wav", buffer: wav() }
   await page.locator("#audio-import").setInputFiles(file)
-  await expect(page.getByText("1 saved.", { exact: false })).toBeVisible()
+  await expect(page.getByText("已保存 1 首。", { exact: false })).toBeVisible()
   await page.locator("#audio-import").setInputFiles(file)
   await expect(
-    page.getByText("Recover.wav: duplicate skipped", { exact: true }),
+    page.getByText("Recover.wav：重复曲目，已跳过", { exact: true }),
   ).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page
     .locator(".main-nav")
-    .getByRole("button", { name: "Your library" })
+    .getByRole("button", { name: "你的媒体库" })
     .click()
-  await page
-    .getByRole("button", { name: "Favorite Recover", exact: true })
-    .click()
+  await page.getByRole("button", { name: "收藏 Recover", exact: true }).click()
   const originalId = await page.evaluate(async () => {
     const path = "/src/storage.ts",
       { database } = await import(path)
@@ -263,18 +247,22 @@ test("duplicate import, unavailable audio and relink preserve track identity", a
     await db.delete("sources", t.id)
     return t.id
   })
-  await page.getByRole("button", { name: "Play Recover", exact: true }).click()
-  await expect(page.getByText("Relink required", { exact: true })).toBeVisible()
-  await page.getByRole("button", { name: "Options for Recover" }).click()
+  await page.getByRole("button", { name: "播放 Recover", exact: true }).click()
+  await expect(
+    page.getByText("这首曲目需要它的音频文件。请在媒体库中重新关联。", {
+      exact: true,
+    }),
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Recover 的更多操作" }).click()
   await page
-    .getByRole("button", { name: "Relink audio file", exact: true })
+    .getByRole("button", { name: "重新关联音频文件", exact: true })
     .click()
   page.once("dialog", (d) => d.accept())
   await page.locator("#audio-import").setInputFiles(file)
-  await expect(page.getByText("1 saved.", { exact: false })).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await expect(page.getByText("已保存 1 首。", { exact: false })).toBeVisible()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await expect(
-    page.getByRole("button", { name: "Favorite Recover", exact: true }),
+    page.getByRole("button", { name: "收藏 Recover", exact: true }),
   ).toHaveClass(/active/)
   expect(
     await page.evaluate(async () => {
@@ -283,23 +271,21 @@ test("duplicate import, unavailable audio and relink preserve track identity", a
       return (await (await database()).getAll("tracks"))[0].id
     }),
   ).toBe(originalId)
-  await page.getByRole("button", { name: "Play Recover", exact: true }).click()
+  await page.getByRole("button", { name: "播放 Recover", exact: true }).click()
   await expect(
     page
       .locator(".mini-controls")
-      .getByRole("button", { name: "Pause", exact: true }),
+      .getByRole("button", { name: "暂停", exact: true }),
   ).toBeVisible()
 })
 test("theme preview cancels and focus remains in the dialog", async ({
   page,
 }) => {
   await page.goto("/#themes")
-  await page
-    .getByRole("button", { name: "Create your own", exact: true })
-    .click()
-  await page.getByLabel("Theme name", { exact: true }).fill("Custom world")
+  await page.getByRole("button", { name: "打造专属主题", exact: true }).click()
+  await page.getByLabel("主题名称", { exact: true }).fill("Custom world")
   await chooseOption(
-    page.getByRole("combobox", { name: "Base preset", exact: true }),
+    page.getByRole("combobox", { name: "基础预设", exact: true }),
     "analog",
   )
   await expect
@@ -315,9 +301,7 @@ test("theme preview cancels and focus remains in the dialog", async ({
       () => !!document.activeElement?.closest('[role="dialog"]'),
     ),
   ).toBe(true)
-  await page
-    .getByRole("button", { name: "Cancel preview", exact: true })
-    .click()
+  await page.getByRole("button", { name: "取消预览", exact: true }).click()
   await expect
     .poll(() =>
       page

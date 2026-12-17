@@ -278,9 +278,7 @@ export async function removeOfflineCopy(id: string) {
   const source = await db.get("sources", id)
   if (!source?.blob) return
   if (!source.handle)
-    throw new Error(
-      "请先重新关联原始文件，再移除这首曲目的离线副本。",
-    )
+    throw new Error("请先重新关联原始文件，再移除这首曲目的离线副本。")
   const { blob: _blob, ...reference } = source
   await db.put("sources", reference)
   const track = await db.get("tracks", id)

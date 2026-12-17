@@ -35,17 +35,15 @@ test("production shell and copied audio reopen and play offline", async ({
   context,
 }) => {
   await page.goto("/")
-  await page.getByRole("button", { name: "Got it" }).click()
-  await page
-    .getByRole("button", { name: "Import your music", exact: true })
-    .click()
+  await page.getByRole("button", { name: "知道了" }).click()
+  await page.getByRole("button", { name: "导入你的音乐", exact: true }).click()
   await page.locator("#audio-import").setInputFiles({
     name: "Offline signal.wav",
     mimeType: "audio/wav",
     buffer: wav(),
   })
-  await expect(page.getByText("1 saved.", { exact: false })).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await expect(page.getByText("已保存 1 首。", { exact: false })).toBeVisible()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -56,7 +54,7 @@ test("production shell and copied audio reopen and play offline", async ({
     )
     .toBe(true)
   await expect(
-    page.getByRole("heading", { name: "Your listening room" }),
+    page.getByRole("heading", { name: "你的聆听空间" }),
   ).toBeVisible()
   const cacheAudit = await page.evaluate(async () => {
     const names = await caches.keys()
@@ -97,15 +95,35 @@ test("production shell and copied audio reopen and play offline", async ({
   const offlinePage = await context.newPage()
   await offlinePage.goto("/#library")
   await expect(
-    offlinePage.getByRole("heading", { name: "Your library" }),
+    offlinePage.getByRole("heading", { name: "你的媒体库" }),
   ).toBeVisible()
-  await expect(offlinePage.getByLabel("Connection: offline")).toBeVisible()
+  await expect(offlinePage.getByLabel("连接状态：离线")).toBeVisible()
   await offlinePage
-    .getByRole("button", { name: "Play Offline signal", exact: true })
+    .getByRole("button", { name: "播放 Offline signal", exact: true })
     .click()
   await expect(
     offlinePage
       .locator(".mini-controls")
-      .getByRole("button", { name: "Pause", exact: true }),
+      .getByRole("button", { name: "暂停", exact: true }),
   ).toBeVisible()
+})
+
+test("production manifest ships zh-CN language and brand icons", async ({
+  request,
+}) => {
+  const response = await request.get("/manifest.webmanifest")
+  expect(response.status()).toBe(200)
+  const manifest = await response.json()
+  expect(manifest.lang).toBe("zh-CN")
+  expect(manifest.name).toContain("本地音乐播放器")
+  const iconSizes = manifest.icons.map((icon: { sizes: string }) => icon.sizes)
+  expect(iconSizes).toContain("192x192")
+  expect(iconSizes).toContain("512x512")
+  const maskable = manifest.icons.find(
+    (icon: { purpose?: string }) => icon.purpose === "maskable",
+  )
+  expect(maskable).toBeTruthy()
+  for (const icon of manifest.icons as { src: string }[]) {
+    expect((await request.get(`/${icon.src}`)).status()).toBe(200)
+  }
 })

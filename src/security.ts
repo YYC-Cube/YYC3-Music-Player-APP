@@ -28,5 +28,7 @@ export function cleanText(value: string, max = 1000): string {
 
 /** True when the blob is a small raster image of an allowed type. */
 export function isSafeImage(blob: Blob): boolean {
-  return IMAGE_TYPES.has(blob.type) && blob.size > 0 && blob.size <= MAX_IMAGE_BYTES
+  return (
+    IMAGE_TYPES.has(blob.type) && blob.size > 0 && blob.size <= MAX_IMAGE_BYTES
+  )
 }

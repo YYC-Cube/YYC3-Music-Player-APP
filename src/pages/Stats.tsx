@@ -70,9 +70,7 @@ export default function Stats() {
           <Heading level={1}>
             你的聆听故事<span className="accent">。</span>
           </Heading>
-          <p className="muted">
-            不是算法眼中的你，只是你真正喜欢的音乐。
-          </p>
+          <p className="muted">不是算法眼中的你，只是你真正喜欢的音乐。</p>
         </div>
         <Select
           aria-label="统计周期"
@@ -158,9 +156,7 @@ export default function Stats() {
         {!top.length ? (
           <div className="empty-small">
             <Headphones size={30} />
-            <Heading level={3}>
-              你的最爱会在这里安家。
-            </Heading>
+            <Heading level={3}>你的最爱会在这里安家。</Heading>
             <p className="muted">
               播放超过 30 秒（或短曲的一半）才算一次有效播放。快进跳过不算聆听。
             </p>

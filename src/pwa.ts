@@ -31,10 +31,7 @@ const updateSW = registerSW({
   onNeedRefresh: () => patch({ updateReady: true }),
   onRegisterError: (error) =>
     patch({
-      error:
-        error instanceof Error
-          ? error.message
-          : "无法注册离线支持。",
+      error: error instanceof Error ? error.message : "无法注册离线支持。",
     }),
 })
 if (typeof window !== "undefined") {

@@ -34,8 +34,7 @@ export default function Home({
   const track = aura.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
   const totalSeconds = aura.events.reduce((sum, e) => sum + e.seconds, 0)
   const hour = new Date().getHours(),
-    greeting =
-      hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好"
+    greeting = hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好"
   const mode = canvasModes.find((m) => m.mode === aura.prefs.mode)!
   return (
     <div className="page home-page">
@@ -142,9 +141,7 @@ export default function Home({
           <div className="section-heading">
             <div>
               <Heading level={2}>
-                {recent.length
-                  ? "收藏里的新面孔"
-                  : "给你的音乐留一点空间"}
+                {recent.length ? "收藏里的新面孔" : "给你的音乐留一点空间"}
               </Heading>
             </div>
             <Button variant="ghost" onClick={() => navigate("library")}>

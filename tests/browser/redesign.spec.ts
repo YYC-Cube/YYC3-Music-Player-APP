@@ -8,21 +8,15 @@ test("new glass theme and all player modes are responsive and saved", async ({
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/")
   await expect(
-    page.getByRole("heading", { name: "Your listening room" }),
+    page.getByRole("heading", { name: "你的聆听空间" }),
   ).toBeVisible()
   await expect(page.locator(".app")).toHaveAttribute("data-material", "glass")
-  await expect(page.locator(".deck-mode")).toHaveText("HOLO CD")
-  await page.getByRole("button", { name: "Expand player" }).click()
+  await expect(page.locator(".deck-mode")).toHaveText("全息 CD")
+  await page.getByRole("button", { name: "展开播放器" }).click()
   const dialog = page.getByRole("dialog")
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 960 })
-    for (const mode of [
-      "Holo CD",
-      "Vinyl soul",
-      "Artwork",
-      "Waveform",
-      "Atmosphere",
-    ]) {
+    for (const mode of ["全息 CD", "黑胶灵魂", "封面", "波形", "氛围"]) {
       await chooseCanvasMode(dialog, mode)
       expect(
         await dialog.evaluate(
@@ -38,25 +32,22 @@ test("new glass theme and all player modes are responsive and saved", async ({
       ).toBe(true)
     }
   }
-  await chooseCanvasMode(dialog, "Holo CD")
+  await chooseCanvasMode(dialog, "全息 CD")
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.screenshot({ path: "/tmp/aura-new-player.png" })
-  await dialog.getByRole("button", { name: "Close dialog" }).click()
-  await chooseOption(
-    page.getByRole("combobox", { name: "App theme" }),
-    "chrome",
-  )
+  await dialog.getByRole("button", { name: "关闭对话框" }).click()
+  await chooseOption(page.getByRole("combobox", { name: "应用主题" }), "chrome")
   await expect(page.locator(".app")).toHaveAttribute("data-material", "chrome")
   await page.reload()
   await expect(page.locator(".app")).toHaveAttribute("data-material", "chrome")
-  await chooseOption(page.getByRole("combobox", { name: "App theme" }), "glass")
+  await chooseOption(page.getByRole("combobox", { name: "应用主题" }), "glass")
   await page.waitForTimeout(400)
   await page.screenshot({ path: "/tmp/aura-glass-desktop.png" })
   await page.setViewportSize({ width: 390, height: 900 })
   await page.waitForTimeout(400)
   await page.screenshot({ path: "/tmp/aura-glass-mobile.png" })
   await page.locator(".collection-grid").scrollIntoViewIfNeeded()
-  await expect(page.getByText("Bring your favorites along.")).toBeVisible()
+  await expect(page.getByText("把你最爱的音乐带来。")).toBeVisible()
   await page.screenshot({ path: "/tmp/aura-glass-mobile-library.png" })
   expect(errors).toEqual([])
 })
@@ -66,7 +57,7 @@ test("all nine themes render across every main screen without overflow", async (
   test.setTimeout(120000)
   await page.goto("/")
   await expect(
-    page.getByRole("heading", { name: "Your listening room" }),
+    page.getByRole("heading", { name: "你的聆听空间" }),
   ).toBeVisible()
   for (const theme of [
     "midnight",
@@ -79,7 +70,7 @@ test("all nine themes render across every main screen without overflow", async (
     "chrome",
     "velvet",
   ]) {
-    await chooseOption(page.getByRole("combobox", { name: "App theme" }), theme)
+    await chooseOption(page.getByRole("combobox", { name: "应用主题" }), theme)
     for (const width of [320, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 })
       for (const route of [
@@ -108,7 +99,7 @@ test("reduced motion stops decorative animation and paused discs stay paused", a
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/")
   await expect(
-    page.getByRole("heading", { name: "Your listening room" }),
+    page.getByRole("heading", { name: "你的聆听空间" }),
   ).toBeVisible()
   expect(
     await page
@@ -140,28 +131,26 @@ test("long track and playlist names stay aligned on populated screens", async ({
   b.write("data", 36)
   b.writeUInt32LE(16000, 40)
   await page.goto("/")
-  await page
-    .getByRole("button", { name: "Import your music", exact: true })
-    .click()
+  await page.getByRole("button", { name: "导入你的音乐", exact: true }).click()
   await page.locator("#audio-import").setInputFiles({
     name: "A very long track title that should never push the player or library out of alignment.wav",
     mimeType: "audio/wav",
     buffer: b,
   })
-  await expect(page.getByText("1 saved.", { exact: false })).toBeVisible()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await expect(page.getByText("已保存 1 首。", { exact: false })).toBeVisible()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   await page.goto("/#playlists")
-  await page.getByRole("button", { name: "New playlist", exact: true }).click()
+  await page.getByRole("button", { name: "新建播放列表", exact: true }).click()
   await page
-    .getByLabel("Name", { exact: true })
+    .getByLabel("名称", { exact: true })
     .fill("A long playlist name for those very long late night drives home")
-  await page.getByRole("button", { name: "Save playlist" }).click()
-  await page.getByRole("button", { name: "Add tracks", exact: true }).click()
+  await page.getByRole("button", { name: "保存播放列表" }).click()
+  await page.getByRole("button", { name: "添加曲目", exact: true }).click()
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Add", exact: true })
+    .getByRole("button", { name: "添加", exact: true })
     .click()
-  await page.getByRole("button", { name: "Close dialog" }).click()
+  await page.getByRole("button", { name: "关闭对话框" }).click()
   const playlistRoute = await page.evaluate(() => location.hash)
   for (const route of [playlistRoute, "#library", "#home"]) {
     for (const width of [320, 390, 768, 1024, 1440]) {

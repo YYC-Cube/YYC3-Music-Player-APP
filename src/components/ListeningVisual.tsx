@@ -190,7 +190,14 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
     if (selected !== "Progress" || !el) return
     const spans = Array.from(el.children) as HTMLElement[]
     const shape = (phase: number) =>
-      spans.map((_, i) => 12 + 75 * Math.abs(Math.sin(i * 0.22 + phase) * Math.cos(i * 0.08 + phase * 0.5)))
+      spans.map(
+        (_, i) =>
+          12 +
+          75 *
+            Math.abs(
+              Math.sin(i * 0.22 + phase) * Math.cos(i * 0.08 + phase * 0.5),
+            ),
+      )
     let phase = positionRef.current * 0.5,
       base = shape(phase),
       raf = 0
@@ -219,7 +226,9 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
     <div
       className={`listening-visual visual-${selected.toLowerCase()} ${
         large ? "visual-large" : ""
-      } ${p.playing ? "is-playing" : ""} ${settings.showLabels ? "" : "labels-off"}`}
+      } ${p.playing ? "is-playing" : ""} ${
+        settings.showLabels ? "" : "labels-off"
+      }`}
       style={
         {
           "--canvas-intensity": settings.intensity,
@@ -270,9 +279,7 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
         <div className="ribbon-stage">
           <Atmosphere active={p.playing} />
           <span className="visual-caption">
-            {p.playing
-              ? "实时音频频谱"
-              : "环境预览 · 播放时开始律动"}
+            {p.playing ? "实时音频频谱" : "环境预览 · 播放时开始律动"}
           </span>
         </div>
       )}
@@ -296,9 +303,7 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
             <AudioLines size={20} />
             <span>{formatTime(p.duration)}</span>
           </div>
-          <span className="visual-caption">
-            实时波形 · 随音乐流动
-          </span>
+          <span className="visual-caption">实时波形 · 随音乐流动</span>
         </div>
       )}
     </div>

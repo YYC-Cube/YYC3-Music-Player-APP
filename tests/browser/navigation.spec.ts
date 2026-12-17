@@ -21,12 +21,12 @@ test("mobile header stays reachable and theme picker is a circular icon", async 
     await page.setViewportSize({ width, height: 800 })
     await page.goto("/")
     await expect(
-      page.getByRole("heading", { name: "Your listening room" }),
+      page.getByRole("heading", { name: "你的聆听空间" }),
     ).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     const header = page.locator(".topbar")
     expect((await header.boundingBox())!.y).toBe(0)
-    const theme = page.getByRole("combobox", { name: "App theme" })
+    const theme = page.getByRole("combobox", { name: "应用主题" })
     const bounds = await theme.boundingBox()
     expect(bounds!.width).toBe(44)
     expect(bounds!.height).toBe(44)
@@ -35,7 +35,7 @@ test("mobile header stays reachable and theme picker is a circular icon", async 
     ).toBe("50%")
     expect(await isReachable(theme)).toBe(true)
     expect(
-      await isReachable(page.getByRole("button", { name: "Open navigation" })),
+      await isReachable(page.getByRole("button", { name: "打开导航" })),
     ).toBe(true)
     expect(
       await page.evaluate(
@@ -61,26 +61,23 @@ test("mobile navigation never covers the header and dismisses cleanly", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
-  const trigger = page.getByRole("button", { name: "Open navigation" })
+  const trigger = page.getByRole("button", { name: "打开导航" })
   await trigger.click()
-  const panel = page.getByRole("dialog", { name: "Your space" })
+  const panel = page.getByRole("dialog", { name: "你的空间" })
   await expect(panel).toBeVisible()
   const header = await page.locator(".topbar").boundingBox()
   expect((await panel.boundingBox())!.y).toBeGreaterThan(
     header!.y + header!.height,
   )
   expect(
-    await isReachable(page.getByRole("combobox", { name: "App theme" })),
+    await isReachable(page.getByRole("combobox", { name: "应用主题" })),
   ).toBe(true)
   expect(
-    await isReachable(panel.getByRole("button", { name: "Close dialog" })),
+    await isReachable(panel.getByRole("button", { name: "关闭对话框" })),
   ).toBe(true)
   await page.screenshot({ path: "/tmp/aura-mobile-navigation.png" })
 
-  await chooseOption(
-    page.getByRole("combobox", { name: "App theme" }),
-    "analog",
-  )
+  await chooseOption(page.getByRole("combobox", { name: "应用主题" }), "analog")
   await expect(panel).toHaveCount(0)
   await expect(page.locator(".app")).toHaveAttribute("data-material", "analog")
   await trigger.click()
@@ -89,13 +86,11 @@ test("mobile navigation never covers the header and dismisses cleanly", async ({
   await expect(panel).toHaveCount(0)
   await expect(trigger).toBeFocused()
   await trigger.click()
-  await panel.getByRole("button", { name: "Close dialog" }).click()
+  await panel.getByRole("button", { name: "关闭对话框" }).click()
   await expect(panel).toHaveCount(0)
   await trigger.click()
   await expect(panel).toBeVisible()
-  await page
-    .getByRole("button", { name: "Close navigation", exact: true })
-    .click()
+  await page.getByRole("button", { name: "关闭导航", exact: true }).click()
   await expect(panel).toHaveCount(0)
   await page.screenshot({ path: "/tmp/aura-mobile-header.png" })
 })
@@ -112,16 +107,16 @@ test("short screens retain access to navigation links and pinned import action",
   ]) {
     await page.setViewportSize({ width, height })
     await page.goto("/")
-    await page.getByRole("button", { name: "Open navigation" }).click()
-    const panel = page.getByRole("dialog", { name: "Your space" })
+    await page.getByRole("button", { name: "打开导航" }).click()
+    const panel = page.getByRole("dialog", { name: "你的空间" })
     await expect(panel).toBeVisible()
     const importButton = panel.getByRole("button", {
-      name: "Import music",
+      name: "导入音乐",
       exact: true,
     })
     expect(await isReachable(importButton)).toBe(true)
     const settings = panel.getByRole("button", {
-      name: "Settings",
+      name: "设置",
       exact: true,
     })
     await settings.scrollIntoViewIfNeeded()
@@ -129,17 +124,17 @@ test("short screens retain access to navigation links and pinned import action",
     await settings.click()
     await expect(panel).toHaveCount(0)
     await expect(
-      page.getByRole("heading", { name: /Your space. Your control/ }),
+      page.getByRole("heading", { name: /你的空间，由你掌控/ }),
     ).toBeVisible()
-    await page.getByRole("button", { name: "Open navigation" }).click()
+    await page.getByRole("button", { name: "打开导航" }).click()
     await expect(panel).toBeVisible()
     await importButton.click()
     await expect(page.getByRole("dialog")).toHaveCount(1)
     await expect(
-      page.getByRole("dialog").getByRole("button", { name: "Choose files" }),
+      page.getByRole("dialog").getByRole("button", { name: "选择文件" }),
     ).toBeVisible()
-    await page.getByRole("button", { name: "Close dialog" }).click()
-    await page.getByRole("button", { name: "Open navigation" }).click()
+    await page.getByRole("button", { name: "关闭对话框" }).click()
+    await page.getByRole("button", { name: "打开导航" }).click()
     await page.setViewportSize({ width: 1440, height: 900 })
     await expect(panel).toHaveCount(0)
   }

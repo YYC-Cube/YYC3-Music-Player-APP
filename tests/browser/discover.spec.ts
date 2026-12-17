@@ -23,23 +23,23 @@ test("smart playlist uses saved metadata, persists feedback, and saves exact dra
     })
   })
   await page.reload()
-  await page.getByRole("button", { name: /Study & Deep Focus/ }).click()
+  await page.getByRole("button", { name: /学习与专注/ }).click()
   await expect(page.getByText("Quiet Signal", { exact: true })).toBeVisible()
-  await expect(page.getByText(/Matching mood\/activity tag/)).toBeVisible()
-  await page.getByRole("button", { name: "More like Quiet Signal" }).click()
+  await expect(page.getByText(/匹配的心情 \/ 场景标签/)).toBeVisible()
+  await page.getByRole("button", { name: "更多类似 Quiet Signal" }).click()
   await expect(
-    page.getByRole("button", { name: "More like Quiet Signal" }),
+    page.getByRole("button", { name: "更多类似 Quiet Signal" }),
   ).toHaveAttribute("aria-pressed", "true")
   await page.reload()
-  await page.getByRole("button", { name: /Study & Deep Focus/ }).click()
+  await page.getByRole("button", { name: /学习与专注/ }).click()
   await expect(
-    page.getByRole("button", { name: "More like Quiet Signal" }),
+    page.getByRole("button", { name: "更多类似 Quiet Signal" }),
   ).toHaveAttribute("aria-pressed", "true")
-  await page.getByRole("button", { name: "Save playlist" }).click()
-  await page.getByLabel("Playlist name").fill("Deep work")
+  await page.getByRole("button", { name: "保存播放列表" }).click()
+  await page.getByLabel("播放列表名称").fill("Deep work")
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Save playlist" })
+    .getByRole("button", { name: "保存播放列表" })
     .click()
   await expect(page.getByRole("heading", { name: "Deep work" })).toBeVisible()
   expect(
@@ -56,13 +56,11 @@ test("offline connectivity state does not disable local smart playlists", async 
 }) => {
   await page.goto("/#discover")
   await context.setOffline(true)
-  await expect(page.getByLabel("Connection: offline")).toContainText("Offline")
-  await expect(
-    page.getByRole("button", { name: /Happy & Energized/ }),
-  ).toBeEnabled()
+  await expect(page.getByLabel("连接状态：离线")).toContainText("离线")
+  await expect(page.getByRole("button", { name: /快乐与活力/ })).toBeEnabled()
   await context.setOffline(false)
-  await expect(page.getByLabel("Connection: reconnecting")).toBeVisible()
-  await expect(page.getByLabel("Connection: online")).toBeVisible({
+  await expect(page.getByLabel("连接状态：重新连接中")).toBeVisible()
+  await expect(page.getByLabel("连接状态：在线")).toBeVisible({
     timeout: 4000,
   })
 })

@@ -112,11 +112,7 @@ export default function Library({
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Select
-          aria-label="筛选曲目"
-          value={filter}
-          onValueChange={setFilter}
-        >
+        <Select aria-label="筛选曲目" value={filter} onValueChange={setFilter}>
           <option value="all">全部曲目</option>
           <option value="favorites">最爱</option>
           <option value="recent">最近添加</option>

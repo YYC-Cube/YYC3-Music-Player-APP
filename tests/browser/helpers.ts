@@ -14,7 +14,7 @@ export async function chooseOption(control: Locator, value: string) {
 
 export async function chooseCanvasMode(root: Page | Locator, mode: string) {
   await root.locator(".canvas-picker-trigger").click()
-  const menu = root.getByRole("listbox", { name: "Canvas style" })
+  const menu = root.getByRole("listbox", { name: "画布样式" })
   await expect(menu).toBeVisible()
   await menu.locator(`button:has(strong:text-is("${mode}"))`).click()
   await expect(menu).toBeHidden()

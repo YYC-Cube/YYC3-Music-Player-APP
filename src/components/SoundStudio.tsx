@@ -63,13 +63,17 @@ export default function SoundStudio({
             <input
               type="checkbox"
               checked={fx.enabled}
-              onChange={(e) => change({ enabled: e.target.checked, preset: fx.preset })}
+              onChange={(e) =>
+                change({ enabled: e.target.checked, preset: fx.preset })
+              }
             />
             <span>音效增强 {fx.enabled ? "已开启" : "已关闭"}</span>
           </label>
           <Button
             variant="ghost"
-            onClick={() => void aura.preferences({ audio: { ...flat, enabled: fx.enabled } })}
+            onClick={() =>
+              void aura.preferences({ audio: { ...flat, enabled: fx.enabled } })
+            }
           >
             <RotateCcw size={16} />
             重置
@@ -98,11 +102,17 @@ export default function SoundStudio({
           ),
         )}
         <Heading level={3}>音色与空间</Heading>
-        {row("前置增益", fx.preamp, -12, 6, 0.5, db, (n) => change({ preamp: n }))}
+        {row("前置增益", fx.preamp, -12, 6, 0.5, db, (n) =>
+          change({ preamp: n }),
+        )}
         {row("低音", fx.bass, -8, 8, 0.5, db, (n) => change({ bass: n }))}
         {row("高音", fx.treble, -8, 8, 0.5, db, (n) => change({ treble: n }))}
-        {row("录音室混响", fx.room, 0, 1, 0.01, pct, (n) => change({ room: n }))}
-        {row("立体声宽度", fx.width, 0, 1, 0.01, pct, (n) => change({ width: n }))}
+        {row("录音室混响", fx.room, 0, 1, 0.01, pct, (n) =>
+          change({ room: n }),
+        )}
+        {row("立体声宽度", fx.width, 0, 1, 0.01, pct, (n) =>
+          change({ width: n }),
+        )}
         <label className="fx-toggle">
           <input
             type="checkbox"

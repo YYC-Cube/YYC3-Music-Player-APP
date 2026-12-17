@@ -207,7 +207,8 @@ function Shell() {
         <Heading level={1}>你的媒体库需要处理。</Heading>
         <p>{aura.error}</p>
         <p>
-          请确认浏览器已启用本地存储。AURA 不会用临时数据静默替换你已保存的媒体库。
+          请确认浏览器已启用本地存储。AURA
+          不会用临时数据静默替换你已保存的媒体库。
         </p>
         <Button onClick={() => location.reload()}>重试存储</Button>
       </div>
@@ -250,7 +251,7 @@ function Shell() {
         <Button
           variant="ghost"
           className="drawer-scrim"
-          aria-label="关闭导航"
+          aria-label="收起侧栏抽屉"
           tabIndex={-1}
           onClick={() => setDrawer(false)}
         />
@@ -330,7 +331,13 @@ function Shell() {
             <span
               className="local-status"
               role="status"
-              aria-label={`连接状态：${connectivity === "offline" ? "离线" : connectivity === "reconnecting" ? "重新连接中" : "在线"}`}
+              aria-label={`连接状态：${
+                connectivity === "offline"
+                  ? "离线"
+                  : connectivity === "reconnecting"
+                    ? "重新连接中"
+                    : "在线"
+              }`}
             >
               <span className="status-dot" />
               {connectivity === "offline"
@@ -340,10 +347,7 @@ function Shell() {
                   : "在线 · 本地且私密"}
             </span>
             {pwa.installPrompt && !pwa.installed && (
-              <IconButton
-                label="安装 AURA"
-                onClick={() => void pwa.install()}
-              >
+              <IconButton label="安装 AURA" onClick={() => void pwa.install()}>
                 <Download size={19} />
               </IconButton>
             )}
@@ -438,7 +442,7 @@ function Shell() {
         <Button
           variant="ghost"
           className="mobile-navigation-scrim"
-          aria-label="关闭导航"
+          aria-label="收起导航面板"
           tabIndex={-1}
           onClick={() => setMobileMenu(false)}
         />
@@ -534,7 +538,8 @@ function Shell() {
           <WifiOff size={19} />
           <span>
             <strong>为离线收听做好准备。</strong>
-            联网时打开一次 AURA，然后把音乐保存为离线副本，或保持对原始文件的可访问。浏览器存储与安装支持因设备而异。
+            联网时打开一次
+            AURA，然后把音乐保存为离线副本，或保持对原始文件的可访问。浏览器存储与安装支持因设备而异。
           </span>
           <Button
             variant="primary"

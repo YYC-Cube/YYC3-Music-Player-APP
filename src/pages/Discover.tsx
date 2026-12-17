@@ -244,7 +244,8 @@ export default function Discover({
             <Field
               value={preferredGenres}
               placeholder={
-                (profile.preferredGenres || []).join(", ") || "例如：Ambient, jazz"
+                (profile.preferredGenres || []).join(", ") ||
+                "例如：Ambient, jazz"
               }
               onChange={(event) => setPreferredGenres(event.target.value)}
             />

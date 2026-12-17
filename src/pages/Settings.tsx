@@ -74,9 +74,7 @@ export default function Settings() {
       await aura.refresh()
       await aura.preferences(preferences)
       setBackup(undefined)
-      aura.notify(
-        "元数据已恢复。没有已存音频的曲目需要重新关联。",
-      )
+      aura.notify("元数据已恢复。没有已存音频的曲目需要重新关联。")
     } catch (e) {
       aura.notify(storageMessage(e))
     }
@@ -99,9 +97,7 @@ export default function Settings() {
           <div className="storage-total">
             {estimate ? mb(estimate.usage) : "无法获取估计值"}
             <span className="muted">
-              {estimate?.quota
-                ? `总计约 ${mb(estimate.quota)}`
-                : "浏览器存储"}
+              {estimate?.quota ? `总计约 ${mb(estimate.quota)}` : "浏览器存储"}
             </span>
           </div>
           <div className="storage-meter">
@@ -255,9 +251,7 @@ export default function Settings() {
         <label className="settings-row privacy-setting">
           <div>
             <strong>保留聆听历史</strong>
-            <p className="muted">
-              为你的统计记录有效播放和聆听时长。
-            </p>
+            <p className="muted">为你的统计记录有效播放和聆听时长。</p>
           </div>
           <Field
             type="checkbox"
@@ -289,9 +283,7 @@ export default function Settings() {
         <label className="settings-row privacy-setting">
           <div>
             <strong>记住播放位置</strong>
-            <p className="muted">
-              保存停止位置，刷新后播放队列可从中恢复。
-            </p>
+            <p className="muted">保存停止位置，刷新后播放队列可从中恢复。</p>
           </div>
           <Field
             type="checkbox"
@@ -324,8 +316,7 @@ export default function Settings() {
           </p>
         ))}
         <p className="muted">
-          由 {DEVELOPER} 开发。{COPYRIGHT}。以 {LICENSE_NAME}{" "}
-          许可证发布。
+          由 {DEVELOPER} 开发。{COPYRIGHT}。以 {LICENSE_NAME} 许可证发布。
         </p>
       </section>
       <section className="chart-card danger-zone">
@@ -416,9 +407,7 @@ export default function Settings() {
                 await aura.preferences(defaults)
                 setClear(false)
                 setConfirmText("")
-                aura.notify(
-                  "应用数据已清除。你的原始文件未受影响。",
-                )
+                aura.notify("应用数据已清除。你的原始文件未受影响。")
               } catch (e) {
                 aura.notify(storageMessage(e))
               }
