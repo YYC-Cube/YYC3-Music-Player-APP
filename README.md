@@ -10,7 +10,7 @@
 
 ![Music Banner](public/yyc3-dong-music.png)
 
-**English** | [中文](#中文)
+**中文** | [English](#english)
 
 [![CI](https://github.com/YYC-Cube/YYC3-Music-Player-APP/actions/workflows/ci.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-Music-Player-APP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -26,6 +26,93 @@
 [![Code of Conduct](https://img.shields.io/badge/code_of_conduct-required-red)](CODE_OF_CONDUCT.md)
 [![Security Policy](https://img.shields.io/badge/security-policy-blueviolet)](SECURITY.md)
 [![PWA](https://img.shields.io/badge/PWA-ready-5a0fc8?logo=pwa&logoColor=white)](public/)
+
+
+**AURA** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
+
+由 **Develofer2** 开发 · YYC³（YanYuCloudCube™）。版权所有 (c) 2026 Develofer2，基于 MIT 许可证发布（见 [`LICENSE`](LICENSE)）。
+
+### 免费使用
+
+AURA 完全免费：没有账号、没有付费、没有追踪。你可以自由使用、修改、复制、分享或在它之上构建——就像你自己写的一样。许可证唯一的要求是在源代码副本中保留版权声明。
+
+### 核心特性
+
+- **本地优先**：音频以副本形式导入浏览器 IndexedDB，永不上传；离线可用（PWA）。
+- **完整播放引擎**：单曲持久 audio 元素，队列、随机、循环、进度、键盘与 Media Session 控制。
+- **导入与管理**：本地元数据与封面提取、文件夹导入、重复检测、缺失源恢复与重新关联。
+- **播放列表与统计**：收藏、播放列表增删改复制排序、真实收听时长累计、排行与本地日活动。
+- **主题系统**：九套材质驱动预设、对比度校验的自定义主题实时预览、主题 JSON 导入导出。
+- **可视化**：旋转黑胶/CD、Web Audio 频带丝带可视化、沉浸式聆听画布与浮动音频坞。
+- **安全加固**：严格 CSP、导入尺寸与类型白名单、控制/双向字符清洗、备份全量校验。
+- **UI 套件**：Button/Field/Select/Modal/Artwork 等公开原语与 `KitPreview` 交互演示。
+
+### 快速开始
+
+```bash
+pnpm install          # 安装依赖
+pnpm run dev          # 启动开发服务器
+pnpm run test         # Vitest 单元测试
+pnpm run test:browser # Playwright 浏览器测试（默认端口 3000）
+pnpm run build        # 生产构建（含 PWA Service Worker）
+pnpm run build:lib    # UI 套件构建 + 类型声明
+```
+
+首次运行浏览器测试前需安装：`pnpm exec playwright install chromium`。
+
+### 架构要点
+
+| 模块 | 职责 |
+| --- | --- |
+| `src/main.tsx` → `src/App.tsx` | 应用挂载、导航外壳与弹窗编排 |
+| `src/state.tsx` + `src/storage.ts` | 媒体库唯一状态源，IndexedDB 读写 |
+| `src/playback.ts` | 单例播放引擎（队列/随机/循环/分析器/收听统计） |
+| `src/importer.ts` / `src/backup.ts` | 音频导入与版本化备份，均经 `src/security.ts` 校验 |
+| `src/pages/` / `src/components/` | 路由级页面与共享 UI |
+| `src/themes.ts` | 预设映射为 CSS 变量，供 `src/index.css` 使用 |
+| `src/index.ts` | 公开 UI 套件 API（不含播放与私有存储） |
+
+### 安全与隐私
+
+- 生产构建强制严格 CSP：仅同源脚本、无插件、无外部连接、`no-referrer`。
+- 导入音频有大小限制；封面仅接受小型 PNG/JPEG/WebP/GIF/AVIF（拒绝 SVG）。
+- 标签、编辑与备份文本去除控制字符与双向字符并限制长度；备份恢复仅复制已知字段。
+- 音频、元数据与历史记录全部留在本浏览器中，不上传任何数据。
+- 漏洞报告请见 [`SECURITY.md`](SECURITY.md)。
+
+### 存储与平台边界
+
+音乐永不上传：每次导入都会在本浏览器（当前源）中保存一份永久音频副本。存储可能被清除或驱逐（包括隐私浏览模式）；申请持久化存储可降低风险但并非永久备份保证，请保留原始文件。元数据备份不包含音频、封面与文件权限，恢复新曲目需要重新关联。文件引用与文件夹选择器需要浏览器支持；编解码支持因浏览器而异；移动端后台播放取决于浏览器/OS。大文件去重指纹采样首尾 1MB 加文件大小，用于识别疑似重复，并非逐字节一致性证明。
+
+### 验证
+
+```bash
+pnpm run format
+pnpm exec tsc --noEmit
+pnpm run test
+pnpm run test:browser
+pnpm run build
+pnpm run build:lib
+```
+
+浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `AURA_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
+
+### 社区与贡献
+
+- 欢迎贡献，请先阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+- 请遵守 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)。
+- 安全问题请参照 [`SECURITY.md`](SECURITY.md) 私下报告，请勿公开提 issue。
+
+### 许可证
+
+MIT — 见 [`LICENSE`](LICENSE)。
+
+---
+
+---
+
+## English
+
 
 A free, local-first music player and reusable React UI kit.
 
@@ -188,93 +275,6 @@ YYC3-Music-Player-APP/
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
-
----
-
-## 中文
-
-![YYC³ Family Banner](public/yyc3-family.png)
-
-**AURA** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
-
-由 **Develofer2** 开发 · YYC³（YanYuCloudCube™）。版权所有 (c) 2026 Develofer2，基于 MIT 许可证发布（见 [`LICENSE`](LICENSE)）。
-
-### 免费使用
-
-AURA 完全免费：没有账号、没有付费、没有追踪。你可以自由使用、修改、复制、分享或在它之上构建——就像你自己写的一样。许可证唯一的要求是在源代码副本中保留版权声明。
-
-### 核心特性
-
-- **本地优先**：音频以副本形式导入浏览器 IndexedDB，永不上传；离线可用（PWA）。
-- **完整播放引擎**：单曲持久 audio 元素，队列、随机、循环、进度、键盘与 Media Session 控制。
-- **导入与管理**：本地元数据与封面提取、文件夹导入、重复检测、缺失源恢复与重新关联。
-- **播放列表与统计**：收藏、播放列表增删改复制排序、真实收听时长累计、排行与本地日活动。
-- **主题系统**：九套材质驱动预设、对比度校验的自定义主题实时预览、主题 JSON 导入导出。
-- **可视化**：旋转黑胶/CD、Web Audio 频带丝带可视化、沉浸式聆听画布与浮动音频坞。
-- **安全加固**：严格 CSP、导入尺寸与类型白名单、控制/双向字符清洗、备份全量校验。
-- **UI 套件**：Button/Field/Select/Modal/Artwork 等公开原语与 `KitPreview` 交互演示。
-
-### 快速开始
-
-```bash
-pnpm install          # 安装依赖
-pnpm run dev          # 启动开发服务器
-pnpm run test         # Vitest 单元测试
-pnpm run test:browser # Playwright 浏览器测试（默认端口 3000）
-pnpm run build        # 生产构建（含 PWA Service Worker）
-pnpm run build:lib    # UI 套件构建 + 类型声明
-```
-
-首次运行浏览器测试前需安装：`pnpm exec playwright install chromium`。
-
-### 架构要点
-
-| 模块 | 职责 |
-| --- | --- |
-| `src/main.tsx` → `src/App.tsx` | 应用挂载、导航外壳与弹窗编排 |
-| `src/state.tsx` + `src/storage.ts` | 媒体库唯一状态源，IndexedDB 读写 |
-| `src/playback.ts` | 单例播放引擎（队列/随机/循环/分析器/收听统计） |
-| `src/importer.ts` / `src/backup.ts` | 音频导入与版本化备份，均经 `src/security.ts` 校验 |
-| `src/pages/` / `src/components/` | 路由级页面与共享 UI |
-| `src/themes.ts` | 预设映射为 CSS 变量，供 `src/index.css` 使用 |
-| `src/index.ts` | 公开 UI 套件 API（不含播放与私有存储） |
-
-### 安全与隐私
-
-- 生产构建强制严格 CSP：仅同源脚本、无插件、无外部连接、`no-referrer`。
-- 导入音频有大小限制；封面仅接受小型 PNG/JPEG/WebP/GIF/AVIF（拒绝 SVG）。
-- 标签、编辑与备份文本去除控制字符与双向字符并限制长度；备份恢复仅复制已知字段。
-- 音频、元数据与历史记录全部留在本浏览器中，不上传任何数据。
-- 漏洞报告请见 [`SECURITY.md`](SECURITY.md)。
-
-### 存储与平台边界
-
-音乐永不上传：每次导入都会在本浏览器（当前源）中保存一份永久音频副本。存储可能被清除或驱逐（包括隐私浏览模式）；申请持久化存储可降低风险但并非永久备份保证，请保留原始文件。元数据备份不包含音频、封面与文件权限，恢复新曲目需要重新关联。文件引用与文件夹选择器需要浏览器支持；编解码支持因浏览器而异；移动端后台播放取决于浏览器/OS。大文件去重指纹采样首尾 1MB 加文件大小，用于识别疑似重复，并非逐字节一致性证明。
-
-### 验证
-
-```bash
-pnpm run format
-pnpm exec tsc --noEmit
-pnpm run test
-pnpm run test:browser
-pnpm run build
-pnpm run build:lib
-```
-
-浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `AURA_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
-
-### 社区与贡献
-
-- 欢迎贡献，请先阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-- 请遵守 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)。
-- 安全问题请参照 [`SECURITY.md`](SECURITY.md) 私下报告，请勿公开提 issue。
-
-### 许可证
-
-MIT — 见 [`LICENSE`](LICENSE)。
-
----
 
 <p align="center">
   <b>YYC³</b>（YanYuCloudCube™ · 注册商标）<br>
