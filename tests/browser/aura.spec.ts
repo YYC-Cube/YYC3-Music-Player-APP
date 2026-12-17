@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test"
-import { chooseOption } from "./helpers"
+import { chooseCanvasMode, chooseOption } from "./helpers"
 function wav(seconds = 8) {
   const rate = 8000,
     count = rate * seconds,
@@ -176,10 +176,7 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
       .getByRole("button", { name: "Pause", exact: true }),
   ).toBeVisible()
   await page.getByRole("button", { name: "Expand player", exact: true }).click()
-  await chooseOption(
-    page.getByRole("combobox", { name: "Player display" }),
-    "Atmosphere",
-  )
+  await chooseCanvasMode(page, "Atmosphere")
   await expect
     .poll(async () =>
       page
@@ -224,10 +221,7 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
     .getByRole("button", { name: "Pause", exact: true })
     .click()
   await page.getByRole("button", { name: "Expand player", exact: true }).click()
-  await chooseOption(
-    page.getByRole("combobox", { name: "Player display" }),
-    "Atmosphere",
-  )
+  await chooseCanvasMode(page, "Atmosphere")
   await expect(
     page.getByLabel("Live audio frequency visualization"),
   ).toBeVisible()

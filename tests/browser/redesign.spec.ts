@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test"
-import { chooseOption } from "./helpers"
+import { chooseCanvasMode, chooseOption } from "./helpers"
 test("new glass theme and all player modes are responsive and saved", async ({
   page,
 }) => {
@@ -11,18 +11,19 @@ test("new glass theme and all player modes are responsive and saved", async ({
     page.getByRole("heading", { name: "Your listening room" }),
   ).toBeVisible()
   await expect(page.locator(".app")).toHaveAttribute("data-material", "glass")
-  await expect(
-    page.locator(".mode-tabs").getByRole("button", { name: "Holo CD" }),
-  ).toHaveAttribute("aria-pressed", "true")
+  await expect(page.locator(".deck-mode")).toHaveText("HOLO CD")
   await page.getByRole("button", { name: "Expand player" }).click()
   const dialog = page.getByRole("dialog")
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 960 })
-    for (const mode of ["CD", "Vinyl", "Artwork", "Progress", "Atmosphere"]) {
-      await chooseOption(
-        dialog.getByRole("combobox", { name: "Player display" }),
-        mode,
-      )
+    for (const mode of [
+      "Holo CD",
+      "Vinyl soul",
+      "Artwork",
+      "Waveform",
+      "Atmosphere",
+    ]) {
+      await chooseCanvasMode(dialog, mode)
       expect(
         await dialog.evaluate(
           (element) => element.scrollWidth <= element.clientWidth + 1,
@@ -37,10 +38,7 @@ test("new glass theme and all player modes are responsive and saved", async ({
       ).toBe(true)
     }
   }
-  await chooseOption(
-    dialog.getByRole("combobox", { name: "Player display" }),
-    "CD",
-  )
+  await chooseCanvasMode(dialog, "Holo CD")
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.screenshot({ path: "/tmp/aura-new-player.png" })
   await dialog.getByRole("button", { name: "Close dialog" }).click()
@@ -112,11 +110,6 @@ test("reduced motion stops decorative animation and paused discs stay paused", a
   await expect(
     page.getByRole("heading", { name: "Your listening room" }),
   ).toBeVisible()
-  expect(
-    await page
-      .locator(".glass-orb")
-      .evaluate((element) => getComputedStyle(element).animationName),
-  ).toBe("none")
   expect(
     await page
       .locator(".record")

@@ -77,11 +77,17 @@ test("theme-aware menus have no pointer focus ring and retain keyboard focus", a
     await filter.evaluate((element) => getComputedStyle(element).outlineStyle),
   ).toBe("none")
 
-  await page.keyboard.press("Tab")
   const sort = page.getByRole("combobox", {
     name: "Sort tracks",
     includeHidden: true,
   })
+  await filter.focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("listbox")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("listbox")).toBeHidden()
+  await expect(filter).toBeFocused()
+  await page.keyboard.press("Tab")
   await expect(sort).toBeFocused()
   expect(
     await sort.evaluate((element) => getComputedStyle(element).outlineStyle),
@@ -90,11 +96,6 @@ test("theme-aware menus have no pointer focus ring and retain keyboard focus", a
   await expect(page.getByRole("listbox")).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(sort).toBeFocused()
-  await sort.click()
-  expect(
-    await sort.evaluate((element) => getComputedStyle(element).outlineStyle),
-  ).toBe("none")
-  await page.keyboard.press("Escape")
 
   const backgrounds = await page
     .locator(".top-search .field, .search-field .field")

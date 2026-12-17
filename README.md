@@ -1,87 +1,132 @@
-# AURA
+# AURA — YYC3-Music-Player-APP
+
+![YYC³ Family Banner](public/yyc3-family.png)
+
+> **_YYC³_**（YanYuCloudCube™ · 注册商标）
+> _言启象限 | 语枢未来_
+> **_Words Initiate Quadrants, Language Serves as Core for Future_**
+> _万象归元于云枢 | 深栈智启新纪元_
+> **_All things converge in cloud pivot; Deep stacks ignite a new era of intelligence_**
+
+![Music Banner](public/yyc3-dong-music.png)
+
+**English** | [中文](#中文)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](package.json)
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Tests](https://img.shields.io/badge/tests-vitest%20%2B%20playwright-brightgreen)](#verification--验证)
+[![Docs](https://img.shields.io/badge/docs-passing-brightgreen)](guidelines/)
+[![Contributing](https://img.shields.io/badge/contributions-welcome-orange)](CONTRIBUTING.md)
+[![Code of Conduct](https://img.shields.io/badge/code_of_conduct-required-red)](CODE_OF_CONDUCT.md)
+[![Security Policy](https://img.shields.io/badge/security-policy-blueviolet)](SECURITY.md)
+[![PWA](https://img.shields.io/badge/PWA-ready-5a0fc8?logo=pwa&logoColor=white)](public/)
 
 A free, local-first music player and reusable React UI kit.
 
-Developed by **Develofer2**. Copyright (c) 2026 Develofer2. Released under the MIT
-license (see `LICENSE`).
+Developed by **Develofer2** · YYC³ (YanYuCloudCube™). Copyright (c) 2026 Develofer2. Released under the MIT license (see [`LICENSE`](LICENSE)).
 
 ## Free to use
 
-AURA is free. There are no accounts, payments or tracking. It is yours: use it,
-change it, copy it, share it or build on it however you like, as if you made it
-yourself. The only request of the license is to keep the copyright notice in
-copies of the source.
+AURA is free. There are no accounts, payments or tracking. It is yours: use it, change it, copy it, share it or build on it however you like, as if you made it yourself. The only request of the license is to keep the copyright notice in copies of the source.
 
-## Architecture
+## Quick Start / 快速开始
+
+```bash
+pnpm install                     # install dependencies
+pnpm run dev                     # start the dev server
+pnpm run format                  # format with oxfmt
+pnpm exec tsc --noEmit           # type check
+pnpm run test                    # Vitest unit tests
+pnpm run test:browser            # Playwright browser tests (port 3000)
+pnpm run build                   # production build (PWA)
+pnpm run build:lib               # reusable UI kit build + type declarations
+```
+
+Install the test browser once: `pnpm exec playwright install chromium`.
+
+## Architecture / 架构
+
+```mermaid
+flowchart LR
+    subgraph Entry
+        M["src/main.tsx"] --> A["src/App.tsx<br/>shell · navigation · dialogs"]
+    end
+    subgraph State["State & Data"]
+        S["src/state.tsx<br/>single provider"] --> ST["src/storage.ts<br/>IndexedDB (idb)"]
+    end
+    subgraph Audio["Playback"]
+        P["src/playback.ts<br/>singleton audio engine<br/>queue · shuffle · analyser"]
+        FX["src/audioFx.ts"]
+    end
+    subgraph IO["Input / Output"]
+        IMP["src/importer.ts<br/>audio import · metadata · artwork"]
+        BK["src/backup.ts<br/>versioned backup"]
+        SEC["src/security.ts<br/>shared input checks"]
+    end
+    subgraph UI
+        PAGES["src/pages/<br/>Home · Library · Playlists<br/>Discover · Stats · Settings · Appearance"]
+        COMP["src/components/<br/>TrackList · ImportDialog · SoundStudio<br/>Listening · Canvas · Navigation"]
+        TH["src/themes.ts<br/>presets → CSS variables"]
+        KIT["src/index.ts<br/>public kit API"]
+    end
+    A --> S
+    A --> PAGES
+    PAGES --> COMP
+    S --> TH
+    P --> FX
+    IMP --> SEC
+    BK --> SEC
+    IMP --> ST
+    COMP --> KIT
+```
 
 - `src/main.tsx` mounts `src/App.tsx`, the shell that owns navigation and dialogs.
-- `src/state.tsx` is the single provider for library data; it reads and writes
-  IndexedDB through `src/storage.ts`.
-- `src/playback.ts` is a singleton engine around one audio element (queue,
-  shuffle/repeat, analyser, listening accounting).
+- `src/state.tsx` is the single provider for library data; it reads and writes IndexedDB through `src/storage.ts`.
+- `src/playback.ts` is a singleton engine around one audio element (queue, shuffle/repeat, analyser, listening accounting).
 - `src/importer.ts` and `src/backup.ts` handle everything that enters the app.
 - `src/security.ts` holds the shared input checks (see below).
-- `src/pages/` are route-level views; `src/components/` are shared UI;
-  `src/themes.ts` maps presets to CSS variables used by `src/index.css`.
+- `src/pages/` are route-level views; `src/components/` are shared UI; `src/themes.ts` maps presets to CSS variables used by `src/index.css`.
 - `src/about.ts` is the one place for developer name, copyright and the user notice.
+- `src/pwa.ts` + `src/sw.js` provide the offline-ready PWA shell (via `vite-plugin-pwa`).
 
 ## Security
 
-- Production builds ship a strict Content-Security-Policy (same-origin scripts
-  only, no plugins, no external connections) and `no-referrer`.
-- Audio imports are size-limited; embedded and chosen covers must be small
-  PNG/JPEG/WebP/GIF/AVIF images (SVG is rejected).
-- Text from tags, edits and backups has control and bidi characters removed and
-  length capped; backup restore copies only known fields.
+- Production builds ship a strict Content-Security-Policy (same-origin scripts only, no plugins, no external connections) and `no-referrer`.
+- Audio imports are size-limited; embedded and chosen covers must be small PNG/JPEG/WebP/GIF/AVIF images (SVG is rejected).
+- Text from tags, edits and backups has control and bidi characters removed and length capped; backup restore copies only known fields.
 - Backups and theme files are size-limited and fully validated before use.
 - Nothing is uploaded: audio, metadata and history stay in this browser.
+- Report vulnerabilities via [`SECURITY.md`](SECURITY.md).
 
 ## Implemented
 
-- Audio-copy import with local metadata and artwork extraction, folder imports
-  where supported, duplicate detection, optional authorized file references,
-  cancellation, quota guidance, missing-source recovery and relinking.
-- IndexedDB library, favorites, playlists, local covers, preferences, custom
-  themes, listening events and paused queue/position restoration.
-- One persistent audio element; seek, previous/next, volume/mute, shuffle,
-  repeat, ordered queue controls, keyboard and optional Media Session controls.
-- Search, filtering, sorting, album/artist views, list/grid modes, playlist
-  creation/editing/duplication/order/deletion and track-removal Undo.
-- Nine material-driven full-app presets, contrast-validated custom themes with live
-  preview/cancel, color/background/corner/glow/motion options and theme JSON.
-- Artwork, rotating vinyl/CD, honest progress display and Web Audio frequency
-  ribbon visualization. An immersive responsive listening canvas and floating
-  audio dock, reduced-motion preferences and an optional decorative companion.
-- Real listening accumulation, once-per-session qualification, rankings and
-  local-day activity; no fake music, plays, or charts.
-- Versioned metadata backup validation/merge, storage estimates/protection,
-  explicit clear-data confirmation, responsive navigation and accessible dialogs.
+- Audio-copy import with local metadata and artwork extraction, folder imports where supported, duplicate detection, optional authorized file references, cancellation, quota guidance, missing-source recovery and relinking.
+- IndexedDB library, favorites, playlists, local covers, preferences, custom themes, listening events and paused queue/position restoration.
+- One persistent audio element; seek, previous/next, volume/mute, shuffle, repeat, ordered queue controls, keyboard and optional Media Session controls.
+- Search, filtering, sorting, album/artist views, list/grid modes, playlist creation/editing/duplication/order/deletion and track-removal Undo.
+- Nine material-driven full-app presets, contrast-validated custom themes with live preview/cancel, color/background/corner/glow/motion options and theme JSON.
+- Artwork, rotating vinyl/CD, honest progress display and Web Audio frequency ribbon visualization. An immersive responsive listening canvas and floating audio dock, reduced-motion preferences and an optional decorative companion.
+- Real listening accumulation, once-per-session qualification, rankings and local-day activity; no fake music, plays, or charts.
+- Versioned metadata backup validation/merge, storage estimates/protection, explicit clear-data confirmation, responsive navigation and accessible dialogs.
 - Public kit primitives, interactive `KitPreview`, and guidelines.
 
 ## Storage and platform boundaries
 
-Music never uploads. Every import saves a permanent audio copy in this browser,
-for this origin, so you import once and it stays. Re-importing a file that is
-marked missing reconnects it automatically (playlists and history are kept).
-Storage may be cleared or evicted, including in private browsing. Requesting
-persistent storage reduces eviction risk but is not a permanent-backup guarantee.
-Keep your original files. Metadata backups exclude audio, cover images and file
-permissions; restoring new tracks requires relinking.
+Music never uploads. Every import saves a permanent audio copy in this browser, for this origin, so you import once and it stays. Re-importing a file that is marked missing reconnects it automatically (playlists and history are kept). Storage may be cleared or evicted, including in private browsing. Requesting persistent storage reduces eviction risk but is not a permanent-backup guarantee. Keep your original files. Metadata backups exclude audio, cover images and file permissions; restoring new tracks requires relinking.
 
-File references and folder pickers require supporting browsers. Codec support
-varies; accepting an extension does not guarantee successful decoding. Mobile
-background playback depends on the browser/OS. Loading the app itself may require
-network access; service-worker offline-shell caching is deliberately deferred.
+File references and folder pickers require supporting browsers. Codec support varies; accepting an extension does not guarantee successful decoding. Mobile background playback depends on the browser/OS. Loading the app itself may require network access; service-worker offline-shell caching is deliberately deferred.
 
-Large-file duplicate fingerprints sample the first/last megabyte plus size to
-bound memory; small files use full SHA-256. These identify likely duplicates,
-not a proof of byte-for-byte identity for large files.
+Large-file duplicate fingerprints sample the first/last megabyte plus size to bound memory; small files use full SHA-256. These identify likely duplicates, not a proof of byte-for-byte identity for large files.
 
-## Verification
+## Verification / 验证
 
 Use the supervised development server, not a second Vite process.
 
-```
+```bash
 pnpm run format
 pnpm exec tsc --noEmit
 pnpm run test
@@ -90,15 +135,150 @@ pnpm run build
 pnpm run build:lib
 ```
 
-Browser tests generate their own tone WAVs (no copyrighted fixtures) and connect
-to port 3000 by default. Use `AURA_TEST_URL` for another supervised-server URL.
-Install the test browser once with `pnpm exec playwright install chromium`.
-The automated suite targets Chromium; Safari/Firefox, real-device background
-audio, file-reference permission renewal and real quota eviction still require
-manual browser/device acceptance testing.
+Browser tests generate their own tone WAVs (no copyrighted fixtures) and connect to port 3000 by default. Use `AURA_TEST_URL` for another supervised-server URL. The automated suite targets Chromium; Safari/Firefox, real-device background audio, file-reference permission renewal and real quota eviction still require manual browser/device acceptance testing.
 
 ## Kit API
 
-`src/index.ts` exports Button, IconButton, Field, Select, Heading, Slider, Modal,
-Artwork, KitPreview, theme presets/utilities and visual theme types. It does not
-export the app's playback or private storage. See `guidelines/` for usage.
+`src/index.ts` exports Button, IconButton, Field, Select, Heading, Slider, Modal, Artwork, KitPreview, theme presets/utilities and visual theme types. It does not export the app's playback or private storage. See [`guidelines/`](guidelines/) for usage.
+
+## Project structure / 项目结构
+
+```
+YYC3-Music-Player-APP/
+├── index.html                 # app entry HTML
+├── src/
+│   ├── main.tsx / App.tsx     # mount + shell
+│   ├── state.tsx / storage.ts # library state + IndexedDB
+│   ├── playback.ts / audioFx.ts
+│   ├── importer.ts / backup.ts / security.ts
+│   ├── pages/                 # route-level views (7)
+│   ├── components/            # shared UI
+│   ├── themes.ts / models.ts
+│   ├── index.ts               # public kit API
+│   └── sw.js                  # service worker
+├── tests/                     # Vitest unit tests
+├── tests/browser/             # Playwright browser tests
+├── guidelines/                # UI kit usage guides
+├── plans/                     # design plans
+└── public/                    # PWA assets + banner images
+```
+
+## Documentation / 文档导航
+
+| Document | Description |
+| --- | --- |
+| [中文说明](#中文) | Chinese README section |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community code of conduct |
+| [SECURITY.md](SECURITY.md) | Security policy & reporting |
+| [guidelines/setup.md](guidelines/setup.md) | UI kit setup |
+| [guidelines/components.md](guidelines/components.md) | Component usage |
+| [guidelines/tokens.md](guidelines/tokens.md) | Design tokens |
+| [guidelines/styles.md](guidelines/styles.md) | Style conventions |
+| [docs/YYC3-团队通用-标规文档](../YYC3-团队文档-logo图资/docs/YYC3-团队通用-标规文档/README.md) | Team standards index |
+
+## Community / 社区
+
+- Contributions welcome — read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
+- Please follow [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+- Security issues: see [`SECURITY.md`](SECURITY.md) (do not open public issues for vulnerabilities).
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
+
+---
+
+## 中文
+
+![YYC³ Family Banner](public/yyc3-family.png)
+
+**AURA** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
+
+由 **Develofer2** 开发 · YYC³（YanYuCloudCube™）。版权所有 (c) 2026 Develofer2，基于 MIT 许可证发布（见 [`LICENSE`](LICENSE)）。
+
+### 免费使用
+
+AURA 完全免费：没有账号、没有付费、没有追踪。你可以自由使用、修改、复制、分享或在它之上构建——就像你自己写的一样。许可证唯一的要求是在源代码副本中保留版权声明。
+
+### 核心特性
+
+- **本地优先**：音频以副本形式导入浏览器 IndexedDB，永不上传；离线可用（PWA）。
+- **完整播放引擎**：单曲持久 audio 元素，队列、随机、循环、进度、键盘与 Media Session 控制。
+- **导入与管理**：本地元数据与封面提取、文件夹导入、重复检测、缺失源恢复与重新关联。
+- **播放列表与统计**：收藏、播放列表增删改复制排序、真实收听时长累计、排行与本地日活动。
+- **主题系统**：九套材质驱动预设、对比度校验的自定义主题实时预览、主题 JSON 导入导出。
+- **可视化**：旋转黑胶/CD、Web Audio 频带丝带可视化、沉浸式聆听画布与浮动音频坞。
+- **安全加固**：严格 CSP、导入尺寸与类型白名单、控制/双向字符清洗、备份全量校验。
+- **UI 套件**：Button/Field/Select/Modal/Artwork 等公开原语与 `KitPreview` 交互演示。
+
+### 快速开始
+
+```bash
+pnpm install          # 安装依赖
+pnpm run dev          # 启动开发服务器
+pnpm run test         # Vitest 单元测试
+pnpm run test:browser # Playwright 浏览器测试（默认端口 3000）
+pnpm run build        # 生产构建（含 PWA Service Worker）
+pnpm run build:lib    # UI 套件构建 + 类型声明
+```
+
+首次运行浏览器测试前需安装：`pnpm exec playwright install chromium`。
+
+### 架构要点
+
+| 模块 | 职责 |
+| --- | --- |
+| `src/main.tsx` → `src/App.tsx` | 应用挂载、导航外壳与弹窗编排 |
+| `src/state.tsx` + `src/storage.ts` | 媒体库唯一状态源，IndexedDB 读写 |
+| `src/playback.ts` | 单例播放引擎（队列/随机/循环/分析器/收听统计） |
+| `src/importer.ts` / `src/backup.ts` | 音频导入与版本化备份，均经 `src/security.ts` 校验 |
+| `src/pages/` / `src/components/` | 路由级页面与共享 UI |
+| `src/themes.ts` | 预设映射为 CSS 变量，供 `src/index.css` 使用 |
+| `src/index.ts` | 公开 UI 套件 API（不含播放与私有存储） |
+
+### 安全与隐私
+
+- 生产构建强制严格 CSP：仅同源脚本、无插件、无外部连接、`no-referrer`。
+- 导入音频有大小限制；封面仅接受小型 PNG/JPEG/WebP/GIF/AVIF（拒绝 SVG）。
+- 标签、编辑与备份文本去除控制字符与双向字符并限制长度；备份恢复仅复制已知字段。
+- 音频、元数据与历史记录全部留在本浏览器中，不上传任何数据。
+- 漏洞报告请见 [`SECURITY.md`](SECURITY.md)。
+
+### 存储与平台边界
+
+音乐永不上传：每次导入都会在本浏览器（当前源）中保存一份永久音频副本。存储可能被清除或驱逐（包括隐私浏览模式）；申请持久化存储可降低风险但并非永久备份保证，请保留原始文件。元数据备份不包含音频、封面与文件权限，恢复新曲目需要重新关联。文件引用与文件夹选择器需要浏览器支持；编解码支持因浏览器而异；移动端后台播放取决于浏览器/OS。大文件去重指纹采样首尾 1MB 加文件大小，用于识别疑似重复，并非逐字节一致性证明。
+
+### 验证
+
+```bash
+pnpm run format
+pnpm exec tsc --noEmit
+pnpm run test
+pnpm run test:browser
+pnpm run build
+pnpm run build:lib
+```
+
+浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `AURA_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
+
+### 社区与贡献
+
+- 欢迎贡献，请先阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+- 请遵守 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)。
+- 安全问题请参照 [`SECURITY.md`](SECURITY.md) 私下报告，请勿公开提 issue。
+
+### 许可证
+
+MIT — 见 [`LICENSE`](LICENSE)。
+
+---
+
+<p align="center">
+  <b>YYC³</b>（YanYuCloudCube™ · 注册商标）<br>
+  言启象限 | 语枢未来<br>
+  <i>Words Initiate Quadrants, Language Serves as Core for Future</i><br>
+  万象归元于云枢 | 深栈智启新纪元<br>
+  <i>All things converge in cloud pivot; Deep stacks ignite a new era of intelligence</i><br>
+  <sub>© 2026 YanYuCloudCube™（YYC³）· <a href="mailto:admin@0379.email">admin@0379.email</a></sub>
+</p>
