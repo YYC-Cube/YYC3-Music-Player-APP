@@ -84,7 +84,19 @@ complexity: basic
 5. 提交同步：`0b38e43` 提交（18 文件，+846/−289）并推送至 `origin/main`（`2a11f9a..0b38e43`）；GitHub 推送时的"13 vulnerabilities"提示为旧 lockfile 缓存扫描，Dependabot 将随新 lockfile 重新评估。
 6. 仓库标签/关键词索引已生成：`YYC3-团队文档-logo图资/docs/YYC3-仓库标签-关键词索引.md`（44 仓库 GitHub Topics + 中文关键词；音乐项目 9 个标记 🎵；`yyc3-logo-purple` 未登记差异已记录）。
 
-## 七、遗留问题
+## 八、第二轮补记（2026-12-18）：CI 修复、清理、标签应用与紫色 logo 登记
+
+1. **CI 首跑失败与三轮修复**（均已推送并验证）：
+   - 失败 1：`pnpm/action-setup@v4` 报 "No pnpm version is specified" → `package.json` 增加 `"packageManager": "pnpm@10.27.0"`（本地实际版本）。
+   - 失败 2：preview 未监听 3000 —— `pnpm run preview -- --port 3000` 的多余 `--` 使 CLI 参数未生效，服务器按 `vite.config.ts` 读 `PORT` 环境变量（默认 8443）→ 改为 `PORT=3000 pnpm exec vite preview`。
+   - 失败 3：preview（生产构建）下 2 个用例直接 `import("/src/storage.ts")` 源码模块失败 → browser-test 改为对 dev server（`PORT=3000 pnpm exec vite`）执行，与 README「supervised development server」约定一致；就绪探针改为探测 `/src/storage.ts`。
+   - 终态：run `50117584612` 全绿（verify 27s ✅ / browser-test 1m52s ✅）。
+2. **文档架构清理结论**：`.figma/make/site.json`、`kit.json` 及 dev/deploy 脚本被 `vite.config.ts` 与 Figma Make 工作流实际引用，**不可删除**；`plans/`、`guidelines/`、`AGENTS.md`、`CLAUDE.md` 保留（设计留痕与 AI 协同开发配置）。实际清理：删除工作区各项目根目录 `.DS_Store`（图资项目 + 多个项目），项目 `.gitignore` 增加 `.DS_Store`。
+3. **仓库标签应用**：`gh repo edit --add-topic` 批量为 44 个仓库应用 GitHub Topics（44 成功 / 0 失败，账号 YYC-Cube）。注意：zsh 下变量不做词分割，需用数组传参。
+4. **紫色 logo 登记**：`yyc3-logo-purple # 紫色` 已补录至图资文档 logo 清单与标签索引文档（五色择一规则：blue/cyan/white/gold/purple）。
+5. Dependabot Updates workflow 亦已自动修补 cross-spawn/fast-uri/serialize-javascript/source-map-js/terser，与本地 overrides 一致。
+
+## 九、遗留问题
 
 1. 远程 CI 需推送后确认首次运行结果；如浏览器测试在 ubuntu runner 上失败，按报告 artifact 定位。
 2. 测试覆盖率维度：`vitest` 未配置 coverage（缺 `@vitest/coverage-v8`），建议下一轮补覆盖率门禁。
