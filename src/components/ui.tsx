@@ -98,7 +98,7 @@ export function Select({
         className={`field select select-trigger ${className}`}
       >
         <SelectPrimitive.Value
-          placeholder={placeholder || "Choose an option"}
+          placeholder={placeholder || "请选择一个选项"}
         />
         {icon && (
           <SelectPrimitive.Icon className="select-leading-icon">
@@ -326,7 +326,7 @@ export function Modal({
             </DialogPrimitive.Title>
             {!hideClose && (
               <DialogPrimitive.Close asChild>
-                <IconButton label="Close dialog">
+                <IconButton label="关闭对话框">
                   <X size={20} />
                 </IconButton>
               </DialogPrimitive.Close>
@@ -385,7 +385,7 @@ export function Artwork({
   return (
     <div className={`artwork art-${seed} ${className}`}>
       {url ? (
-        <img src={url} alt={title ? `${title} artwork` : ""} />
+        <img src={url} alt={title ? `${title} 的封面` : ""} />
       ) : (
         <>
           <div className="art-orbit" />
@@ -395,7 +395,7 @@ export function Artwork({
             <div />
           </div>
           <span className="cover-wordmark" aria-hidden="true">
-            AURA / LOCAL COLLECTION
+            AURA / 本地收藏
           </span>
         </>
       )}

@@ -61,7 +61,7 @@ export default function Settings() {
     if (!file) return
     try {
       if (file.size > 50 * 1024 * 1024)
-        throw new Error("Backup exceeds the 50 MB metadata limit.")
+        throw new Error("备份超出了 50 MB 的元数据上限。")
       setBackup(validateBackup(JSON.parse(await file.text())))
     } catch (e) {
       aura.notify(storageMessage(e))
@@ -75,7 +75,7 @@ export default function Settings() {
       await aura.preferences(preferences)
       setBackup(undefined)
       aura.notify(
-        "Metadata restored. Tracks without saved audio need relinking.",
+        "元数据已恢复。没有已存音频的曲目需要重新关联。",
       )
     } catch (e) {
       aura.notify(storageMessage(e))
@@ -84,24 +84,24 @@ export default function Settings() {
   return (
     <div className="page">
       <div className="page-intro">
-        <span className="eyebrow">A LITTLE HOUSEKEEPING</span>
+        <span className="eyebrow">一点日常打理</span>
         <Heading level={1}>
-          Your space. Your control<span className="accent">.</span>
+          你的空间，由你掌控<span className="accent">。</span>
         </Heading>
-        <p className="muted">Know what’s saved. Keep what matters.</p>
+        <p className="muted">了解保存了什么，留住重要的东西。</p>
       </div>
       <div className="settings-grid">
         <section className="chart-card">
           <div className="section-heading">
-            <Heading>Device storage</Heading>
+            <Heading>设备存储</Heading>
             <HardDrive size={22} />
           </div>
           <div className="storage-total">
-            {estimate ? mb(estimate.usage) : "Estimate unavailable"}
+            {estimate ? mb(estimate.usage) : "无法获取估计值"}
             <span className="muted">
               {estimate?.quota
-                ? `of approximately ${mb(estimate.quota)}`
-                : "Browser storage"}
+                ? `总计约 ${mb(estimate.quota)}`
+                : "浏览器存储"}
             </span>
           </div>
           <div className="storage-meter">
@@ -119,18 +119,16 @@ export default function Settings() {
             />
           </div>
           <p className="muted">
-            Estimates cover this site’s storage and are not a guaranteed
-            allocation. {audioStorage.count} offline audio{" "}
-            {audioStorage.count === 1 ? "copy uses" : "copies use"}{" "}
-            approximately {mb(audioStorage.bytes)}. Your library has{" "}
-            {aura.tracks.length} tracks.
+            估计值仅涵盖本站点的存储，并非保证的配额。{audioStorage.count}{" "}
+            个离线音频副本约占 {mb(audioStorage.bytes)}。你的媒体库有{" "}
+            {aura.tracks.length} 首曲目。
           </p>
           <div className="info-line">
             <ShieldCheck size={18} />
             <span>
               {persistent
-                ? "Persistent storage permission is granted. This helps protect against automatic eviction."
-                : "Browser storage may be evicted. Request protection and keep your original music files."}
+                ? "已获得持久存储许可，有助于防止存储被自动清理。"
+                : "浏览器存储可能被清理。建议申请存储保护，并保留你的原始音乐文件。"}
             </span>
           </div>
           {aura.tracks.some((t) => t.access === "reference") && (
@@ -138,21 +136,19 @@ export default function Settings() {
               <ShieldCheck size={18} />
               <span>
                 {aura.tracks.filter((t) => t.access === "reference").length}{" "}
-                tracks only point to your original files and can need
-                reconnecting. Saving offline copies avoids needing the original
-                file while that browser storage remains available.
+                首曲目仅指向你的原始文件，可能需要重新连接。保存离线副本后，只要浏览器存储仍然可用，就无需依赖原始文件。
               </span>
               <Button
                 onClick={async () => {
                   const n = await aura.makePermanent()
                   aura.notify(
                     n
-                      ? `${n} tracks saved permanently.`
-                      : "Nothing could be converted. Relink those tracks first.",
+                      ? `${n} 首曲目已永久保存。`
+                      : "没有可转换的曲目。请先重新关联这些曲目。",
                   )
                 }}
               >
-                Save all available offline
+                保存所有可用的离线副本
               </Button>
             </div>
           )}
@@ -163,41 +159,39 @@ export default function Settings() {
               setPersistent(result)
               aura.notify(
                 result
-                  ? "Storage protection granted."
-                  : "Your browser did not grant protection. Music can still be saved normally.",
+                  ? "已授予存储保护。"
+                  : "你的浏览器未授予保护。音乐仍可正常保存。",
               )
             }}
           >
-            Request storage protection
+            申请存储保护
           </Button>
           {!pwa.installed && pwa.installPrompt && (
             <Button onClick={() => void pwa.install()}>
               <Download size={17} />
-              Install AURA
+              安装 AURA
             </Button>
           )}
           <p className="muted">
             {pwa.installed
-              ? "AURA is running as an installed app."
+              ? "AURA 正以已安装应用的方式运行。"
               : pwa.installPrompt
-                ? "This browser currently offers app installation."
-                : "Install support depends on your browser and operating system. On browsers without an install prompt, use the browser’s Add to Home Screen or Install command when available."}
+                ? "当前浏览器支持安装此应用。"
+                : "安装支持取决于你的浏览器和操作系统。在没有安装提示的浏览器上，可使用浏览器的“添加到主屏幕”或“安装”命令（如可用）。"}
           </p>
         </section>
         <section className="chart-card">
           <div className="section-heading">
-            <Heading>Keep a copy of your world</Heading>
+            <Heading>为你的世界留一份副本</Heading>
             <Database size={22} />
           </div>
           <p className="muted">
-            Export playlists, favorites, listening history, themes and settings
-            as a metadata backup.
+            将播放列表、最爱、聆听历史、主题和设置导出为元数据备份。
           </p>
           <div className="info-line">
             <AlertTriangle size={19} />
             <span>
-              Backups do not include audio files or file permissions. Keep your
-              original music, and relink if you restore on another browser.
+              备份不包含音频文件或文件权限。请保留你的原始音乐；若在其他浏览器上恢复，则需要重新关联。
             </span>
           </div>
           <div className="form-stack">
@@ -214,11 +208,11 @@ export default function Settings() {
               }
             >
               <Download size={17} />
-              Export metadata backup
+              导出元数据备份
             </Button>
             <label className="button secondary">
               <Upload size={17} />
-              Restore a backup
+              恢复备份
               <Field
                 type="file"
                 accept=".json,application/json"
@@ -234,42 +228,35 @@ export default function Settings() {
       </div>
       <section className="chart-card">
         <div className="section-heading">
-          <Heading>Private, by design</Heading>
+          <Heading>生来注重隐私</Heading>
           <LockKeyhole size={22} />
         </div>
         <p className="muted">
-          Audio is read and played locally. There are no accounts, cloud
-          uploads, or tracking-based recommendations. Library storage belongs to
-          this browser and site address—not your other devices.
+          音频在本地读取和播放。没有账号、云端上传，也没有基于追踪的推荐。媒体库存储属于这个浏览器和站点地址——而非你的其他设备。
         </p>
         <p className="muted">
-          Clearing site data, private browsing, or browser eviction can remove
-          your library. File references may need permission again. The app shell
-          can reopen offline after its first successful online load and caching.
-          Referenced files can still require permission; offline copies remain
-          subject to browser quotas and eviction. Background playback on mobile
-          depends on your browser and operating system.
+          清除站点数据、隐私浏览或浏览器清理都可能移除你的媒体库。文件引用可能需要重新授权。应用外壳在首次成功在线加载并缓存后，可以离线重新打开。引用的文件仍可能需要权限；离线副本仍受浏览器配额和清理策略限制。移动端的后台播放取决于你的浏览器和操作系统。
         </p>
         <p className="muted">
-          Shortcuts: Space to play/pause · Alt + ← / → to skip · Ctrl/Cmd + K to
-          search. Text fields and sliders keep their normal keyboard behavior.
+          快捷键：空格播放/暂停 · Alt + ← / → 切换曲目 · Ctrl/Cmd + K
+          搜索。文本框和滑块保留正常的键盘行为。
         </p>
       </section>
       <section className="chart-card">
         <div className="section-heading">
           <div>
-            <Heading>Privacy & listening data</Heading>
+            <Heading>隐私与聆听数据</Heading>
             <p className="muted">
-              Each signal is optional. These settings stay in this browser.
+              每项信号都是可选的。这些设置只保存在此浏览器。
             </p>
           </div>
           <Eye size={22} />
         </div>
         <label className="settings-row privacy-setting">
           <div>
-            <strong>Keep listening history</strong>
+            <strong>保留聆听历史</strong>
             <p className="muted">
-              Record qualified plays and listening time for your stats.
+              为你的统计记录有效播放和聆听时长。
             </p>
           </div>
           <Field
@@ -284,9 +271,9 @@ export default function Settings() {
         </label>
         <label className="settings-row privacy-setting">
           <div>
-            <strong>Personalize Mood & discovery</strong>
+            <strong>个性化心情与发现</strong>
             <p className="muted">
-              Use local favorites, play counts, and recency to rank mixes.
+              使用本地最爱、播放次数和近期度来为合辑排序。
             </p>
           </div>
           <Field
@@ -301,9 +288,9 @@ export default function Settings() {
         </label>
         <label className="settings-row privacy-setting">
           <div>
-            <strong>Remember playback position</strong>
+            <strong>记住播放位置</strong>
             <p className="muted">
-              Save where you stopped so the queue can resume after a reload.
+              保存停止位置，刷新后播放队列可从中恢复。
             </p>
           </div>
           <Field
@@ -319,17 +306,17 @@ export default function Settings() {
         <div className="privacy-actions">
           <Button variant="danger" onClick={() => setClearHistory(true)}>
             <History size={17} />
-            Delete listening history
+            删除聆听历史
           </Button>
           <Button onClick={() => (location.hash = "discover")}>
             <Sparkles size={17} />
-            Open Mood & discovery
+            打开心情与发现
           </Button>
         </div>
       </section>
       <section className="chart-card">
         <div className="section-heading">
-          <Heading>About {APP_NAME}</Heading>
+          <Heading>关于 {APP_NAME}</Heading>
         </div>
         {USAGE_NOTICE.map((line) => (
           <p className="muted" key={line}>
@@ -337,56 +324,53 @@ export default function Settings() {
           </p>
         ))}
         <p className="muted">
-          Developed by {DEVELOPER}. {COPYRIGHT}. Released under the{" "}
-          {LICENSE_NAME} license.
+          由 {DEVELOPER} 开发。{COPYRIGHT}。以 {LICENSE_NAME}{" "}
+          许可证发布。
         </p>
       </section>
       <section className="chart-card danger-zone">
         <div className="section-heading">
           <div>
-            <Heading>Start fresh</Heading>
+            <Heading>从头开始</Heading>
             <p className="muted">
-              Remove all AURA data from this browser. Original external files
-              are never deleted.
+              从此浏览器移除所有 AURA 数据。外部原始文件绝不会被删除。
             </p>
           </div>
           <Button variant="danger" onClick={() => setClear(true)}>
             <Trash2 size={17} />
-            Clear app data
+            清除应用数据
           </Button>
         </div>
       </section>
       <Modal
         open={!!backup}
         onClose={() => setBackup(undefined)}
-        title="Restore your world"
-        description="This merges metadata without replacing existing saved audio."
+        title="恢复你的世界"
+        description="这会合并元数据，不会替换已保存的音频。"
       >
         <div className="form-stack">
           <p>
-            {backup?.tracks.length} tracks · {backup?.playlists.length}{" "}
-            playlists · {backup?.events.length} listening events
+            {backup?.tracks.length} 首曲目 · {backup?.playlists.length}{" "}
+            个播放列表 · {backup?.events.length} 条聆听事件
           </p>
           <p className="muted">
-            Tracks match by fingerprint. New tracks will require relinking.
-            Playlists are added with new IDs, listening events are deduplicated,
-            and imported preferences are applied.
+            曲目按指纹匹配，新曲目需要重新关联。播放列表会以新 ID
+            添加，聆听事件会去重，导入的偏好将被应用。
           </p>
           <Button variant="primary" onClick={() => void restore()}>
-            Merge backup
+            合并备份
           </Button>
         </div>
       </Modal>
       <Modal
         open={clearHistory}
         onClose={() => setClearHistory(false)}
-        title="Delete listening history?"
-        description="This removes listening events, play counts, last-played dates, and listening-time statistics. Your tracks, favorites, and playlists stay intact."
+        title="删除聆听历史？"
+        description="这会移除聆听事件、播放次数、最近播放日期和聆听时长统计。你的曲目、最爱和播放列表不受影响。"
       >
         <div className="form-stack">
           <p className="muted">
-            This action only affects AURA data in this browser and cannot be
-            undone.
+            此操作只影响此浏览器中的 AURA 数据，且无法撤销。
           </p>
           <Button
             variant="danger"
@@ -396,25 +380,25 @@ export default function Settings() {
                 await clearListeningHistory()
                 await aura.refresh()
                 setClearHistory(false)
-                aura.notify("Listening history deleted.")
+                aura.notify("聆听历史已删除。")
               } catch (error) {
                 aura.notify(storageMessage(error))
               }
             }}
           >
-            Delete history
+            删除历史
           </Button>
         </div>
       </Modal>
       <Modal
         open={clear}
         onClose={() => setClear(false)}
-        title="Clear all app data?"
-        description="This removes saved audio copies, playlists, favorites, listening history and appearance settings. This cannot be undone."
+        title="清除所有应用数据？"
+        description="这会移除已保存的音频副本、播放列表、最爱、聆听历史和外观设置。此操作无法撤销。"
       >
         <div className="form-stack">
           <label>
-            Type CLEAR to confirm
+            输入 CLEAR 以确认
             <Field
               autoFocus
               value={confirmText}
@@ -433,14 +417,14 @@ export default function Settings() {
                 setClear(false)
                 setConfirmText("")
                 aura.notify(
-                  "App data cleared. Your original files are untouched.",
+                  "应用数据已清除。你的原始文件未受影响。",
                 )
               } catch (e) {
                 aura.notify(storageMessage(e))
               }
             }}
           >
-            Permanently clear AURA data
+            永久清除 AURA 数据
           </Button>
         </div>
       </Modal>

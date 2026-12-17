@@ -267,7 +267,7 @@ export async function trackAvailability(
 export async function saveOfflineCopy(id: string, blob: Blob) {
   const db = await database()
   const source = await db.get("sources", id)
-  if (!source) throw new Error("Relink this track before saving it offline.")
+  if (!source) throw new Error("请先重新关联这首曲目，再保存离线副本。")
   await db.put("sources", { ...source, id, blob })
   const track = await db.get("tracks", id)
   if (track)
@@ -279,7 +279,7 @@ export async function removeOfflineCopy(id: string) {
   if (!source?.blob) return
   if (!source.handle)
     throw new Error(
-      "Relink the original file before removing this track’s offline copy.",
+      "请先重新关联原始文件，再移除这首曲目的离线副本。",
     )
   const { blob: _blob, ...reference } = source
   await db.put("sources", reference)
@@ -320,8 +320,8 @@ export async function clearListeningHistory() {
 }
 export function storageMessage(error: unknown) {
   return error instanceof DOMException && error.name === "QuotaExceededError"
-    ? "Your browser storage is full. Remove some saved music or use file references, then try again."
+    ? "浏览器存储空间已满。请移除一些已保存的音乐，或改用文件引用，然后再试。"
     : error instanceof Error
       ? error.message
-      : "Storage is unavailable. Your changes have not been saved."
+      : "存储不可用，你的更改未能保存。"
 }

@@ -19,57 +19,57 @@ export const recommendationPurposes: {
 }[] = [
   {
     id: "happy",
-    name: "Happy & Energized",
-    detail: "Bright, upbeat music for a lift.",
+    name: "快乐与活力",
+    detail: "明亮欢快的音乐，为你打气。",
     tags: ["happy", "energized", "upbeat", "joy", "party"],
     genres: ["dance", "pop", "funk", "disco", "house"],
   },
   {
     id: "reflective",
-    name: "Sad & Reflective",
-    detail: "Quiet, emotional music for slower moments.",
+    name: "伤感与沉思",
+    detail: "安静而富于情绪的音乐，陪伴慢下来的时刻。",
     tags: ["sad", "reflective", "melancholy", "emotional"],
     genres: ["singer-songwriter", "folk", "blues", "ambient"],
   },
   {
     id: "focus",
-    name: "Study & Deep Focus",
-    detail: "Steady, low-distraction music for concentration.",
+    name: "学习与专注",
+    detail: "稳定、少干扰的音乐，帮你专心。",
     tags: ["focus", "study", "concentration", "instrumental"],
     genres: ["ambient", "classical", "minimal", "soundtrack", "lo-fi"],
   },
   {
     id: "sleep",
-    name: "Sleep & Unwind",
-    detail: "Gentle music for settling down.",
+    name: "睡眠与放松",
+    detail: "轻柔的音乐，帮你安然入睡。",
     tags: ["sleep", "unwind", "calm", "soft"],
     genres: ["ambient", "classical", "new age", "drone"],
   },
   {
     id: "chill",
-    name: "Chill & Relaxed",
-    detail: "Easygoing music with room to breathe.",
+    name: "放松与闲适",
+    detail: "轻松随性、留有呼吸感的音乐。",
     tags: ["chill", "relaxed", "calm", "easygoing"],
     genres: ["chillout", "downtempo", "lo-fi", "jazz", "reggae"],
   },
   {
     id: "workout",
-    name: "Workout & Motivation",
-    detail: "Driving music for movement and momentum.",
+    name: "锻炼与动力",
+    detail: "节奏强劲的音乐，带动你的步伐。",
     tags: ["workout", "motivation", "energetic", "running"],
     genres: ["dance", "electronic", "hip-hop", "rock", "metal"],
   },
   {
     id: "nostalgic",
-    name: "Nostalgic",
-    detail: "Songs you marked for memories and rediscovery.",
+    name: "怀旧",
+    detail: "你标记过的、值得回味与重新发现的歌。",
     tags: ["nostalgic", "memories", "throwback", "classic"],
     genres: [],
   },
   {
     id: "late-night",
-    name: "Late-Night Listening",
-    detail: "Music that fits the hours after dark.",
+    name: "深夜聆听",
+    detail: "适合入夜之后聆听的音乐。",
     tags: ["late night", "night", "after hours", "midnight"],
     genres: ["ambient", "downtempo", "jazz", "trip-hop", "r&b"],
   },
@@ -129,15 +129,15 @@ export type RecommendationRequest = {
 }
 
 const labels: Record<keyof RecommendationWeights, string> = {
-  moodTag: "Matching mood/activity tag",
-  genre: "Matching genre",
-  profile: "Your preferred tag or genre",
-  directFeedback: "Your direct feedback",
-  feedbackSimilarity: "Similar to your feedback",
-  favorite: "Favorite",
-  playCount: "Frequently played",
-  recency: "Rediscovery",
-  timeOfDay: "Played at this time",
+  moodTag: "匹配的心情 / 场景标签",
+  genre: "匹配的流派",
+  profile: "你的偏好标签或流派",
+  directFeedback: "你的直接反馈",
+  feedbackSimilarity: "与你反馈过的相似",
+  favorite: "收藏曲目",
+  playCount: "常听曲目",
+  recency: "重新发现",
+  timeOfDay: "常在这个时段播放",
 }
 const lower = (values: readonly string[] | undefined) =>
   new Set(
@@ -214,7 +214,7 @@ export function scoreTrack(
     const tagMatches = overlap(tags, lower(reference.moodTags))
     const genreMatches = overlap(genres, lower(reference.genres))
     const artistMatch =
-      track.artist !== "Unknown artist" &&
+      track.artist !== "未知艺术家" &&
       track.artist.toLocaleLowerCase() === reference.artist.toLocaleLowerCase()
         ? 0.25
         : 0

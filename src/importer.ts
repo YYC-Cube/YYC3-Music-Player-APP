@@ -23,10 +23,10 @@ export async function inspectFile(
   copy = false,
 ): Promise<InspectedFile> {
   if (!audioExtensions.test(file.name) && !file.type.startsWith("audio/"))
-    throw new Error(`${file.name}: not a supported audio file.`)
-  if (!file.size) throw new Error(`${file.name}: this file is empty.`)
+    throw new Error(`${file.name}：不是受支持的音频文件。`)
+  if (!file.size) throw new Error(`${file.name}：文件是空的。`)
   if (file.size > MAX_AUDIO_BYTES)
-    throw new Error(`${file.name}: files over 2 GB are not supported.`)
+    throw new Error(`${file.name}：不支持超过 2 GB 的文件。`)
   // Bounded memory fingerprint. Exact full hashes for small files; sampled identity for large files.
   const bytes =
     file.size <= 16 * 1024 * 1024
@@ -38,8 +38,8 @@ export async function inspectFile(
   const hash = await crypto.subtle.digest("SHA-256", bytes)
   const fingerprint = `${file.size}:${Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("")}`
   let title = file.name.replace(/\.[^.]+$/, "").replace(/_/g, " ")
-  let artist = "Unknown artist",
-    album = "Unknown album",
+  let artist = "未知艺术家",
+    album = "未知专辑",
     duration = 0,
     artwork: Blob | undefined,
     genres: string[] = []
@@ -104,13 +104,13 @@ export async function resolveSource(
       permission = await handle.requestPermission({ mode: "read" })
     if (permission !== "granted")
       throw new SourceAccessError(
-        "File access is needed. Use Relink or Grant access to reconnect this track.",
+        "需要文件访问权限。使用“重新关联”或“授予访问权限”来重新连接这首曲目。",
         "permission-required",
       )
     return handle.getFile()
   }
   throw new SourceAccessError(
-    "The audio file is unavailable. Relink this track to keep its playlists and history.",
+    "音频文件不可用。重新关联这首曲目即可保留它的播放列表和播放历史。",
     "missing",
   )
 }

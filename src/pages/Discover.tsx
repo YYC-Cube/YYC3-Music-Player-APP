@@ -45,15 +45,15 @@ const weightKeys: WeightKey[] = Object.keys(
   defaultRecommendationWeights,
 ) as WeightKey[]
 const weightNames: Record<keyof RecommendationWeights, string> = {
-  moodTag: "Mood and activity tags",
-  genre: "Genres",
-  profile: "Your preferred tags and genres",
-  directFeedback: "Direct feedback",
-  feedbackSimilarity: "Similar metadata",
-  favorite: "Favorites",
-  playCount: "Play count",
-  recency: "Rediscovery",
-  timeOfDay: "Time-of-day history",
+  moodTag: "心情与活动标签",
+  genre: "流派",
+  profile: "你偏好的标签和流派",
+  directFeedback: "直接反馈",
+  feedbackSimilarity: "相似元数据",
+  favorite: "最爱",
+  playCount: "播放次数",
+  recency: "重新发现",
+  timeOfDay: "时段历史",
 }
 
 export default function Discover({
@@ -136,28 +136,28 @@ export default function Discover({
     <div className="page discovery-page">
       <div className="section-heading page-intro">
         <div>
-          <span className="eyebrow">BUILT HERE, FROM YOUR MUSIC</span>
+          <span className="eyebrow">本地构建，源于你的音乐</span>
           <Heading level={1}>
-            Smart playlists<span className="accent">.</span>
+            智能播放列表<span className="accent">。</span>
           </Heading>
           <p className="muted">
-            Transparent local rules. No uploads, account, API key, or network.
+            透明的本地规则。无需上传、账号、API 密钥，也不联网。
           </p>
         </div>
         <span className="local-recommendation">
           <ShieldCheck size={16} />
-          On-device only
+          仅在本设备运行
         </span>
       </div>
 
       <section>
         <div className="section-heading">
           <div>
-            <Heading>Choose a purpose</Heading>
-            <p className="muted">AURA only uses metadata you actually saved.</p>
+            <Heading>选择一个用途</Heading>
+            <p className="muted">AURA 只使用你实际保存的元数据。</p>
           </div>
         </div>
-        <div className="purpose-grid" aria-label="Choose a playlist purpose">
+        <div className="purpose-grid" aria-label="选择播放列表用途">
           {recommendationPurposes.map((item) => (
             <Button
               key={item.id}
@@ -180,20 +180,20 @@ export default function Discover({
 
       <section className="discovery-hero smart-builder-controls">
         <div>
-          <span className="eyebrow">CURRENT PURPOSE</span>
+          <span className="eyebrow">当前用途</span>
           <Heading>{selected.name}</Heading>
           <p className="muted">{selected.detail}</p>
           <p className="discovery-explainer">
             {aura.prefs.personalizedRecommendations
-              ? "Favorites, plays, recency, and relevant listening times may act as small tie-breakers after a real metadata match."
-              : "Listening behavior is off. Tags, genres, preferences, and direct feedback still apply."}
+              ? "在真实元数据匹配之后，最爱、播放次数、近期度和相关聆听时段可能作为微小的平局参考。"
+              : "聆听行为已关闭。标签、流派、偏好和直接反馈仍然生效。"}
           </p>
         </div>
         <div className="builder-actions">
           <label>
-            Target size
+            目标数量
             <Select
-              aria-label="Target playlist size"
+              aria-label="目标播放列表长度"
               value={profile.targetSize}
               onValueChange={(value) =>
                 void saveProfile({
@@ -203,7 +203,7 @@ export default function Discover({
             >
               {[10, 20, 30, 50].map((size) => (
                 <option value={size} key={size}>
-                  {size} tracks
+                  {size} 首曲目
                 </option>
               ))}
             </Select>
@@ -215,7 +215,7 @@ export default function Discover({
             }}
           >
             <SlidersHorizontal size={17} />
-            Adjust rules
+            调整规则
           </Button>
           <Button
             onClick={() => {
@@ -224,7 +224,7 @@ export default function Discover({
             }}
           >
             <RefreshCw size={17} />
-            Refresh suggestions
+            刷新推荐
           </Button>
         </div>
       </section>
@@ -232,30 +232,29 @@ export default function Discover({
       <section className="chart-card builder-preferences">
         <div className="section-heading">
           <div>
-            <Heading>Optional preferences</Heading>
+            <Heading>可选偏好</Heading>
             <p className="muted">
-              Exact comma-separated matches only. AURA does not infer missing
-              metadata.
+              仅按逗号分隔的内容精确匹配。AURA 不会推断缺失的元数据。
             </p>
           </div>
         </div>
         <div className="form-row">
           <label>
-            Preferred genres
+            偏好流派
             <Field
               value={preferredGenres}
               placeholder={
-                (profile.preferredGenres || []).join(", ") || "Ambient, jazz"
+                (profile.preferredGenres || []).join(", ") || "例如：Ambient, jazz"
               }
               onChange={(event) => setPreferredGenres(event.target.value)}
             />
           </label>
           <label>
-            Preferred tags
+            偏好标签
             <Field
               value={preferredTags}
               placeholder={
-                (profile.preferredTags || []).join(", ") || "Focus, calm"
+                (profile.preferredTags || []).join(", ") || "例如：Focus, calm"
               }
               onChange={(event) => setPreferredTags(event.target.value)}
             />
@@ -268,7 +267,7 @@ export default function Discover({
               })
             }
           >
-            Apply preferences
+            应用偏好
           </Button>
         </div>
       </section>
@@ -276,9 +275,9 @@ export default function Discover({
       <section className="discovery-list">
         <div className="section-heading">
           <div>
-            <Heading>Draft playlist</Heading>
+            <Heading>草稿播放列表</Heading>
             <p className="muted" role="status" aria-live="polite">
-              {draftTracks.length} in draft · {result.eligibleCount} matching
+              草稿 {draftTracks.length} 首 · 匹配 {result.eligibleCount} 首
             </p>
           </div>
           <div className="builder-actions">
@@ -289,11 +288,11 @@ export default function Discover({
               }
             >
               <Play size={17} fill="currentColor" />
-              Play preview
+              试听预览
             </Button>
             <Button onClick={() => setAddOpen(true)}>
               <ListPlus size={17} />
-              Add track
+              添加曲目
             </Button>
             <Button
               variant="primary"
@@ -304,7 +303,7 @@ export default function Discover({
               }}
             >
               <Save size={17} />
-              Save playlist
+              保存播放列表
             </Button>
           </div>
         </div>
@@ -313,20 +312,20 @@ export default function Discover({
             <Compass size={18} />
             <span>
               {result.limitation === "no-match"
-                ? "No matching metadata was found. Add genres or mood/activity tags to tracks, or relax your preferred filters."
-                : `Only ${result.eligibleCount} tracks have real matching evidence, so AURA did not pad this mix with unrelated music.`}
+                ? "没有找到匹配的元数据。请为曲目添加流派或心情/活动标签，或放宽你的偏好筛选。"
+                : `只有 ${result.eligibleCount} 首曲目有真实的匹配依据，因此 AURA 不会用无关音乐凑数。`}
             </span>
           </div>
         )}
         {!aura.tracks.length ? (
           <div className="library-empty">
             <Compass size={44} />
-            <Heading>Smart playlists start with your music.</Heading>
+            <Heading>智能播放列表从你的音乐开始。</Heading>
             <p className="muted">
-              Import tracks, then add real genres or mood/activity tags.
+              先导入曲目，再添加真实的流派或心情/活动标签。
             </p>
             <Button variant="primary" onClick={onImport}>
-              Import music
+              导入音乐
             </Button>
           </div>
         ) : draftTracks.length ? (
@@ -355,12 +354,12 @@ export default function Discover({
                             .slice(0, 3)
                             .map((reason) => reason.label)
                             .join(" · ")
-                        : "Added manually"}
+                        : "手动添加"}
                     </small>
                   </div>
                   <div className="row-actions">
                     <IconButton
-                      label={`More like ${track.title}`}
+                      label={`更多类似 ${track.title}`}
                       aria-pressed={feedback?.affinity === 1}
                       className={feedback?.affinity === 1 ? "active" : ""}
                       onClick={() =>
@@ -374,7 +373,7 @@ export default function Discover({
                       <ThumbsUp size={16} />
                     </IconButton>
                     <IconButton
-                      label={`Less like ${track.title}`}
+                      label={`减少类似 ${track.title}`}
                       aria-pressed={feedback?.affinity === -1}
                       className={feedback?.affinity === -1 ? "active" : ""}
                       onClick={() =>
@@ -388,7 +387,7 @@ export default function Discover({
                       <ThumbsDown size={16} />
                     </IconButton>
                     <IconButton
-                      label={`Exclude ${track.title}`}
+                      label={`排除 ${track.title}`}
                       onClick={() => {
                         void aura.setTrackExcluded(track.id, true)
                         updateDraft(draftIds.filter((id) => id !== track.id))
@@ -397,21 +396,21 @@ export default function Discover({
                       <X size={16} />
                     </IconButton>
                     <IconButton
-                      label="Move track up"
+                      label="上移曲目"
                       disabled={!index}
                       onClick={() => move(index, -1)}
                     >
                       <ArrowUp size={16} />
                     </IconButton>
                     <IconButton
-                      label="Move track down"
+                      label="下移曲目"
                       disabled={index === draftTracks.length - 1}
                       onClick={() => move(index, 1)}
                     >
                       <ArrowDown size={16} />
                     </IconButton>
                     <IconButton
-                      label={`Remove ${track.title} from draft`}
+                      label={`从草稿中移除 ${track.title}`}
                       onClick={() =>
                         updateDraft(
                           draftIds.filter((_, item) => item !== index),
@@ -428,17 +427,15 @@ export default function Discover({
         ) : (
           <div className="library-empty">
             <Sparkles size={42} />
-            <Heading>AURA won’t guess.</Heading>
+            <Heading>AURA 不会瞎猜。</Heading>
             <p className="muted">
-              Edit your tracks to add genres and mood/activity tags, then
-              refresh.
+              编辑你的曲目，添加流派和心情/活动标签，然后刷新。
             </p>
           </div>
         )}
         {!!excluded.length && (
           <Button variant="ghost" onClick={() => setExcludedOpen(true)}>
-            Manage {excluded.length} excluded track
-            {excluded.length === 1 ? "" : "s"}
+            管理 {excluded.length} 首已排除曲目
           </Button>
         )}
       </section>
@@ -446,8 +443,8 @@ export default function Discover({
       <Modal
         open={rulesOpen}
         onClose={() => setRulesOpen(false)}
-        title="Adjust recommendation rules"
-        description="Zero disables a signal. Listening-derived signals are unavailable while personalization is off."
+        title="调整推荐规则"
+        description="设为 0 表示停用该信号。关闭个性化时，来自聆听行为的信号不可用。"
       >
         <div className="form-stack">
           {weightKeys.map((key) => {
@@ -490,7 +487,7 @@ export default function Discover({
                 setRulesOpen(false)
               }}
             >
-              Save rules
+              保存规则
             </Button>
             <Button
               onClick={() => {
@@ -499,7 +496,7 @@ export default function Discover({
                 setRulesOpen(false)
               }}
             >
-              Reset defaults
+              恢复默认
             </Button>
           </div>
         </div>
@@ -508,8 +505,8 @@ export default function Discover({
       <Modal
         open={excludedOpen}
         onClose={() => setExcludedOpen(false)}
-        title="Excluded tracks"
-        description="Excluded tracks stay out of every generated mix until restored."
+        title="已排除的曲目"
+        description="被排除的曲目在恢复之前，不会出现在任何生成的合辑中。"
       >
         <div className="form-stack">
           {excluded.map((track) => (
@@ -521,7 +518,7 @@ export default function Discover({
               <Button
                 onClick={() => void aura.setTrackExcluded(track.id, false)}
               >
-                Restore
+                恢复
               </Button>
             </div>
           ))}
@@ -531,13 +528,13 @@ export default function Discover({
       <Modal
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        title="Add a library track"
-        description="Manual additions are kept in the draft but are not presented as rule matches."
+        title="添加媒体库曲目"
+        description="手动添加的曲目会保留在草稿中，但不会显示为规则匹配。"
       >
         <div className="form-stack">
           <Field
-            aria-label="Search tracks to add"
-            placeholder="Search title, artist, or album"
+            aria-label="搜索要添加的曲目"
+            placeholder="搜索标题、歌手或专辑"
             value={addSearch}
             onChange={(event) => setAddSearch(event.target.value)}
           />
@@ -570,8 +567,8 @@ export default function Discover({
       <Modal
         open={saveOpen}
         onClose={() => setSaveOpen(false)}
-        title="Save smart playlist"
-        description="This creates a normal editable playlist in the current draft order."
+        title="保存智能播放列表"
+        description="将按当前草稿顺序创建一个普通的可编辑播放列表。"
       >
         <form
           className="form-stack"
@@ -582,19 +579,19 @@ export default function Discover({
               .playlist({
                 id,
                 name: playlistName.trim().slice(0, 100),
-                description: `Generated locally for ${selected.name}. Saved as a fixed, editable playlist.`,
+                description: `为「${selected.name}」在本地生成，已保存为固定且可编辑的播放列表。`,
                 tracks: draftTracks.map((track) => track.id),
                 created: Date.now(),
               })
               .then(() => {
                 setSaveOpen(false)
-                aura.notify("Smart playlist saved.")
+                aura.notify("智能播放列表已保存。")
                 navigate(`playlist/${id}`)
               })
           }}
         >
           <label>
-            Playlist name
+            播放列表名称
             <Field
               autoFocus
               required
@@ -608,7 +605,7 @@ export default function Discover({
             variant="primary"
             disabled={!playlistName.trim() || !draftTracks.length}
           >
-            Save playlist
+            保存播放列表
           </Button>
         </form>
       </Modal>

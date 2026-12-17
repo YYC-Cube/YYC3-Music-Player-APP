@@ -30,18 +30,27 @@ export default defineConfig(({ mode }) => {
         injectRegister: false,
         includeAssets: ["favicon.svg", "thumbnail.png", "offline.html"],
         manifest: {
-          name: "AURA — Local Music Player",
+          name: "AURA — 本地音乐播放器",
           short_name: "AURA",
           description:
-            "A private, local-first music player for your own collection.",
+            "私有、本地优先的音乐播放器，只为属于你自己的音乐收藏而设计。",
           display: "standalone",
           start_url: ".",
           scope: ".",
           theme_color: "#0c1017",
           background_color: "#0c1017",
+          lang: "zh-CN",
           icons: [
-            { src: "pwa-192.png", sizes: "192x192", type: "image/png" },
-            { src: "pwa-512.png", sizes: "512x512", type: "image/png" },
+            {
+              src: "pwa-192.png",
+              sizes: "192x192",
+              type: "image/png",
+            },
+            {
+              src: "pwa-512.png",
+              sizes: "512x512",
+              type: "image/png",
+            },
             {
               src: "pwa-maskable-512.png",
               sizes: "512x512",

@@ -18,63 +18,63 @@ import { Modal } from "./ui"
 const sections = [
   {
     icon: Plus,
-    title: "Add your music",
-    text: "Press the + button at the top, then drop songs or whole folders. Everything stays on this device. Nothing is uploaded.",
+    title: "添加你的音乐",
+    text: "点顶部的 + 按钮，然后把歌曲或整个文件夹拖进来。所有内容都保存在这台设备上，不会上传任何东西。",
   },
   {
     icon: Home,
-    title: "Home",
-    text: "Your starting point. Press Start listening, see what you added recently and jump into your playlists.",
+    title: "首页",
+    text: "你的起点。按下“开始聆听”，查看最近添加的内容，并快速进入你的播放列表。",
   },
   {
     icon: Library,
-    title: "Your library",
-    text: "All your tracks in one place. Search, sort, favorite songs with the heart and edit details from the row menu.",
+    title: "你的曲库",
+    text: "所有曲目汇集一处。搜索、排序、用心形图标收藏，还可以在行内菜单里编辑详细信息。",
   },
   {
     icon: ListMusic,
-    title: "Playlists",
-    text: "Make mixes for any moment. Open a playlist to reorder, rename or play it.",
+    title: "播放列表",
+    text: "为任何时刻创建一份合辑。打开播放列表即可重新排序、重命名或播放。",
   },
   {
     icon: Sparkles,
-    title: "Mood & discovery",
-    text: "Pick a mood or purpose and AURA builds a mix from your own music. You can see why each song was chosen.",
+    title: "心情与发现",
+    text: "选择一种心情或用途，AURA 会用你自己的音乐生成一份合辑，还能看到每首歌入选的原因。",
   },
   {
     icon: ChartNoAxesColumnIncreasing,
-    title: "Listening stats",
-    text: "Real numbers from your own listening, like minutes played and top tracks. Stored only on this device.",
+    title: "聆听统计",
+    text: "来自你真实收听的数据，例如播放分钟数和最常听的曲目。只保存在这台设备上。",
   },
   {
     icon: Palette,
-    title: "Appearance",
-    text: "Change the whole look of the app. You can also use the colour button at the top for a quick switch.",
+    title: "外观",
+    text: "更换应用的整体外观，也可以用顶部的配色按钮快速切换。",
   },
   {
     icon: Disc3,
-    title: "Listening canvas",
-    text: "Tap the player artwork to open it. Use Canvas style in the top right to switch between artwork, vinyl, CD, waveform and more. Customize this canvas changes speed, intensity and colours.",
+    title: "聆听画布",
+    text: "点击播放器封面即可打开。用右上角的“画布样式”在封面、黑胶、CD、波形等模式间切换；“自定义这个画布”可调整速度、强度和配色。",
   },
   {
     icon: SlidersHorizontal,
-    title: "Sound Studio",
-    text: "Open Sound from the player to shape your sound with the equaliser, presets, reverb and stereo width.",
+    title: "音效工作室",
+    text: "在播放器中打开“音效”，用均衡器、预设、混响和立体声宽度塑造你的声音。",
   },
   {
     icon: Search,
-    title: "Search",
-    text: "Type in the top search bar to find any song, artist or album.",
+    title: "搜索",
+    text: "在顶部搜索栏输入，即可找到任意歌曲、艺术家或专辑。",
   },
   {
     icon: Keyboard,
-    title: "Shortcuts",
-    text: "Space plays or pauses. Alt + Arrow keys skip tracks. Ctrl or Cmd + K jumps to search.",
+    title: "快捷键",
+    text: "空格键播放或暂停；Alt + 方向键切换曲目；Ctrl 或 Cmd + K 跳到搜索。",
   },
   {
     icon: ShieldCheck,
-    title: "Your privacy",
-    text: "AURA works offline once installed. Back up your library details from Settings so you never lose your playlists.",
+    title: "你的隐私",
+    text: "安装后 AURA 可完全离线使用。在设置中备份曲库信息，永远不会丢失你的播放列表。",
   },
 ]
 
@@ -89,8 +89,8 @@ export default function Guide({
     <Modal
       open={open}
       onClose={onClose}
-      title="Welcome to AURA"
-      description="A quick tour of everything, in plain words."
+      title="欢迎来到 AURA"
+      description="用最简单的话，带你快速了解每个功能。"
       className="guide-modal"
     >
       <ol className="guide-list">

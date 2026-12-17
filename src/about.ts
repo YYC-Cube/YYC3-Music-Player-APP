@@ -12,7 +12,7 @@ export const LICENSE_NAME = "MIT"
 
 /** Plain-language notice for end users. Keep in sync with /LICENSE. */
 export const USAGE_NOTICE = [
-  `${APP_NAME} is free to use. There is no account, no payment and no tracking.`,
-  "It is yours: use it, change it, copy it, share it or build on it however you like, as if you made it yourself.",
-  "Your music and library never leave this browser.",
+  `${APP_NAME} 免费使用。没有账号、无需付费，也没有任何追踪。`,
+  "它属于你：使用、修改、复制、分享或在此基础上创作，随意发挥，就像你自己写的一样。",
+  "你的音乐和曲库永远不会离开这个浏览器。",
 ]

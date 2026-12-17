@@ -111,7 +111,7 @@ export function Atmosphere({ active }: { active: boolean }) {
     <canvas
       ref={canvas}
       className="atmosphere"
-      aria-label="Live audio frequency visualization"
+      aria-label="实时音频频率可视化"
     />
   )
 }

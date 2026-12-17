@@ -34,7 +34,7 @@ const updateSW = registerSW({
       error:
         error instanceof Error
           ? error.message
-          : "Offline support could not be registered.",
+          : "无法注册离线支持。",
     }),
 })
 if (typeof window !== "undefined") {

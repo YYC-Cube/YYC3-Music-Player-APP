@@ -48,10 +48,10 @@ function SleepTimer({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false)
   const active = !!p.sleepEndsAt || !!p.sleepAfterTrack
   const label = p.sleepAfterTrack
-    ? "Sleep timer: end of track"
+    ? "睡眠定时：曲目结束时"
     : p.sleepEndsAt
-      ? `Sleep timer: about ${Math.max(1, Math.ceil((p.sleepEndsAt - Date.now()) / 60_000))} minutes`
-      : "Set sleep timer"
+      ? `睡眠定时：约 ${Math.max(1, Math.ceil((p.sleepEndsAt - Date.now()) / 60_000))} 分钟`
+      : "设置睡眠定时"
   return (
     <>
       {compact ? (
@@ -69,14 +69,14 @@ function SleepTimer({ compact = false }: { compact?: boolean }) {
           onClick={() => setOpen(true)}
         >
           <Clock3 size={18} />
-          {active ? label.replace("Sleep timer: ", "") : "Sleep timer"}
+          {active ? label.replace("睡眠定时：", "") : "睡眠定时"}
         </Button>
       )}
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Sleep timer"
-        description="AURA will stop playback quietly at the time you choose."
+        title="睡眠定时"
+        description="AURA 会在你选定的时间安静地停止播放。"
       >
         <div className="sleep-options">
           {[15, 30, 45, 60].map((minutes) => (
@@ -87,7 +87,7 @@ function SleepTimer({ compact = false }: { compact?: boolean }) {
                 setOpen(false)
               }}
             >
-              {minutes} minutes
+              {minutes} 分钟
             </Button>
           ))}
           <Button
@@ -97,7 +97,7 @@ function SleepTimer({ compact = false }: { compact?: boolean }) {
               setOpen(false)
             }}
           >
-            End of this track
+            本曲结束时
           </Button>
           <Button
             variant="ghost"
@@ -107,7 +107,7 @@ function SleepTimer({ compact = false }: { compact?: boolean }) {
               setOpen(false)
             }}
           >
-            Turn timer off
+            关闭定时
           </Button>
         </div>
       </Modal>
@@ -120,7 +120,7 @@ export function Transport({ large = false }: { large?: boolean }) {
   return (
     <div className={`transport ${large ? "large" : ""}`}>
       <IconButton
-        label="Shuffle"
+        label="随机播放"
         aria-pressed={aura.prefs.shuffle}
         className={aura.prefs.shuffle ? "active" : ""}
         onClick={() => void aura.preferences({ shuffle: !aura.prefs.shuffle })}
@@ -128,7 +128,7 @@ export function Transport({ large = false }: { large?: boolean }) {
         <Shuffle size={17} />
       </IconButton>
       <IconButton
-        label="Previous track"
+        label="上一首"
         disabled={!p.queue.length}
         onClick={() => player.previous()}
       >
@@ -137,7 +137,7 @@ export function Transport({ large = false }: { large?: boolean }) {
       <Button
         className="play-button"
         variant="primary"
-        aria-label={p.playing ? "Pause" : "Play"}
+        aria-label={p.playing ? "暂停" : "播放"}
         disabled={!p.queue.length || p.loading}
         onClick={() => void player.toggle()}
       >
@@ -148,14 +148,14 @@ export function Transport({ large = false }: { large?: boolean }) {
         )}
       </Button>
       <IconButton
-        label="Next track"
+        label="下一首"
         disabled={!p.queue.length}
         onClick={() => void player.next()}
       >
         <SkipForward size={21} fill="currentColor" />
       </IconButton>
       <IconButton
-        label={`Repeat: ${aura.prefs.repeat}`}
+        label={`循环：${aura.prefs.repeat}`}
         className={aura.prefs.repeat !== "off" ? "active" : ""}
         onClick={() =>
           void aura.preferences({
@@ -194,7 +194,7 @@ export function Timeline() {
     >
       <span>{formatTime(p.position)}</span>
       <Slider
-        label="Seek playback"
+        label="调整播放进度"
         min={0}
         max={p.duration || 1}
         step={0.1}
@@ -234,7 +234,7 @@ export default function MiniPlayer({
           variant="ghost"
           className="art-button"
           onClick={onExpand}
-          aria-label="Open now playing"
+          aria-label="打开正在播放"
         >
           <Artwork id={track?.id} />
         </Button>
@@ -242,14 +242,14 @@ export default function MiniPlayer({
           variant="ghost"
           className="truncate mini-info"
           onClick={onExpand}
-          aria-label="Open now playing"
+          aria-label="打开正在播放"
         >
-          <strong>{track?.title || "Nothing playing. Yet."}</strong>
-          <span>{track?.artist || "Your next favorite is waiting."}</span>
+          <strong>{track?.title || "还没有正在播放的歌曲。"}</strong>
+          <span>{track?.artist || "下一首挚爱曲目正等着你。"}</span>
         </Button>
         {track && (
           <IconButton
-            label={track.favorite ? "Remove favorite" : "Favorite track"}
+            label={track.favorite ? "取消收藏" : "收藏曲目"}
             className={track.favorite ? "active" : ""}
             onClick={() => void aura.favorite(track)}
           >
@@ -264,7 +264,7 @@ export default function MiniPlayer({
       <div className="mini-tools">
         <span
           className={`player-signal ${p.playing ? "playing" : ""}`}
-          aria-label={p.playing ? "Playing" : "Paused"}
+          aria-label={p.playing ? "播放中" : "已暂停"}
         >
           <span />
           <span />
@@ -272,13 +272,13 @@ export default function MiniPlayer({
           <span />
         </span>
         <IconButton
-          label={aura.prefs.muted ? "Unmute" : "Mute"}
+          label={aura.prefs.muted ? "取消静音" : "静音"}
           onClick={() => void aura.preferences({ muted: !aura.prefs.muted })}
         >
           {aura.prefs.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </IconButton>
         <Slider
-          label="Volume"
+          label="音量"
           min={0}
           max={1}
           step={0.01}
@@ -289,13 +289,13 @@ export default function MiniPlayer({
         />
         <span className="tool-divider" />
         <SleepTimer compact />
-        <IconButton label="Open queue" onClick={onQueue}>
+        <IconButton label="打开队列" onClick={onQueue}>
           <ListMusic size={20} />
         </IconButton>
-        <IconButton label="Sound studio" onClick={onSound}>
+        <IconButton label="音效工作室" onClick={onSound}>
           <SlidersHorizontal size={19} />
         </IconButton>
-        <IconButton label="Expand player" onClick={onExpand}>
+        <IconButton label="展开播放器" onClick={onExpand}>
           <Maximize2 size={17} />
         </IconButton>
       </div>
@@ -336,8 +336,8 @@ export function NowPlaying({
     <Modal
       open={open}
       onClose={onClose}
-      title="Listening canvas"
-      description="One track. A whole different place."
+      title="聆听画布"
+      description="一首歌，一个全然不同的地方。"
       className="listening-modal"
       swipeToClose
     >
@@ -346,9 +346,9 @@ export function NowPlaying({
           <div className="expanded-status">
             <span className="pill">
               <span className="status-dot" />
-              {p.playing ? "NOW PLAYING" : "LISTENING ROOM"}
+              {p.playing ? "正在播放" : "聆听室"}
             </span>
-            <span className="room-edition">AURA / PERSONAL AUDIO</span>
+            <span className="room-edition">AURA / 个人专属音频</span>
           </div>
           <ListeningVisual large />
           <div className="expanded-mode-label">
@@ -358,11 +358,11 @@ export function NowPlaying({
         </div>
         <div className="expanded-controls">
           <details className="canvas-customize">
-            <summary>Customize this canvas</summary>
+            <summary>自定义这个画布</summary>
             <label>
-              <span>Intensity</span>
+              <span>强度</span>
               <Slider
-                label="Canvas intensity"
+                label="画布强度"
                 min={0.1}
                 max={1}
                 step={0.05}
@@ -371,9 +371,9 @@ export function NowPlaying({
               />
             </label>
             <label>
-              <span>Speed</span>
+              <span>速度</span>
               <Slider
-                label="Canvas speed"
+                label="画布速度"
                 min={0.25}
                 max={2.5}
                 step={0.05}
@@ -382,17 +382,17 @@ export function NowPlaying({
               />
             </label>
             <label>
-              <span>Colours</span>
+              <span>配色</span>
               <Select
-                aria-label="Canvas colours"
+                aria-label="画布配色"
                 value={canvas.palette}
                 onValueChange={(value) =>
                   setCanvas({ palette: value as CanvasPalette })
                 }
               >
-                <option value="theme">Theme colours</option>
-                <option value="cover">Cover-inspired</option>
-                <option value="rainbow">Rainbow</option>
+                <option value="theme">主题配色</option>
+                <option value="cover">取自封面</option>
+                <option value="rainbow">彩虹</option>
               </Select>
             </label>
             <label className="canvas-check">
@@ -401,30 +401,30 @@ export function NowPlaying({
                 checked={canvas.showLabels}
                 onChange={(e) => setCanvas({ showLabels: e.target.checked })}
               />
-              <span>Show captions and labels</span>
+              <span>显示文字与标签</span>
             </label>
             <Button
               variant="ghost"
               onClick={() => void aura.preferences({ canvas: canvasDefaults })}
             >
-              Reset canvas style
+              重置画布样式
             </Button>
           </details>
           <div className="now-title">
             <span className="eyebrow">
-              {track?.album || "YOUR OWN SOUNDTRACK"}
+              {track?.album || "你的专属原声"}
             </span>
-            <Heading>{track?.title || "The world can wait."}</Heading>
+            <Heading>{track?.title || "世界可以先等等。"}</Heading>
             <p className="muted">
               {track
                 ? `${track.artist} · ${track.album}`
-                : "Add your music to the library, then settle in."}
+                : "先把音乐加入曲库，然后安心落座。"}
             </p>
           </div>
           <div className="canvas-track-meta">
             <span>
               <span className="status-dot" />
-              {p.playing ? "Playing from your device" : "LOCAL AUDIO"}
+              {p.playing ? "正在播放本机音频" : "本机音频"}
             </span>
             <span>
               {p.duration ? formatTime(p.duration) : "—"} / {mode.toUpperCase()}
@@ -435,7 +435,7 @@ export function NowPlaying({
           <div className="canvas-tools">
             <SleepTimer compact />
             <IconButton
-              label={aura.prefs.muted ? "Unmute" : "Mute"}
+              label={aura.prefs.muted ? "取消静音" : "静音"}
               onClick={() =>
                 void aura.preferences({ muted: !aura.prefs.muted })
               }
@@ -443,7 +443,7 @@ export function NowPlaying({
               {aura.prefs.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </IconButton>
             <Slider
-              label="Listening canvas volume"
+              label="聆听画布音量"
               min={0}
               max={1}
               step={0.01}
@@ -454,11 +454,11 @@ export function NowPlaying({
             />
             <Button variant="ghost" onClick={onQueue}>
               <ListMusic size={18} />
-              Queue
+              队列
             </Button>
             <Button variant="ghost" onClick={onSound}>
               <SlidersHorizontal size={18} />
-              Sound
+              音效
             </Button>
           </div>
 
@@ -469,7 +469,7 @@ export function NowPlaying({
           )}
           <div className="expanded-footer">
             <Heart size={14} />
-            <span>No interruptions. No algorithm. Just you.</span>
+            <span>没有打扰，没有算法，只有你。</span>
           </div>
         </div>
       </div>
@@ -491,15 +491,15 @@ export function QueuePanel({
     <Modal
       open={open}
       onClose={onClose}
-      title="Your queue"
-      description="Saved between visits. Always resumes paused."
+      title="你的队列"
+      description="队列会保留下来，回来时总是从暂停处继续。"
     >
       {!p.queue.length && (
         <div className="empty-small">
           <ListMusic size={40} />
-          <Heading>Nothing lined up. Yet.</Heading>
+          <Heading>队列里还空着。</Heading>
           <p className="muted">
-            Play from your library or add a track to the queue.
+            从曲库播放，或将曲目加入队列。
           </p>
         </div>
       )}
@@ -520,26 +520,26 @@ export function QueuePanel({
                 className="queue-title"
                 onClick={() => void player.select(i, true)}
               >
-                <strong>{track?.title || "Unavailable track"}</strong>
-                <span>{track?.artist || "Relink in Library"}</span>
+                <strong>{track?.title || "曲目不可用"}</strong>
+                <span>{track?.artist || "请在曲库中重新关联"}</span>
               </Button>
               <div className="row-actions">
                 <IconButton
-                  label="Move earlier"
+                  label="上移"
                   disabled={i <= p.index + 1}
                   onClick={() => player.move(i, -1)}
                 >
                   <ArrowUp size={16} />
                 </IconButton>
                 <IconButton
-                  label="Move later"
+                  label="下移"
                   disabled={i <= p.index || i === p.queue.length - 1}
                   onClick={() => player.move(i, 1)}
                 >
                   <ArrowDown size={16} />
                 </IconButton>
                 <IconButton
-                  label="Remove from queue"
+                  label="从队列移除"
                   onClick={() => player.removeEntry(entry.id)}
                 >
                   <X size={16} />

@@ -38,6 +38,19 @@ export const presets: Record<string, PresetValues> = {
 export function applyPreset(name: string, base: AudioSettings): AudioSettings {
   return { ...flat, ...presets[name], enabled: base.enabled, preset: name }
 }
+/** Display names for preset keys, which are persisted machine values. */
+export const presetLabels: Record<string, string> = {
+  Flat: "平坦",
+  Studio: "录音室",
+  "Bass boost": "低音增强",
+  "Vocal clarity": "人声清晰",
+  "Treble lift": "高音提升",
+  Cinema: "影院",
+  "Concert hall": "音乐厅",
+  "Late night": "深夜模式",
+  "Warm lo-fi": "温暖低保真",
+  Custom: "自定义",
+}
 export function normalise(value?: Partial<AudioSettings>): AudioSettings {
   const v = { ...flat, ...value }
   const clamp = (n: unknown, lo: number, hi: number) =>

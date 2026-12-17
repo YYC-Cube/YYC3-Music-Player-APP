@@ -17,6 +17,19 @@ import { themes, themeStyle, validTheme, contrast } from "../themes"
 import { canvasModeIds, type CanvasMode, type Theme } from "../models"
 import { canvasModes } from "../components/ListeningVisual"
 import { downloadJSON } from "../backup"
+const materialLabels: Record<string, string> = {
+  studio: "简约科技",
+  glass: "磨砂玻璃",
+  neon: "电光霓虹",
+  solar: "大胆图形",
+  holographic: "虹彩",
+  aurora: "环境光",
+  analog: "纸张质感",
+  chrome: "拉丝金属",
+  velvet: "柔软温暖",
+  rainbow: "柔和光谱",
+  anime: "赛璐璐波普",
+}
 export default function Appearance({
   preview,
 }: {
@@ -36,7 +49,7 @@ export default function Appearance({
       id: theme.id.startsWith("custom-")
         ? theme.id
         : `custom-${crypto.randomUUID()}`,
-      name: theme.id.startsWith("custom-") ? theme.name : "My AURA",
+      name: theme.id.startsWith("custom-") ? theme.name : "我的 AURA",
     }
     setDraft(value)
     preview(value)
@@ -53,7 +66,7 @@ export default function Appearance({
   }
   async function save() {
     if (!validTheme(draft)) {
-      aura.notify("Please provide a name and valid six-digit colors.")
+      aura.notify("请填写名称，并使用有效的六位十六进制颜色。")
       return
     }
     if (
@@ -63,7 +76,7 @@ export default function Appearance({
       )
     ) {
       aura.notify(
-        "Text and muted text need at least 4.5:1 contrast against the canvas and surface. Adjust the colors before saving.",
+        "文字与次要文字在画布和表面上的对比度至少需要 4.5:1。请先调整颜色再保存。",
       )
       return
     }
@@ -76,11 +89,11 @@ export default function Appearance({
   async function importTheme(file?: File) {
     if (!file) return
     try {
-      if (file.size > 100000) throw new Error("Theme file is too large.")
+      if (file.size > 100000) throw new Error("主题文件过大。")
       const t: unknown = JSON.parse(await file.text())
       if (!validTheme(t))
         throw new Error(
-          "Invalid AURA theme. Colors must be six-digit hex values.",
+          "无效的 AURA 主题。颜色必须是六位十六进制值。",
         )
       if (
         [t.bg, t.surface].some(
@@ -88,24 +101,24 @@ export default function Appearance({
         )
       )
         throw new Error(
-          "This theme needs higher text contrast (at least 4.5:1).",
+          "该主题的文字对比度需要更高（至少 4.5:1）。",
         )
       const value = { ...t, id: `custom-${crypto.randomUUID()}` }
       await aura.preferences({ customs: [...aura.prefs.customs, value] })
-      aura.notify("Theme imported. Select it to apply.")
+      aura.notify("主题已导入。选择它即可应用。")
     } catch (e) {
-      aura.notify(e instanceof Error ? e.message : "Theme import failed.")
+      aura.notify(e instanceof Error ? e.message : "主题导入失败。")
     }
   }
   return (
     <div className="page">
       <div className="section-heading page-intro">
         <div>
-          <span className="eyebrow">CHANGE THE FEELING</span>
+          <span className="eyebrow">换一种感觉</span>
           <Heading level={1}>
-            A different atmosphere<span className="accent">.</span>
+            不一样的氛围<span className="accent">。</span>
           </Heading>
-          <p className="muted">Not just a new color. A whole new feeling.</p>
+          <p className="muted">不只是换一种颜色，而是全新的感觉。</p>
         </div>
         <Button
           variant="primary"
@@ -114,12 +127,12 @@ export default function Appearance({
           }
         >
           <Palette size={17} />
-          Create your own
+          打造专属主题
         </Button>
       </div>
       <div className="section-heading">
-        <Heading>Nine places to get lost in.</Heading>
-        <span className="small-label">APPLIES TO THE ENTIRE APP</span>
+        <Heading>九个可以沉浸其中的世界。</Heading>
+        <span className="small-label">应用于整个应用</span>
       </div>
       <div className="themes-grid">
         {all.map((t) => (
@@ -133,7 +146,7 @@ export default function Appearance({
               variant="ghost"
               className={`theme-preview material-${t.material || "studio"}`}
               style={themeStyle(t)}
-              aria-label={`Apply ${t.name}`}
+              aria-label={`应用 ${t.name}`}
               onClick={() => void aura.preferences({ theme: t.id })}
             >
               <div className="theme-preview-sidebar">
@@ -165,34 +178,34 @@ export default function Appearance({
                 <Heading level={3}>{t.name}</Heading>
                 <span className="theme-material">
                   {t.material === "glass"
-                    ? "FROSTED GLASS"
+                    ? "磨砂玻璃"
                     : t.material === "chrome"
-                      ? "BRUSHED METAL"
+                      ? "拉丝金属"
                       : t.material === "analog"
-                        ? "PAPER & GRAIN"
+                        ? "纸张质感"
                         : t.material === "rainbow"
-                          ? "PASTEL SPECTRUM"
+                          ? "柔和光谱"
                           : t.material === "anime"
-                            ? "CEL-SHADED POP"
+                            ? "赛璐璐波普"
                             : t.material === "velvet"
-                          ? "SOFT & WARM"
+                          ? "柔软温暖"
                           : t.material === "holographic"
-                            ? "IRIDESCENT"
+                            ? "虹彩"
                             : t.material === "neon"
-                              ? "ELECTRIC NEON"
+                              ? "电光霓虹"
                               : t.material === "aurora"
-                                ? "AMBIENT LIGHT"
+                                ? "环境光"
                                 : t.material === "solar"
-                                  ? "BOLD & GRAPHIC"
-                                  : "CLEAN TECH"}
+                                  ? "大胆图形"
+                                  : "简约科技"}
                 </span>
                 <p className="muted">
-                  {t.description || "A world of your own."}
+                  {t.description || "属于你自己的世界。"}
                 </p>
               </div>
               <Button
                 variant="ghost"
-                aria-label={`Customize ${t.name}`}
+                aria-label={`自定义 ${t.name}`}
                 onClick={() => edit(t)}
               >
                 <Palette size={17} />
@@ -205,7 +218,7 @@ export default function Appearance({
                   onClick={() => downloadJSON(t, `${t.name}-theme.json`)}
                 >
                   <Download size={14} />
-                  Export
+                  导出
                 </Button>
                 <Button
                   variant="ghost"
@@ -216,21 +229,21 @@ export default function Appearance({
                         {
                           ...t,
                           id: `custom-${crypto.randomUUID()}`,
-                          name: `${t.name} (Copy)`,
+                          name: `${t.name}（副本）`,
                         },
                       ],
                     })
                   }
                 >
                   <Copy size={14} />
-                  Copy
+                  复制
                 </Button>
                 <Button
                   variant="ghost"
                   onClick={() => {
                     if (
                       confirm(
-                        "Delete this custom theme? Music and playlists are unaffected.",
+                        "删除这个自定义主题？音乐和播放列表不受影响。",
                       )
                     )
                       void aura.preferences({
@@ -245,7 +258,7 @@ export default function Appearance({
                   }}
                 >
                   <Trash2 size={14} />
-                  Delete
+                  删除
                 </Button>
               </div>
             )}
@@ -254,16 +267,16 @@ export default function Appearance({
       </div>
       <div className="appearance-options chart-card">
         <div>
-          <Heading>Your listening space</Heading>
-          <p className="muted">Little details that make a big difference.</p>
+          <Heading>你的聆听空间</Heading>
+          <p className="muted">小细节，大不同。</p>
         </div>
         <div className="settings-row">
           <div>
-            <strong>Default listening canvas</strong>
-            <p className="muted">Change it any time in the expanded player.</p>
+            <strong>默认聆听画布</strong>
+            <p className="muted">随时可以在展开的播放器中更改。</p>
           </div>
           <Select
-            aria-label="Default canvas mode"
+            aria-label="默认画布模式"
             value={aura.prefs.mode}
             onValueChange={(value) =>
               void aura.preferences({ mode: value as CanvasMode })
@@ -278,9 +291,9 @@ export default function Appearance({
         </div>
         <label className="settings-row">
           <div>
-            <strong>Reduce motion</strong>
+            <strong>减少动效</strong>
             <p className="muted">
-              Keep things calm. System preferences are also respected.
+              让界面更安静，同时也会遵循系统偏好。
             </p>
           </div>
           <Field
@@ -293,9 +306,9 @@ export default function Appearance({
         </label>
         <label className="settings-row">
           <div>
-            <strong>A little company</strong>
+            <strong>一个小伙伴</strong>
             <p className="muted">
-              Show an original, decorative AURA companion.
+              显示一个原创的装饰性 AURA 小伙伴。
             </p>
           </div>
           <Field
@@ -310,7 +323,7 @@ export default function Appearance({
       <div className="hero-actions">
         <label className="button secondary">
           <Upload size={17} />
-          Import theme
+          导入主题
           <Field
             type="file"
             className="hidden"
@@ -332,18 +345,18 @@ export default function Appearance({
           }
         >
           <RotateCcw size={16} />
-          Reset appearance
+          重置外观
         </Button>
       </div>
       <Modal
         open={editor}
         onClose={close}
-        title="Create your own AURA"
-        description="You’re seeing a live preview. Changes are saved only when you apply them."
+        title="打造你自己的 AURA"
+        description="你看到的是实时预览。只有应用之后，更改才会保存。"
       >
         <div className="form-stack">
           <label>
-            Theme name
+            主题名称
             <Field
               value={draft.name}
               maxLength={80}
@@ -351,9 +364,9 @@ export default function Appearance({
             />
           </label>
           <label>
-            Start from a preset
+            从预设开始
             <Select
-              aria-label="Base preset"
+              aria-label="基础预设"
               onValueChange={(value) => {
                 const t = themes.find((t) => t.id === value)
                 if (t) change({ ...t, id: draft.id, name: draft.name })
@@ -361,7 +374,7 @@ export default function Appearance({
               defaultValue=""
             >
               <option value="" disabled>
-                Choose a base...
+                选择一个基础……
               </option>
               {themes.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -372,11 +385,11 @@ export default function Appearance({
           </label>
           <div className="color-editor">
             {[
-              { key: "bg", label: "Canvas" },
-              { key: "surface", label: "Surface" },
-              { key: "accent", label: "Accent" },
-              { key: "text", label: "Text" },
-              { key: "muted", label: "Muted text" },
+              { key: "bg", label: "画布" },
+              { key: "surface", label: "表面" },
+              { key: "accent", label: "强调色" },
+              { key: "text", label: "文字" },
+              { key: "muted", label: "次要文字" },
             ].map(({ key, label }) => (
               <label key={key}>
                 <Field
@@ -390,7 +403,7 @@ export default function Appearance({
             ))}
           </div>
           <label>
-            Surface material
+            表面材质
             <Select
               value={draft.material || "studio"}
               onValueChange={(value) =>
@@ -411,35 +424,35 @@ export default function Appearance({
                 "anime",
               ].map((material) => (
                 <option key={material} value={material}>
-                  {material.charAt(0).toUpperCase() + material.slice(1)}
+                  {materialLabels[material] ?? material}
                 </option>
               ))}
             </Select>
           </label>
           <label>
-            Background style
+            背景样式
             <Select
               value={draft.background || "solid"}
               onValueChange={(value) =>
                 change({ background: value as Theme["background"] })
               }
             >
-              <option value="solid">Solid</option>
-              <option value="gradient">Subtle gradient</option>
-              <option value="texture">Fine texture</option>
+              <option value="solid">纯色</option>
+              <option value="gradient">细微渐变</option>
+              <option value="texture">细腻纹理</option>
             </Select>
           </label>
           <label>
-            Motion intensity
+            动效强度
             <Select
               value={draft.motion || "full"}
               onValueChange={(value) =>
                 change({ motion: value as Theme["motion"] })
               }
             >
-              <option value="none">None</option>
-              <option value="gentle">Gentle</option>
-              <option value="full">Full</option>
+              <option value="none">无</option>
+              <option value="gentle">轻柔</option>
+              <option value="full">完整</option>
             </Select>
           </label>
           <label className="check-label">
@@ -448,7 +461,7 @@ export default function Appearance({
               checked={draft.rounded !== false}
               onChange={(e) => change({ rounded: e.target.checked })}
             />
-            Rounded corners
+            圆角
           </label>
           <label className="check-label">
             <Field
@@ -456,18 +469,17 @@ export default function Appearance({
               checked={draft.glow !== false}
               onChange={(e) => change({ glow: e.target.checked })}
             />
-            Soft accent glow
+            柔和强调光
           </label>
           <p className="muted">
-            Accent button text automatically adapts for contrast. Canvas and
-            surface text must meet a 4.5:1 contrast ratio to save.
+            强调色按钮文字会自动调整对比度。画布和表面上的文字需达到 4.5:1 对比度才能保存。
           </p>
           <div className="hero-actions">
             <Button variant="primary" onClick={() => void save()}>
               <Check size={17} />
-              Save & apply
+              保存并应用
             </Button>
-            <Button onClick={close}>Cancel preview</Button>
+            <Button onClick={close}>取消预览</Button>
           </div>
         </div>
       </Modal>

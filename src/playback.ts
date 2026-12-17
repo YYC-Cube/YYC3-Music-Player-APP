@@ -87,7 +87,7 @@ class Playback {
     this.audio.addEventListener("error", () => {
       if (!this.audio.src) return
       const error =
-        "This audio could not be decoded. Your browser may not support its format. Try relinking a supported file."
+        "此音频无法解码。浏览器可能不支持其格式，请尝试重新关联一个受支持的文件。"
       this.patch({ playing: false, loading: false, error })
       this.onError(error)
       void this.markUnavailable(this.state.queue[this.state.index]?.trackId)
@@ -121,7 +121,7 @@ class Playback {
         this.onStats()
       }
     } catch (e) {
-      this.onError(`Could not save file status: ${String(e)}`)
+      this.onError(`无法保存文件状态：${String(e)}`)
     }
   }
   subscribe = (callback: () => void) => {
@@ -160,7 +160,7 @@ class Playback {
         "session",
       )
     } catch (e) {
-      this.onError(`Playback state could not be saved: ${String(e)}`)
+      this.onError(`播放状态无法保存：${String(e)}`)
     }
   }
   private accumulate() {
@@ -196,7 +196,7 @@ class Playback {
       .then(() => saveEvent(event))
       .then(() => this.onStats())
       .catch((e) =>
-        this.onError(`Listening history could not be saved: ${String(e)}`),
+        this.onError(`收听历史无法保存：${String(e)}`),
       )
   }
   async start(ids: string[], index = 0) {
@@ -230,7 +230,7 @@ class Playback {
       const source = await db.get("sources", entry.trackId)
       if (!source)
         throw new Error(
-          "This track needs its audio file. Relink it in your library.",
+          "这首曲目需要它的音频文件。请在媒体库中重新关联。",
         )
       const blob = await resolveSource(source)
       if (generation !== this.generation) return
@@ -276,7 +276,7 @@ class Playback {
     } catch (e) {
       if (generation !== this.generation) return
       const error =
-        e instanceof Error ? e.message : "Unable to play this track."
+        e instanceof Error ? e.message : "无法播放这首曲目。"
       this.patch({ loading: false, playing: false, error })
       this.onError(error)
       if (
@@ -299,7 +299,7 @@ class Playback {
       await this.audio.play()
     } catch (e) {
       this.onError(
-        e instanceof Error ? e.message : "Playback needs a user gesture.",
+        e instanceof Error ? e.message : "播放需要用户先进行交互。",
       )
     }
   }

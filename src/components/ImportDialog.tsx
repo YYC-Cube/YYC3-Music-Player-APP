@@ -84,7 +84,7 @@ export default function ImportDialog({
   async function verifySaved(id: string, size: number) {
     const stored = await (await database()).get("sources", id)
     if (!stored?.blob || stored.blob.size !== size)
-      throw new Error("The copy could not be verified. Please try again.")
+      throw new Error("副本校验失败，请重试。")
   }
   async function importFiles(files: ImportFile[], forceDuplicates = false) {
     if (!files.length) return
@@ -100,7 +100,7 @@ export default function ImportDialog({
     if (
       (bytes > 100 * 1024 * 1024 || bytes > free * 0.5) &&
       !window.confirm(
-        "This import uses a substantial amount of browser storage. Audio copies can be cleared or evicted, and estimated capacity is not guaranteed. Continue?",
+        "这次导入会占用较多浏览器存储空间。音频副本可能被清理或回收，且估计容量并不保证可用。要继续吗？",
       )
     )
       return
@@ -113,7 +113,7 @@ export default function ImportDialog({
     try {
       for (const [i, item] of files.entries()) {
         if (cancel.current) break
-        setProgress(`Reading ${i + 1} of ${files.length} · ${item.file.name}`)
+        setProgress(`正在读取第 ${i + 1} / ${files.length} 个 · ${item.file.name}`)
         try {
           const { track, source } = await inspectFile(
             item.file,
@@ -123,7 +123,7 @@ export default function ImportDialog({
           if (relink) {
             if (
               !window.confirm(
-                `Reconnect “${relink.title}” with “${track.title}”? Playlists, favorites and history will be preserved.`,
+                `将“${relink.title}”重新关联到“${track.title}”？播放列表、收藏和播放历史都会保留。`,
               )
             )
               break
@@ -161,7 +161,7 @@ export default function ImportDialog({
               continue
             }
             if (existing && !duplicates && !forceDuplicates) {
-              results.push(`${item.file.name}: duplicate skipped`)
+              results.push(`${item.file.name}：重复曲目，已跳过`)
               continue
             }
             await saveTrack(track, source)
@@ -169,7 +169,7 @@ export default function ImportDialog({
           }
           saved++
         } catch (e) {
-          results.push(`${item.file.name}: ${storageMessage(e)}`)
+          results.push(`${item.file.name}：${storageMessage(e)}`)
           if (e instanceof DOMException && e.name === "QuotaExceededError")
             break
         }
@@ -177,15 +177,13 @@ export default function ImportDialog({
       }
       await aura.refresh()
       if (saved) {
-        aura.notify(
-          `${saved} ${saved === 1 ? "track" : "tracks"} saved locally.`,
-        )
+        aura.notify(`已保存 ${saved} 首曲目到本地。`)
       }
       setMessages([
-        `${saved} saved${reconnected ? ` (${reconnected} reconnected)` : ""}. ${
+        `已保存 ${saved} 首${reconnected ? `（重新关联 ${reconnected} 首）` : ""}。${
           cancel.current
-            ? "Import stopped; completed saves are retained."
-            : "Your music never leaves this device."
+            ? "导入已停止；已完成的保存会保留。"
+            : "你的音乐不会离开这台设备。"
         }`,
         ...results,
       ])
@@ -200,13 +198,13 @@ export default function ImportDialog({
   async function scanFolder(files: ImportFile[]) {
     setBusy(true)
     setMessages([])
-    setProgress(`Scanning ${files.length} audio files…`)
+    setProgress(`正在扫描 ${files.length} 个音频文件……`)
     try {
       const existing = await (await database()).getAll("tracks")
       const found: Candidate[] = []
       for (const [index, item] of files.entries()) {
         setProgress(
-          `Inspecting ${index + 1} of ${files.length} · ${item.path || item.file.name}`,
+          `正在检查第 ${index + 1} / ${files.length} 个 · ${item.path || item.file.name}`,
         )
         try {
           const { track } = await inspectFile(item.file)
@@ -227,7 +225,7 @@ export default function ImportDialog({
             ...item,
             id: crypto.randomUUID(),
             title: item.file.name,
-            artist: "Could not read metadata",
+            artist: "无法读取元数据",
             duplicate: false,
             selected: false,
             error: storageMessage(error),
@@ -236,7 +234,7 @@ export default function ImportDialog({
         await new Promise((resolve) => setTimeout(resolve, 0))
       }
       setReview(found)
-      if (!found.length) setMessages(["No supported audio files were found."])
+      if (!found.length) setMessages(["没有找到受支持的音频文件。"])
     } catch (error) {
       setMessages([storageMessage(error)])
     } finally {
@@ -250,17 +248,17 @@ export default function ImportDialog({
       url = new URL(linkUrl.trim())
       if (!/^https?:$/.test(url.protocol)) throw new Error()
     } catch {
-      setMessages(["Paste a full web address that starts with http or https."])
+      setMessages(["请粘贴以 http 或 https 开头的完整网址。"])
       return
     }
     setBusy(true)
     setMessages([])
-    setProgress(`Fetching ${url.hostname}…`)
+    setProgress(`正在获取 ${url.hostname}……`)
     let file: File | undefined
     try {
       const response = await fetch(url)
       if (!response.ok)
-        throw new Error(`The server answered ${response.status}.`)
+        throw new Error(`服务器返回了 ${response.status}。`)
       const blob = await response.blob()
       const name =
         decodeURIComponent(url.pathname.split("/").pop() || "") || "audio-link"
@@ -268,15 +266,15 @@ export default function ImportDialog({
         type: blob.type || response.headers.get("content-type") || "",
       })
       if (!isAudio(candidate))
-        throw new Error("That link is not a direct audio file.")
+        throw new Error("该链接不是直接的音频文件。")
       file = candidate
     } catch (e) {
       setMessages([
         e instanceof TypeError
-          ? "That site does not allow direct downloads. Download the file yourself, then drop it here."
+          ? "该网站不允许直接下载。请自行下载文件后，再拖到这里。"
           : e instanceof Error
             ? e.message
-            : "The link could not be read.",
+            : "无法读取该链接。",
       ])
     } finally {
       setBusy(false)
@@ -332,8 +330,8 @@ export default function ImportDialog({
           onClose()
         }
       }}
-      title={relink ? "Reconnect your music" : "Make yourself at home"}
-      description="Import your own audio. No uploads, no accounts, just your music."
+      title={relink ? "重新关联你的音乐" : "把音乐安顿进来"}
+      description="导入你自己的音频。无需上传、无需账号，只有你的音乐。"
     >
       <Field
         className="hidden"
@@ -391,9 +389,9 @@ export default function ImportDialog({
             <Upload size={28} />
           </div>
           <Heading level={3}>
-            {relink ? "Drop your music here" : "Drop files or folders here"}
+            {relink ? "把音乐拖到这里" : "把文件或文件夹拖到这里"}
           </Heading>
-          <p className="muted">MP3, FLAC, WAV, M4A, OGG & more</p>
+          <p className="muted">支持 MP3、FLAC、WAV、M4A、OGG 等</p>
           <Button
             variant="primary"
             disabled={busy}
@@ -404,7 +402,7 @@ export default function ImportDialog({
             }
           >
             <FileAudio size={17} />
-            Choose files
+            选择文件
             <ArrowUpRight size={16} />
           </Button>
           {!relink && (
@@ -421,7 +419,7 @@ export default function ImportDialog({
               }}
             >
               <FolderOpen size={16} />
-              Import a folder
+              导入文件夹
             </Button>
           )}
         </div>
@@ -429,10 +427,10 @@ export default function ImportDialog({
         <div className="folder-review">
           <div className="folder-review-head">
             <div>
-              <Heading level={3}>Review before importing</Heading>
+              <Heading level={3}>导入前请确认</Heading>
               <p className="muted">
-                {review.length} audio files found ·{" "}
-                {review.filter((file) => file.selected).length} selected
+                找到 {review.length} 个音频文件 · 已选{" "}
+                {review.filter((file) => file.selected).length} 个
               </p>
             </div>
             <div className="folder-review-actions">
@@ -447,7 +445,7 @@ export default function ImportDialog({
                   )
                 }
               >
-                Select all
+                全选
               </Button>
               <Button
                 variant="ghost"
@@ -457,25 +455,25 @@ export default function ImportDialog({
                   )
                 }
               >
-                Clear
+                清除
               </Button>
             </div>
           </div>
           {review.some((file) => file.handle) && (
-            <div className="import-mode" role="group" aria-label="Storage mode">
+            <div className="import-mode" role="group" aria-label="存储方式">
               <Button
                 variant={folderMode === "copy" ? "primary" : "secondary"}
                 aria-pressed={folderMode === "copy"}
                 onClick={() => setFolderMode("copy")}
               >
-                Save permanent copies
+                保存永久副本
               </Button>
               <Button
                 variant={folderMode === "reference" ? "primary" : "secondary"}
                 aria-pressed={folderMode === "reference"}
                 onClick={() => setFolderMode("reference")}
               >
-                Reference original files
+                引用原始文件
               </Button>
             </div>
           )}
@@ -507,7 +505,7 @@ export default function ImportDialog({
                   </small>
                   {(item.duplicate || item.error) && (
                     <small className={item.error ? "error-text" : "muted"}>
-                      {item.error || "Already in your library"}
+                      {item.error || "已在你的曲库中"}
                     </small>
                   )}
                 </span>
@@ -516,7 +514,7 @@ export default function ImportDialog({
           </div>
           <div className="folder-review-footer">
             <Button variant="ghost" onClick={() => setReview([])}>
-              Back
+              返回
             </Button>
             <Button
               variant="primary"
@@ -535,7 +533,7 @@ export default function ImportDialog({
                 )
               }
             >
-              Import selected
+              导入所选
             </Button>
           </div>
         </div>
@@ -551,16 +549,16 @@ export default function ImportDialog({
           <Link2 size={16} />
           <Field
             type="url"
-            aria-label="Direct link to an audio file"
-            placeholder="Or paste a direct link to an audio file"
+            aria-label="音频文件的直接链接"
+            placeholder="或粘贴音频文件的直接链接"
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
           />
           <Button type="submit" disabled={busy || !linkUrl.trim()}>
-            Add from link
+            从链接添加
           </Button>
           <small className="muted">
-            Only add audio you own or have permission to use.
+            只添加你拥有或有权使用的音频。
           </small>
         </form>
       )}
@@ -571,19 +569,17 @@ export default function ImportDialog({
             aria-expanded={guide}
             onClick={() => setGuide(!guide)}
           >
-            How to add music
+            如何添加音乐
             <ChevronDown size={15} />
           </Button>
           {guide && (
             <ol>
-              <li>Drop songs or whole folders into the box above.</li>
+              <li>把歌曲或整个文件夹拖进上方的框里。</li>
               <li>
-                Have a direct link to an audio file? Paste it and choose Add
-                from link.
+                有音频文件的直接链接？粘贴后选择“从链接添加”。
               </li>
               <li>
-                Big collection? Use Import a folder, review the list, then pick
-                Save permanent copies so it works offline.
+                收藏很多？使用“导入文件夹”，确认列表后选择“保存永久副本”，即可离线使用。
               </li>
             </ol>
           )}
@@ -596,16 +592,16 @@ export default function ImportDialog({
             checked={duplicates}
             onChange={(e) => setDuplicates(e.target.checked)}
           />
-          Import duplicates instead of skipping
+          导入重复曲目而不是跳过
         </label>
       )}
       <div className="info-line">
         <ShieldCheck size={18} />
         <span>
           {protectedStorage === false
-            ? "Your browser did not grant permanent storage. Music is still saved here, but keep a metadata backup and your original files. "
-            : "Imported music is saved permanently in this app, so you import once and it stays after reload. "}
-          Clearing site data removes it. Original files are never modified.
+            ? "浏览器未授予永久存储权限。音乐仍会保存在这里，但请保留元数据备份和你的原始文件。"
+            : "导入的音乐会永久保存在本应用中，只需导入一次，刷新后依然存在。"}
+          清除站点数据会将其移除。原始文件不会被修改。
         </span>
       </div>
       {busy && (
@@ -616,7 +612,7 @@ export default function ImportDialog({
               cancel.current = true
             }}
           >
-            Stop import
+            停止导入
           </Button>
         </div>
       )}

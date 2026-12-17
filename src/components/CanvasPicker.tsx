@@ -33,19 +33,19 @@ export default function CanvasPicker({ onGuide }: { onGuide: () => void }) {
       <button
         type="button"
         className="canvas-guide-button"
-        aria-label="Open the AURA guide"
-        title="How AURA works"
+        aria-label="打开 AURA 指南"
+        title="AURA 的工作方式"
         onClick={onGuide}
       >
         <CircleHelp size={16} />
-        <span>Guide</span>
+        <span>指南</span>
       </button>
       <button
         type="button"
         className="canvas-picker-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
-        title="Change how your music looks"
+        title="更换音乐的视觉样式"
         onClick={() => setOpen(!open)}
       >
         <current.icon size={16} />
@@ -55,8 +55,8 @@ export default function CanvasPicker({ onGuide }: { onGuide: () => void }) {
         <ChevronDown size={15} />
       </button>
       {open && (
-        <div className="canvas-picker-menu" role="listbox" aria-label="Canvas style">
-          <p>Pick how your music looks while it plays.</p>
+        <div className="canvas-picker-menu" role="listbox" aria-label="画布样式">
+          <p>挑选播放时的视觉样式。</p>
           <div className="canvas-picker-grid">
             {canvasModes.map((item) => (
               <button

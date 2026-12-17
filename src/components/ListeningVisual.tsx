@@ -29,81 +29,81 @@ import { canvasDefaults, type CanvasMode } from "../models"
 export const canvasModes = [
   {
     mode: "Artwork" as CanvasMode,
-    name: "Artwork",
+    name: "封面",
     icon: Image,
-    detail: "Let the cover tell the story.",
+    detail: "让封面讲述故事。",
   },
   {
     mode: "Vinyl" as CanvasMode,
-    name: "Vinyl soul",
+    name: "黑胶灵魂",
     icon: Disc3,
-    detail: "A classic, reimagined.",
+    detail: "经典，重新演绎。",
   },
   {
     mode: "CD" as CanvasMode,
-    name: "Holo CD",
+    name: "全息 CD",
     icon: Disc3,
-    detail: "A little nostalgia. A new dimension.",
+    detail: "一点怀旧，一个新维度。",
   },
   {
     mode: "Progress" as CanvasMode,
-    name: "Waveform",
+    name: "波形",
     icon: Waves,
-    detail: "Your place in the music.",
+    detail: "你在音乐中的位置。",
   },
   {
     mode: "Atmosphere" as CanvasMode,
-    name: "Atmosphere",
+    name: "氛围",
     icon: Radio,
-    detail: "Feel the frequencies.",
+    detail: "感受频率的脉动。",
   },
   {
     mode: "Cassette" as CanvasMode,
-    name: "Cassette",
+    name: "磁带",
     icon: Music2,
-    detail: "Wind the tape by hand.",
+    detail: "亲手转动磁带。",
   },
   {
     mode: "Turntable" as CanvasMode,
-    name: "Turntable deck",
+    name: "唱机台",
     icon: Disc3,
-    detail: "Platter, tonearm and a steady needle.",
+    detail: "转盘、唱臂与沉稳的唱针。",
   },
   {
     mode: "Equaliser" as CanvasMode,
-    name: "Equaliser",
+    name: "均衡器",
     icon: ChartNoAxesColumnIncreasing,
-    detail: "Bars with peak caps, live.",
+    detail: "带峰值帽的实时柱状图。",
   },
   {
     mode: "Scope" as CanvasMode,
-    name: "Oscilloscope",
+    name: "示波器",
     icon: AudioLines,
-    detail: "The raw waveform, glowing.",
+    detail: "原始波形，微微发光。",
   },
   {
     mode: "Typography" as CanvasMode,
-    name: "Type focus",
+    name: "文字聚焦",
     icon: Image,
-    detail: "Big words that pulse with the bass.",
+    detail: "随低音脉动的大字。",
   },
   {
     mode: "Aurora" as CanvasMode,
-    name: "Aurora",
+    name: "极光",
     icon: Palette,
-    detail: "Soft colour that breathes.",
+    detail: "轻柔呼吸般的色彩。",
   },
   {
     mode: "Radio" as CanvasMode,
-    name: "Radio dial",
+    name: "电台刻度盘",
     icon: Radio,
-    detail: "Tune through the song.",
+    detail: "在整首歌里转动调谐。",
   },
   {
     mode: "Orbit" as CanvasMode,
-    name: "Orbit",
+    name: "轨道",
     icon: Waves,
-    detail: "Light circling your cover art.",
+    detail: "环绕封面的光晕。",
   },
 ]
 export function ModeTabs({ compact = false }: { compact?: boolean }) {
@@ -112,7 +112,7 @@ export function ModeTabs({ compact = false }: { compact?: boolean }) {
     <div
       className={`mode-tabs ${compact ? "compact" : ""}`}
       role="group"
-      aria-label="Listening display modes"
+      aria-label="聆听显示模式"
     >
       {canvasModes.map((item) => (
         <Button
@@ -250,10 +250,10 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
             cd={selected === "CD"}
           />
           <span className="disc-marker marker-top">
-            AURA / {selected === "CD" ? "DIGITAL EDITION" : "33⅓"}
+            AURA / {selected === "CD" ? "数码版" : "33⅓"}
           </span>
           <span className="disc-marker marker-bottom">
-            {p.playing ? "IN ROTATION" : "READY TO PLAY"}
+            {p.playing ? "旋转中" : "准备播放"}
           </span>
         </div>
       )}
@@ -262,7 +262,7 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
           <div className="artwork-backplate" />
           <Artwork id={track?.id} title={track?.title} />
           <span className="artwork-caption">
-            {track?.album || "Your collection, front and center."}
+            {track?.album || "你的收藏，居于正中。"}
           </span>
         </div>
       )}
@@ -271,8 +271,8 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
           <Atmosphere active={p.playing} />
           <span className="visual-caption">
             {p.playing
-              ? "Live audio frequencies"
-              : "Ambient preview · reacts when you play"}
+              ? "实时音频频谱"
+              : "环境预览 · 播放时开始律动"}
           </span>
         </div>
       )}
@@ -297,7 +297,7 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
             <span>{formatTime(p.duration)}</span>
           </div>
           <span className="visual-caption">
-            Live waveform · moves with your music
+            实时波形 · 随音乐流动
           </span>
         </div>
       )}

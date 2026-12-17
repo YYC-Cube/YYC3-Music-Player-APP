@@ -66,38 +66,38 @@ export default function Stats() {
     <div className="page">
       <div className="section-heading page-intro">
         <div>
-          <span className="eyebrow">THE SOUND OF YOUR DAYS</span>
+          <span className="eyebrow">你每一天的声音</span>
           <Heading level={1}>
-            Your listening story<span className="accent">.</span>
+            你的聆听故事<span className="accent">。</span>
           </Heading>
           <p className="muted">
-            Not an algorithm’s idea of you. Just what you actually love.
+            不是算法眼中的你，只是你真正喜欢的音乐。
           </p>
         </div>
         <Select
-          aria-label="Statistics period"
+          aria-label="统计周期"
           value={windowDays}
           onValueChange={(value) => setWindowDays(Number(value))}
         >
-          <option value={0}>All time</option>
-          <option value={7}>Last 7 days</option>
-          <option value={30}>Last 30 days</option>
+          <option value={0}>全部时间</option>
+          <option value={7}>最近 7 天</option>
+          <option value={30}>最近 30 天</option>
         </Select>
       </div>
       <div className="snapshot-grid">
         {[
           {
             icon: Clock3,
-            value: `${Math.floor(seconds / 60)} min`,
-            label: "Listening time",
+            value: `${Math.floor(seconds / 60)} 分钟`,
+            label: "聆听时长",
           },
-          { icon: Headphones, value: plays, label: "Qualified plays" },
+          { icon: Headphones, value: plays, label: "有效播放" },
           {
             icon: Music2,
             value: new Set(
               events.filter((e) => e.qualified).map((e) => e.trackId),
             ).size,
-            label: "Tracks explored",
+            label: "听过的曲目",
           },
         ].map((item) => (
           <div className="snapshot" key={item.label}>
@@ -115,28 +115,27 @@ export default function Stats() {
         <div className="info-line">
           <Headphones size={20} />
           <p>
-            Every story starts with a first play. Listen to your music and your
-            statistics will grow here—never filled with sample numbers.
+            每个故事都从第一次播放开始。听听你的音乐，数据就会在这里慢慢生长——绝不会用示例数字填充。
           </p>
         </div>
       )}
       <section className="chart-card">
         <div className="section-heading">
           <div>
-            <Heading>Your rhythm</Heading>
-            <p className="muted">Listening minutes · last 14 days</p>
+            <Heading>你的节奏</Heading>
+            <p className="muted">聆听分钟数 · 最近 14 天</p>
           </div>
         </div>
         <div className="activity-chart">
           {days.map((d) => (
             <div className="chart-column" key={d.date.getTime()}>
               <span className="chart-value">
-                {d.value ? `${Math.round(d.value)}m` : ""}
+                {d.value ? `${Math.round(d.value)} 分` : ""}
               </span>
               <div
                 className="chart-bar"
                 style={{ height: `${Math.max(1, (d.value / max) * 100)}%` }}
-                title={`${d.date.toLocaleDateString()}: ${d.value.toFixed(1)} minutes`}
+                title={`${d.date.toLocaleDateString()}：${d.value.toFixed(1)} 分钟`}
               />
               <small>{d.date.getDate()}</small>
             </div>
@@ -145,26 +144,25 @@ export default function Stats() {
       </section>
       <section className="chart-card">
         <div className="section-heading">
-          <Heading>On repeat</Heading>
+          <Heading>最常播放</Heading>
           <Select
-            aria-label="Rankings group"
+            aria-label="排行榜分组"
             value={groupBy}
             onValueChange={setGroupBy}
           >
-            <option value="tracks">Tracks</option>
-            <option value="artists">Artists</option>
-            <option value="albums">Albums</option>
+            <option value="tracks">曲目</option>
+            <option value="artists">歌手</option>
+            <option value="albums">专辑</option>
           </Select>
         </div>
         {!top.length ? (
           <div className="empty-small">
             <Headphones size={30} />
             <Heading level={3}>
-              Your favorites will find their way here.
+              你的最爱会在这里安家。
             </Heading>
             <p className="muted">
-              A play counts after 30 seconds, or half a shorter track. Skipping
-              ahead doesn’t count as listening.
+              播放超过 30 秒（或短曲的一半）才算一次有效播放。快进跳过不算聆听。
             </p>
           </div>
         ) : (
@@ -176,10 +174,10 @@ export default function Stats() {
                 <strong>{t.name}</strong>
                 <span className="muted">{t.artist}</span>
               </div>
-              <span>{t.count} plays</span>
+              <span>{t.count} 次播放</span>
               <Button
                 variant="ghost"
-                aria-label={`Play ${t.name}`}
+                aria-label={`播放 ${t.name}`}
                 onClick={() => void player.start([t.id])}
               >
                 <Play size={17} />

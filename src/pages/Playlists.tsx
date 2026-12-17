@@ -56,7 +56,7 @@ export default function Playlists({
   async function cover(file?: File) {
     if (!file || !selected) return
     if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-      aura.notify("Choose an image smaller than 5 MB.")
+      aura.notify("请选择小于 5 MB 的图片。")
       return
     }
     try {
@@ -73,18 +73,18 @@ export default function Playlists({
         <>
           <Button variant="ghost" onClick={() => navigate("playlists")}>
             <ArrowLeft size={17} />
-            All playlists
+            全部播放列表
           </Button>
           <div className="playlist-hero">
             <Artwork id={selected.coverId || selected.tracks[0]} />
             <div>
-              <span className="eyebrow">MADE BY YOU</span>
+              <span className="eyebrow">由你创建</span>
               <Heading level={1}>{selected.name}</Heading>
               <p className="muted">
                 {selected.description ||
-                  "A soundtrack for your own kind of moment."}
+                  "为属于你的那种时刻配乐。"}
               </p>
-              <p className="muted">{selected.tracks.length} tracks</p>
+              <p className="muted">{selected.tracks.length} 首曲目</p>
               <div className="hero-actions">
                 <Button
                   variant="primary"
@@ -92,11 +92,11 @@ export default function Playlists({
                   onClick={() => void player.start(selected.tracks)}
                 >
                   <Play size={18} fill="currentColor" />
-                  Play playlist
+                  播放列表
                 </Button>
                 <Button onClick={() => setAddTracks(true)}>
                   <Plus size={17} />
-                  Add tracks
+                  添加曲目
                 </Button>
               </div>
             </div>
@@ -104,7 +104,7 @@ export default function Playlists({
           <div className="playlist-actions">
             <Button variant="ghost" onClick={() => edit(selected)}>
               <Pencil size={16} />
-              Edit details
+              编辑详情
             </Button>
             <Button
               variant="ghost"
@@ -112,20 +112,20 @@ export default function Playlists({
                 void aura.playlist({
                   ...selected,
                   id: crypto.randomUUID(),
-                  name: `${selected.name} (Copy)`,
+                  name: `${selected.name}（副本）`,
                   created: Date.now(),
                 })
               }
             >
               <Copy size={16} />
-              Duplicate
+              创建副本
             </Button>
             <Button
               variant="ghost"
               onClick={() => {
                 if (
                   confirm(
-                    "Delete this playlist? Your audio tracks will stay in the library.",
+                    "删除这个播放列表？你的音频文件仍会保留在媒体库中。",
                   )
                 ) {
                   void aura.deletePlaylist(selected.id)
@@ -134,12 +134,12 @@ export default function Playlists({
               }}
             >
               <Trash2 size={16} />
-              Delete playlist
+              删除播放列表
             </Button>
           </div>
           <label className="button secondary cover-picker">
             <Pencil size={16} />
-            Choose a local cover
+            选择本地封面
             <Field
               type="file"
               accept="image/*"
@@ -162,17 +162,17 @@ export default function Playlists({
         <>
           <div className="section-heading page-intro">
             <div>
-              <span className="eyebrow">SOUNDTRACKS FOR YOUR LIFE</span>
+              <span className="eyebrow">你人生的原声带</span>
               <Heading level={1}>
-                Made by you<span className="accent">.</span>
+                由你创建<span className="accent">。</span>
               </Heading>
               <p className="muted">
-                For every mood, memory, and moment in between.
+                为每一种心情、每一段回忆，以及其间的一切。
               </p>
             </div>
             <Button variant="primary" onClick={() => edit()}>
               <Plus size={18} />
-              New playlist
+              新建播放列表
             </Button>
           </div>
           {!aura.playlists.length ? (
@@ -180,15 +180,15 @@ export default function Playlists({
               <div className="dashed-icon">
                 <ListMusic size={38} />
               </div>
-              <Heading>A feeling, in track form.</Heading>
+              <Heading>一种心情，用曲目表达。</Heading>
               <p className="muted">
-                Late-night drives. Slow Sunday mornings.
+                深夜兜风，周日慵懒的清晨。
                 <br />
-                What does your first playlist sound like?
+                你的第一个播放列表会是什么声音？
               </p>
               <Button variant="primary" onClick={() => edit()}>
                 <Plus size={17} />
-                Create a playlist
+                创建播放列表
               </Button>
             </div>
           ) : (
@@ -202,7 +202,7 @@ export default function Playlists({
                 >
                   <Artwork id={p.coverId || p.tracks[0]} />
                   <Heading level={3}>{p.name}</Heading>
-                  <span className="muted">{p.tracks.length} tracks</span>
+                  <span className="muted">{p.tracks.length} 首曲目</span>
                 </Button>
               ))}
             </div>
@@ -212,8 +212,8 @@ export default function Playlists({
       <Modal
         open={editor}
         onClose={() => setEditor(false)}
-        title={editing ? "Edit playlist" : "Start a new soundtrack"}
-        description="Give your collection a little personality."
+        title={editing ? "编辑播放列表" : "开启一段新原声"}
+        description="为你的收藏添一点个性。"
       >
         <form
           className="form-stack"
@@ -223,39 +223,39 @@ export default function Playlists({
           }}
         >
           <label>
-            Name
+            名称
             <Field
               autoFocus
               required
               maxLength={100}
-              placeholder="e.g. After hours"
+              placeholder="例如：加班后的深夜"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
           <label>
-            Description (optional)
+            描述（可选）
             <Field
               maxLength={2000}
-              placeholder="Set the scene..."
+              placeholder="描绘一下场景……"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
           <Button variant="primary" type="submit">
-            Save playlist
+            保存播放列表
           </Button>
         </form>
       </Modal>
       <Modal
         open={addTracks}
         onClose={() => setAddTracks(false)}
-        title="Find the right tracks"
-        description="Add from your saved library."
+        title="找到合适的曲目"
+        description="从已保存的媒体库中添加。"
       >
         <Field
-          aria-label="Search tracks to add"
-          placeholder="Search tracks..."
+          aria-label="搜索要添加的曲目"
+          placeholder="搜索曲目……"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -280,17 +280,17 @@ export default function Playlists({
                         ...selected,
                         tracks: [...selected.tracks, t.id],
                       })
-                    aura.notify(`Added “${t.title}”`)
+                    aura.notify(`已添加“${t.title}”`)
                   }}
                 >
                   <Plus size={16} />
-                  Add
+                  添加
                 </Button>
               </div>
             ))}
         </div>
         {!aura.tracks.length && (
-          <p className="muted">Import music into your library first.</p>
+          <p className="muted">请先往媒体库里导入音乐。</p>
         )}
       </Modal>
     </div>

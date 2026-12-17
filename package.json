@@ -19,6 +19,7 @@
   "dependencies": {
     "@radix-ui/react-dialog": "^1.2.0",
     "@radix-ui/react-select": "^2.3.8",
+    "@yyc3/i18n-core": "^3.6.1",
     "clsx": "2.1.1",
     "idb": "^8.0.4",
     "lucide-react": "^1.54.0",

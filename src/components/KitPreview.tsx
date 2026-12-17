@@ -17,35 +17,35 @@ export default function KitPreview() {
     [value, setValue] = useState(0.5)
   return (
     <div className="page">
-      <Heading level={1}>AURA component kit</Heading>
+      <Heading level={1}>AURA 组件套件</Heading>
       <section className="chart-card">
-        <Heading>Actions</Heading>
+        <Heading>操作</Heading>
         <div className="hero-actions">
           <Button variant="primary">
             <Plus size={16} />
-            Import music
+            导入音乐
           </Button>
-          <Button>Secondary</Button>
-          <Button variant="ghost">Quiet action</Button>
-          <Button variant="danger">Remove</Button>
-          <Button disabled>Unavailable</Button>
-          <IconButton label="Favorite">
+          <Button>次要</Button>
+          <Button variant="ghost">轻量操作</Button>
+          <Button variant="danger">移除</Button>
+          <Button disabled>不可用</Button>
+          <IconButton label="收藏">
             <Heart size={18} />
           </IconButton>
         </div>
       </section>
       <section className="chart-card form-stack">
-        <Heading>Form controls</Heading>
+        <Heading>表单控件</Heading>
         <label>
-          Playlist name
-          <Field placeholder="After hours" />
+          播放列表名称
+          <Field placeholder="深夜时光" />
         </label>
-        <Select aria-label="Example select">
-          <option>Midnight Studio</option>
-          <option>Analog Soul</option>
+        <Select aria-label="示例下拉框">
+          <option>午夜录音室</option>
+          <option>模拟灵魂</option>
         </Select>
         <Slider
-          label="Example volume"
+          label="示例音量"
           min={0}
           max={1}
           step={0.01}
@@ -54,24 +54,24 @@ export default function KitPreview() {
         />
         <label className="check-label">
           <Field type="checkbox" />
-          Reduced motion
+          减少动态效果
         </label>
       </section>
       <section className="chart-card">
-        <Heading>Artwork & dialogs</Heading>
+        <Heading>封面与对话框</Heading>
         <div className="hero-actions">
-          <Artwork title="Generated local fallback" />
-          <Button onClick={() => setOpen(true)}>Open accessible dialog</Button>
+          <Artwork title="本地生成的备用封面" />
+          <Button onClick={() => setOpen(true)}>打开无障碍对话框</Button>
         </div>
       </section>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Your space"
-        description="Keyboard focus stays inside this dialog. Escape closes it."
+        title="你的空间"
+        description="键盘焦点会停留在这个对话框内，按 Esc 关闭。"
       >
         <Button variant="primary" onClick={() => setOpen(false)}>
-          Done
+          完成
         </Button>
       </Modal>
     </div>

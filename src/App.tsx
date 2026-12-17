@@ -45,19 +45,19 @@ import type { Theme, Track } from "./models"
 import { useConnectivity } from "./connectivity"
 import { usePwa } from "./pwa"
 const links = [
-  { id: "home", name: "Home", icon: HomeIcon },
-  { id: "library", name: "Your library", short: "Library", icon: LibraryIcon },
-  { id: "playlists", name: "Playlists", icon: ListMusic },
+  { id: "home", name: "首页", icon: HomeIcon },
+  { id: "library", name: "你的媒体库", short: "媒体库", icon: LibraryIcon },
+  { id: "playlists", name: "播放列表", icon: ListMusic },
   {
     id: "discover",
-    name: "Mood & discovery",
-    short: "Discover",
+    name: "心情与发现",
+    short: "发现",
     icon: Sparkles,
   },
   {
     id: "stats",
-    name: "Listening stats",
-    short: "Stats",
+    name: "收听统计",
+    short: "统计",
     icon: ChartNoAxesColumnIncreasing,
   },
 ]
@@ -104,8 +104,8 @@ function Shell() {
     setImportOpen(true)
   }
   useEffect(() => {
-    document.title = "AURA — Your personal sound space"
-    document.documentElement.lang = "en"
+    document.title = "AURA — 你的个人声音空间"
+    document.documentElement.lang = "zh-CN"
   }, [])
   useEffect(() => {
     const root = document.documentElement
@@ -145,7 +145,7 @@ function Shell() {
         setTimeout(
           () =>
             (document.querySelector(
-              '[aria-label="Search your library"]',
+              '[aria-label="搜索你的媒体库"]',
             ) as HTMLInputElement)?.focus(),
           0,
         )
@@ -204,20 +204,19 @@ function Shell() {
     return (
       <div className="recovery-screen">
         <ShieldCheck size={40} />
-        <Heading level={1}>Your library needs attention.</Heading>
+        <Heading level={1}>你的媒体库需要处理。</Heading>
         <p>{aura.error}</p>
         <p>
-          Check that browser storage is enabled. AURA will not silently replace
-          your saved library with temporary data.
+          请确认浏览器已启用本地存储。AURA 不会用临时数据静默替换你已保存的媒体库。
         </p>
-        <Button onClick={() => location.reload()}>Retry storage</Button>
+        <Button onClick={() => location.reload()}>重试存储</Button>
       </div>
     )
   if (!aura.ready)
     return (
       <div className="loading-screen">
         <AudioLines size={40} />
-        <span>Opening your space...</span>
+        <span>正在打开你的空间……</span>
       </div>
     )
   return (
@@ -245,13 +244,13 @@ function Shell() {
         className="skip-link"
         onClick={() => document.getElementById("main-content")?.focus()}
       >
-        Skip to content
+        跳转到主内容
       </Button>
       {drawer && (
         <Button
           variant="ghost"
           className="drawer-scrim"
-          aria-label="Close navigation"
+          aria-label="关闭导航"
           tabIndex={-1}
           onClick={() => setDrawer(false)}
         />
@@ -278,7 +277,7 @@ function Shell() {
         <header className="topbar">
           <div className="breadcrumb">
             <IconButton
-              label={mobileMenu ? "Close navigation" : "Open navigation"}
+              label={mobileMenu ? "关闭导航" : "打开导航"}
               id="mobile-navigation-trigger"
               aria-expanded={mobileMenu}
               aria-controls={mobileMenu ? "mobile-navigation-panel" : undefined}
@@ -290,19 +289,19 @@ function Shell() {
             <span>AURA</span>
             <strong>
               {page.startsWith("playlist")
-                ? "Playlists"
+                ? "播放列表"
                 : page === "themes"
-                  ? "Appearance"
-                  : links.find((l) => l.id === page)?.name || "Settings"}
+                  ? "外观"
+                  : links.find((l) => l.id === page)?.name || "设置"}
             </strong>
           </div>
           <div className="topbar-actions">
             <div className="quick-theme">
               <Palette size={15} />
               <Select
-                aria-label="App theme"
+                aria-label="应用主题"
                 icon={<Palette size={20} />}
-                title={`Change theme: ${activeTheme.name}`}
+                title={`更换主题：${activeTheme.name}`}
                 value={aura.prefs.theme}
                 onValueChange={(value) =>
                   void aura.preferences({ theme: value })
@@ -318,8 +317,8 @@ function Shell() {
             <div className="top-search">
               <Search size={16} />
               <Field
-                aria-label="Search all music"
-                placeholder="Search your music"
+                aria-label="搜索所有音乐"
+                placeholder="搜索你的音乐"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -331,27 +330,27 @@ function Shell() {
             <span
               className="local-status"
               role="status"
-              aria-label={`Connection: ${connectivity}`}
+              aria-label={`连接状态：${connectivity === "offline" ? "离线" : connectivity === "reconnecting" ? "重新连接中" : "在线"}`}
             >
               <span className="status-dot" />
               {connectivity === "offline"
-                ? "Offline · local features ready"
+                ? "离线 · 本地功能就绪"
                 : connectivity === "reconnecting"
-                  ? "Reconnecting"
-                  : "Online · local & private"}
+                  ? "重新连接中"
+                  : "在线 · 本地且私密"}
             </span>
             {pwa.installPrompt && !pwa.installed && (
               <IconButton
-                label="Install AURA"
+                label="安装 AURA"
                 onClick={() => void pwa.install()}
               >
                 <Download size={19} />
               </IconButton>
             )}
-            <IconButton label="How AURA works" onClick={() => setGuide(true)}>
+            <IconButton label="AURA 工作原理" onClick={() => setGuide(true)}>
               <CircleHelp size={19} />
             </IconButton>
-            <IconButton label="Import music" onClick={onImport}>
+            <IconButton label="导入音乐" onClick={onImport}>
               <Plus size={20} />
             </IconButton>
           </div>
@@ -402,8 +401,8 @@ function Shell() {
           ].includes(page) &&
             !page.startsWith("playlist/") && (
               <div className="page">
-                <Heading>That space isn’t here.</Heading>
-                <Button onClick={() => navigate("home")}>Back home</Button>
+                <Heading>这里没有这个空间。</Heading>
+                <Button onClick={() => navigate("home")}>返回首页</Button>
               </div>
             )}
         </main>
@@ -413,10 +412,10 @@ function Shell() {
         onQueue={() => setQueue(true)}
         onSound={() => setSound(true)}
       />
-      <nav className="mobile-nav" aria-label="Mobile navigation">
+      <nav className="mobile-nav" aria-label="移动端导航">
         {[
           ...links.filter((link) => link.id !== "discover"),
-          { id: "themes", name: "Appearance", icon: Palette },
+          { id: "themes", name: "外观", icon: Palette },
         ].map((l) => (
           <Button
             variant="ghost"
@@ -426,10 +425,10 @@ function Shell() {
           >
             <l.icon size={20} />
             <span>
-              {l.name === "Your library"
-                ? "Library"
-                : l.name === "Listening stats"
-                  ? "Stats"
+              {l.name === "你的媒体库"
+                ? "媒体库"
+                : l.name === "收听统计"
+                  ? "统计"
                   : l.name}
             </span>
           </Button>
@@ -439,7 +438,7 @@ function Shell() {
         <Button
           variant="ghost"
           className="mobile-navigation-scrim"
-          aria-label="Dismiss navigation"
+          aria-label="关闭导航"
           tabIndex={-1}
           onClick={() => setMobileMenu(false)}
         />
@@ -447,7 +446,7 @@ function Shell() {
       <Modal
         open={mobileMenu}
         onClose={() => setMobileMenu(false)}
-        title="Your space"
+        title="你的空间"
         className="navigation-modal"
         modal={false}
         onCloseAutoFocus={(event) => {
@@ -512,8 +511,7 @@ function Shell() {
         <div className="toast pwa-toast" role="status">
           <RefreshCw size={18} />
           <span>
-            An AURA update is ready. Your library and saved music stay in this
-            browser.
+            AURA 更新已就绪。你的媒体库和已保存的音乐都会保留在此浏览器中。
           </span>
           <Button
             variant="primary"
@@ -521,13 +519,13 @@ function Shell() {
               if (
                 !player.state.playing ||
                 window.confirm(
-                  "Updating reloads AURA and stops current playback. Update now?",
+                  "更新会重新加载 AURA 并停止当前播放。现在更新吗？",
                 )
               )
                 void pwa.applyUpdate()
             }}
           >
-            Update
+            更新
           </Button>
         </div>
       )}
@@ -535,9 +533,8 @@ function Shell() {
         <div className="offline-intro" role="status">
           <WifiOff size={19} />
           <span>
-            <strong>Prepare for offline listening.</strong> Open AURA online
-            once, then save music as offline copies or retain access to original
-            files. Browser storage and installation support vary.
+            <strong>为离线收听做好准备。</strong>
+            联网时打开一次 AURA，然后把音乐保存为离线副本，或保持对原始文件的可访问。浏览器存储与安装支持因设备而异。
           </span>
           <Button
             variant="primary"
@@ -546,12 +543,12 @@ function Shell() {
               void aura.preferences({ offlineIntroDismissed: true })
             }}
           >
-            Got it
+            知道了
           </Button>
         </div>
       )}
       {aura.prefs.companion && (
-        <div className="companion" aria-label="Decorative AURA companion">
+        <div className="companion" aria-label="AURA 装饰伴侣">
           <span />
           <span />
         </div>

@@ -7,6 +7,7 @@ import {
   bandLabels,
   flat,
   normalise,
+  presetLabels,
   presets,
   type AudioSettings,
 } from "../audioFx"
@@ -52,8 +53,8 @@ export default function SoundStudio({
     <Modal
       open={open}
       onClose={onClose}
-      title="Sound studio"
-      description="Shape how your music sounds. Applied live, saved on this device."
+      title="音效工作室"
+      description="塑造你的音乐听感。实时生效，保存在这台设备上。"
       className="sound-modal"
     >
       <div className="sound-studio">
@@ -64,18 +65,18 @@ export default function SoundStudio({
               checked={fx.enabled}
               onChange={(e) => change({ enabled: e.target.checked, preset: fx.preset })}
             />
-            <span>Enhancements {fx.enabled ? "on" : "off"}</span>
+            <span>音效增强 {fx.enabled ? "已开启" : "已关闭"}</span>
           </label>
           <Button
             variant="ghost"
             onClick={() => void aura.preferences({ audio: { ...flat, enabled: fx.enabled } })}
           >
             <RotateCcw size={16} />
-            Reset
+            重置
           </Button>
         </div>
-        <Heading level={3}>Presets</Heading>
-        <div className="fx-presets" role="group" aria-label="Sound presets">
+        <Heading level={3}>预设</Heading>
+        <div className="fx-presets" role="group" aria-label="音效预设">
           {Object.keys(presets).map((name) => (
             <Button
               key={name}
@@ -86,22 +87,22 @@ export default function SoundStudio({
                 void aura.preferences({ audio: applyPreset(name, fx) })
               }
             >
-              {name}
+              {presetLabels[name] ?? name}
             </Button>
           ))}
         </div>
-        <Heading level={3}>Equaliser</Heading>
+        <Heading level={3}>均衡器</Heading>
         {bandLabels.map((l, i) =>
           row(l, fx.bands[i], -12, 12, 0.5, db, (n) =>
             change({ bands: fx.bands.map((b, j) => (j === i ? n : b)) }),
           ),
         )}
-        <Heading level={3}>Tone and space</Heading>
-        {row("Preamp", fx.preamp, -12, 6, 0.5, db, (n) => change({ preamp: n }))}
-        {row("Bass", fx.bass, -8, 8, 0.5, db, (n) => change({ bass: n }))}
-        {row("Treble", fx.treble, -8, 8, 0.5, db, (n) => change({ treble: n }))}
-        {row("Studio room", fx.room, 0, 1, 0.01, pct, (n) => change({ room: n }))}
-        {row("Stereo width", fx.width, 0, 1, 0.01, pct, (n) => change({ width: n }))}
+        <Heading level={3}>音色与空间</Heading>
+        {row("前置增益", fx.preamp, -12, 6, 0.5, db, (n) => change({ preamp: n }))}
+        {row("低音", fx.bass, -8, 8, 0.5, db, (n) => change({ bass: n }))}
+        {row("高音", fx.treble, -8, 8, 0.5, db, (n) => change({ treble: n }))}
+        {row("录音室混响", fx.room, 0, 1, 0.01, pct, (n) => change({ room: n }))}
+        {row("立体声宽度", fx.width, 0, 1, 0.01, pct, (n) => change({ width: n }))}
         <label className="fx-toggle">
           <input
             type="checkbox"
@@ -109,7 +110,7 @@ export default function SoundStudio({
             disabled={!fx.enabled}
             onChange={(e) => change({ loudness: e.target.checked })}
           />
-          <span>Loudness leveller (evens out quiet and loud parts)</span>
+          <span>响度均衡（抹平忽大忽小的音量）</span>
         </label>
       </div>
     </Modal>

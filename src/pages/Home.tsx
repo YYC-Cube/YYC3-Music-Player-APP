@@ -35,23 +35,23 @@ export default function Home({
   const totalSeconds = aura.events.reduce((sum, e) => sum + e.seconds, 0)
   const hour = new Date().getHours(),
     greeting =
-      hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
+      hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好"
   const mode = canvasModes.find((m) => m.mode === aura.prefs.mode)!
   return (
     <div className="page home-page">
       <div className="section-heading room-heading">
         <div>
           <Heading level={1}>
-            Your listening room
+            你的聆听空间
             <span className="heading-star">
               <Sparkles size={23} strokeWidth={1.3} />
             </span>
           </Heading>
-          <p className="muted">{greeting}. Put something good on.</p>
+          <p className="muted">{greeting}，放点好听的吧。</p>
         </div>
         <Button className="room-import" onClick={onImport}>
           <Plus size={17} />
-          Import music
+          导入音乐
         </Button>
       </div>
       <div className="room-grid">
@@ -59,11 +59,11 @@ export default function Home({
           <div className="room-hero">
             <div className="room-copy">
               <Heading level={2}>
-                Sound on.
+                声音开启。
                 <br />
-                <span>World off.</span>
+                <span>世界静音。</span>
               </Heading>
-              <p>Your music, your way.</p>
+              <p>你的音乐，由你做主。</p>
               <div className="hero-actions">
                 <Button
                   variant="primary"
@@ -81,7 +81,7 @@ export default function Home({
                   ) : (
                     <Plus size={18} />
                   )}
-                  {aura.tracks.length ? "Start listening" : "Import your music"}
+                  {aura.tracks.length ? "开始聆听" : "导入你的音乐"}
                   <ArrowUpRight size={17} />
                 </Button>
               </div>
@@ -103,14 +103,14 @@ export default function Home({
                 <AudioLines size={18} />
               </span>
               <div>
-                <strong>{track?.title || "Ready when you are"}</strong>
+                <strong>{track?.title || "随时等你开场"}</strong>
                 <span>
-                  {track?.artist || "Add your music. Make this yours."}
+                  {track?.artist || "添加你的音乐，打造属于你的空间。"}
                 </span>
               </div>
             </div>
             <Button variant="ghost" className="canvas-link" onClick={onExpand}>
-              Open listening canvas
+              打开聆听画布
               <ArrowUpRight size={15} />
             </Button>
           </div>
@@ -118,20 +118,20 @@ export default function Home({
         <aside className="room-rail">
           <section className="session-panel">
             <div className="section-heading">
-              <span className="eyebrow">YOUR COLLECTION</span>
+              <span className="eyebrow">你的收藏</span>
             </div>
             <div className="session-numbers">
               <div>
                 <strong>{aura.tracks.length}</strong>
-                <span>tracks</span>
+                <span>首曲目</span>
               </div>
               <div>
                 <strong>{aura.playlists.length}</strong>
-                <span>playlists</span>
+                <span>个播放列表</span>
               </div>
               <div>
                 <strong>{Math.floor(totalSeconds / 60)}</strong>
-                <span>minutes played</span>
+                <span>分钟播放时长</span>
               </div>
             </div>
           </section>
@@ -143,12 +143,12 @@ export default function Home({
             <div>
               <Heading level={2}>
                 {recent.length
-                  ? "Fresh in your collection"
-                  : "A little room for your music"}
+                  ? "收藏里的新面孔"
+                  : "给你的音乐留一点空间"}
               </Heading>
             </div>
             <Button variant="ghost" onClick={() => navigate("library")}>
-              Your library
+              你的媒体库
               <ArrowUpRight size={16} />
             </Button>
           </div>
@@ -168,14 +168,14 @@ export default function Home({
                 </div>
               </div>
               <div>
-                <strong>Bring your favorites along.</strong>
+                <strong>把你最爱的音乐带来。</strong>
                 <p>
-                  Import MP3, FLAC, WAV & more.
+                  导入 MP3、FLAC、WAV 等格式。
                   <br />
-                  Saved here. Never uploaded.
+                  保存在本地，绝不上传。
                 </p>
                 <span>
-                  Choose your files
+                  选择你的文件
                   <ArrowRight size={14} />
                 </span>
               </div>
@@ -188,10 +188,10 @@ export default function Home({
         <section className="playlist-panel">
           <div className="section-heading">
             <div>
-              <Heading level={2}>For a certain feeling</Heading>
+              <Heading level={2}>为某一种心情</Heading>
             </div>
             <IconButton
-              label="Create a playlist"
+              label="创建播放列表"
               onClick={() => navigate("playlists")}
             >
               <Plus size={19} />
@@ -208,7 +208,7 @@ export default function Home({
                 <Artwork id={list.coverId || list.tracks[0]} />
                 <span>
                   <strong>{list.name}</strong>
-                  <small>{list.tracks.length} tracks</small>
+                  <small>{list.tracks.length} 首曲目</small>
                 </span>
                 <ArrowUpRight size={16} />
               </Button>
@@ -217,7 +217,7 @@ export default function Home({
             <div className="playlist-start">
               <div className="mixtape" aria-hidden="true">
                 <div className="tape-label">
-                  <span>AURA / SIDE A</span>
+                  <span>AURA / A 面</span>
                   <Heart size={14} />
                 </div>
                 <div className="tape-reels">
@@ -228,12 +228,12 @@ export default function Home({
                 <div className="tape-bottom" />
               </div>
               <p>
-                Long drives. Late nights.
+                长途兜风，深夜电台。
                 <br />
-                What does your first mix sound like?
+                你的第一张合辑会是什么声音？
               </p>
               <Button variant="ghost" onClick={() => navigate("playlists")}>
-                Make a playlist
+                做一个播放列表
                 <ArrowRight size={15} />
               </Button>
             </div>
@@ -243,23 +243,23 @@ export default function Home({
       {!!aura.tracks.length && (
         <section>
           <div className="section-heading">
-            <Heading>On your frequency</Heading>
+            <Heading>与你同频</Heading>
           </div>
           <div className="quick-mixes">
             {[
               {
-                name: "Your favorites",
+                name: "你的最爱",
                 icon: Heart,
                 tracks: aura.tracks.filter((t) => t.favorite),
               },
               {
-                name: "On repeat",
+                name: "最常播放",
                 icon: Headphones,
                 tracks: [...aura.tracks]
                   .filter((t) => t.plays)
                   .sort((a, b) => b.plays - a.plays),
               },
-              { name: "Fresh finds", icon: Disc3, tracks: recent },
+              { name: "新发现", icon: Disc3, tracks: recent },
             ].map((m) => (
               <Button
                 key={m.name}
@@ -268,7 +268,7 @@ export default function Home({
               >
                 <m.icon size={18} />
                 {m.name}
-                <span className="muted">{m.tracks.length} tracks</span>
+                <span className="muted">{m.tracks.length} 首曲目</span>
               </Button>
             ))}
           </div>

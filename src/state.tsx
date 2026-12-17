@@ -194,7 +194,7 @@ export default function Provider({ children }: { children: ReactNode }) {
     for (const entry of [...player.state.queue])
       if (entry.trackId === track.id) player.removeEntry(entry.id)
     notify(
-      `Removed “${track.title}” from this app. Original files are untouched.`,
+      `已从本应用移除“${track.title}”。原始文件不受影响。`,
       () => {
         void mutation(async () => {
           if (source) await saveTrack(track, { ...source, artwork })
@@ -212,7 +212,7 @@ export default function Provider({ children }: { children: ReactNode }) {
         })
         setToast(undefined)
       },
-      "Undo",
+      "撤销",
     )
   }
   const state: State = {
@@ -270,14 +270,14 @@ export default function Provider({ children }: { children: ReactNode }) {
     },
     updateTrack: async (track, info, artwork) => {
       if (artwork && !isSafeImage(artwork)) {
-        notify("Cover must be a PNG, JPEG, WebP, GIF or AVIF image under 5 MB")
+        notify("封面必须是小于 5 MB 的 PNG、JPEG、WebP、GIF 或 AVIF 图片")
         return
       }
       const next = {
         ...track,
         title: cleanText(info.title, 300) || track.title,
-        artist: cleanText(info.artist, 300) || "Unknown artist",
-        album: cleanText(info.album, 300) || "Unknown album",
+        artist: cleanText(info.artist, 300) || "未知艺术家",
+        album: cleanText(info.album, 300) || "未知专辑",
         genres: normalizeMetadataList(info.genres),
         moodTags: normalizeMetadataList(info.moodTags),
       }
@@ -291,7 +291,7 @@ export default function Provider({ children }: { children: ReactNode }) {
         window.dispatchEvent(
           new CustomEvent("aura-artwork-changed", { detail: track.id }),
         )
-      notify("Track details saved")
+      notify("曲目信息已保存")
     },
     saveRecommendationProfile: async (profile) => {
       await mutation(() =>
@@ -345,14 +345,14 @@ export default function Provider({ children }: { children: ReactNode }) {
       await mutation(async () => {
         const source = await (await database()).get("sources", track.id)
         if (!source)
-          throw new Error("Relink this track before saving it offline.")
+          throw new Error("请先重新关联这首曲目，再保存离线副本。")
         await saveOfflineCopy(track.id, await resolveSource(source, true))
       })
-      notify(`“${track.title}” is saved for offline playback.`)
+      notify(`“${track.title}”已保存为离线播放副本。`)
     },
     removeTrackOffline: async (track) => {
       await mutation(() => removeOfflineCopy(track.id))
-      notify(`Offline copy removed for “${track.title}”.`)
+      notify(`已移除“${track.title}”的离线副本。`)
     },
   }
   return <Context.Provider value={state}>{children}</Context.Provider>

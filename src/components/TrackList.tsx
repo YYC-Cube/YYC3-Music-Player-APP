@@ -101,9 +101,9 @@ export default function TrackList({
         {!grid && (
           <div className={`track-header ${playlist ? "playlist-track" : ""}`}>
             <span>#</span>
-            <span>TRACK</span>
-            <span>ALBUM</span>
-            <span>TIME</span>
+            <span>曲目</span>
+            <span>专辑</span>
+            <span>时长</span>
             <span />
           </div>
         )}
@@ -125,7 +125,7 @@ export default function TrackList({
             <Button
               className="track-play"
               variant="ghost"
-              aria-label={`Play ${track.title}`}
+              aria-label={`播放 ${track.title}`}
               onClick={() =>
                 void player.start(
                   tracks.map((t) => t.id),
@@ -149,7 +149,7 @@ export default function TrackList({
                 }
               >
                 <strong>{track.title}</strong>
-                <span>{track.missing ? "Relink required" : track.artist}</span>
+                <span>{track.missing ? "需要重新关联" : track.artist}</span>
               </Button>
             </div>
             <span className="track-album muted">{track.album}</span>
@@ -158,7 +158,7 @@ export default function TrackList({
             </span>
             <div className="row-actions">
               <IconButton
-                label={`Favorite ${track.title}`}
+                label={`收藏 ${track.title}`}
                 className={track.favorite ? "active" : ""}
                 onClick={() => void aura.favorite(track)}
               >
@@ -168,7 +168,7 @@ export default function TrackList({
                 />
               </IconButton>
               <IconButton
-                label={`Options for ${track.title}`}
+                label={`${track.title} 的更多操作`}
                 onClick={() => {
                   setMenu(track)
                   setPlaylistId(aura.playlists[0]?.id || "")
@@ -179,21 +179,21 @@ export default function TrackList({
               {playlist && (
                 <>
                   <IconButton
-                    label="Move track up"
+                    label="上移曲目"
                     onClick={() => void move(i, -1)}
                     disabled={!i}
                   >
                     <ArrowUp size={15} />
                   </IconButton>
                   <IconButton
-                    label="Move track down"
+                    label="下移曲目"
                     onClick={() => void move(i, 1)}
                     disabled={i === tracks.length - 1}
                   >
                     <ArrowDown size={15} />
                   </IconButton>
                   <IconButton
-                    label="Remove from playlist"
+                    label="从播放列表移除"
                     onClick={() =>
                       void aura.playlist({
                         ...playlist,
@@ -214,7 +214,7 @@ export default function TrackList({
       <Modal
         open={!!menu}
         onClose={() => setMenu(undefined)}
-        title={menu?.title || "Track options"}
+        title={menu?.title || "曲目选项"}
         description={menu ? `${menu.artist} · ${menu.album}` : undefined}
       >
         {menu && (
@@ -222,27 +222,27 @@ export default function TrackList({
             <Button
               onClick={() => {
                 player.add(menu.id)
-                aura.notify("Added to your queue")
+                aura.notify("已加入队列")
                 setMenu(undefined)
               }}
             >
               <Plus size={17} />
-              Add to queue
+              加入队列
             </Button>
             <Button
               onClick={() => {
                 player.add(menu.id, true)
-                aura.notify("Playing next")
+                aura.notify("即将播放")
                 setMenu(undefined)
               }}
             >
               <ListPlus size={17} />
-              Play next
+              下一首播放
             </Button>
             {!!aura.playlists.length && (
               <div className="form-row">
                 <Select
-                  aria-label="Playlist"
+                  aria-label="播放列表"
                   value={playlistId}
                   onValueChange={setPlaylistId}
                 >
@@ -260,11 +260,11 @@ export default function TrackList({
                         ...list,
                         tracks: [...list.tracks, menu.id],
                       })
-                    aura.notify("Added to playlist")
+                    aura.notify("已加入播放列表")
                     setMenu(undefined)
                   }}
                 >
-                  Add to playlist
+                  加入播放列表
                 </Button>
               </div>
             )}
@@ -275,7 +275,7 @@ export default function TrackList({
               }}
             >
               <Pencil size={17} />
-              Edit info &amp; cover
+              编辑信息与封面
             </Button>
             {availability !== "stored" && availability !== "missing" && (
               <Button
@@ -285,7 +285,7 @@ export default function TrackList({
                 }}
               >
                 <Download size={17} />
-                Save for offline
+                保存离线副本
               </Button>
             )}
             {availability === "stored" && canRemoveCopy && (
@@ -296,7 +296,7 @@ export default function TrackList({
                 }}
               >
                 <HardDrive size={17} />
-                Remove offline copy
+                移除离线副本
               </Button>
             )}
             <Button
@@ -306,19 +306,19 @@ export default function TrackList({
               }}
             >
               <Link2 size={17} />
-              Relink audio file
+              重新关联音频文件
             </Button>
             <div className="info-line">
               <span>
                 {menu.filename} · {(menu.size / 1024 / 1024).toFixed(1)} MB ·{" "}
-                {menu.plays} qualified plays
+                {menu.plays} 次有效播放
                 {availability === "stored"
-                  ? " · Stored offline"
+                  ? " · 已离线存储"
                   : availability === "original"
-                    ? " · Uses original file"
+                    ? " · 使用原始文件"
                     : availability === "permission-required"
-                      ? " · File permission required"
-                      : " · Audio missing"}
+                      ? " · 需要文件权限"
+                      : " · 音频缺失"}
               </span>
             </div>
             <Button
@@ -326,7 +326,7 @@ export default function TrackList({
               onClick={() => {
                 if (
                   window.confirm(
-                    `Remove “${menu.title}” and its app-owned audio copy? It will be removed from playlists and queue. Your original file is untouched.`,
+                    `移除“${menu.title}”及其应用内的音频副本？它将从播放列表和队列中移除。原始文件不受影响。`,
                   )
                 ) {
                   void aura.deleteTrack(menu)
@@ -335,7 +335,7 @@ export default function TrackList({
               }}
             >
               <Trash2 size={17} />
-              Remove from library
+              从曲库移除
             </Button>
           </div>
         )}
@@ -343,8 +343,8 @@ export default function TrackList({
       <Modal
         open={!!editing}
         onClose={() => setEditing(undefined)}
-        title="Edit track"
-        description="Changes stay in your library. The audio file is untouched."
+        title="编辑曲目"
+        description="更改只保存在你的曲库中，音频文件不会被修改。"
       >
         {editing && (
           <form
@@ -358,7 +358,7 @@ export default function TrackList({
             <div className="edit-art">
               {artPreview ? (
                 <div className="artwork">
-                  <img src={artPreview} alt="New cover preview" />
+                  <img src={artPreview} alt="新封面预览" />
                 </div>
               ) : (
                 <Artwork
@@ -368,7 +368,7 @@ export default function TrackList({
               )}
               <div className="edit-art-actions">
                 <label className="button secondary">
-                  Choose image
+                  选择图片
                   <Field
                     type="file"
                     accept="image/*"
@@ -378,7 +378,7 @@ export default function TrackList({
                       if (!f) return
                       if (!isSafeImage(f)) {
                         aura.notify(
-                          "Cover must be a PNG, JPEG, WebP, GIF or AVIF image under 5 MB",
+                          "封面必须是小于 5 MB 的 PNG、JPEG、WebP、GIF 或 AVIF 图片",
                         )
                         e.target.value = ""
                         return
@@ -396,12 +396,12 @@ export default function TrackList({
                     setArtPreview(undefined)
                   }}
                 >
-                  Remove cover
+                  移除封面
                 </Button>
               </div>
             </div>
             <label>
-              Title
+              标题
               <Field
                 value={draft.title}
                 onChange={(e) => setDraft({ ...draft, title: e.target.value })}
@@ -409,32 +409,32 @@ export default function TrackList({
               />
             </label>
             <label>
-              Artist
+              艺术家
               <Field
                 value={draft.artist}
                 onChange={(e) => setDraft({ ...draft, artist: e.target.value })}
               />
             </label>
             <label>
-              Album
+              专辑
               <Field
                 value={draft.album}
                 onChange={(e) => setDraft({ ...draft, album: e.target.value })}
               />
             </label>
             <label>
-              Genres
+              流派
               <Field
                 value={draft.genres}
-                placeholder="Ambient, jazz, electronic"
+                placeholder="氛围、爵士、电子"
                 onChange={(e) => setDraft({ ...draft, genres: e.target.value })}
               />
             </label>
             <label>
-              Mood / activity tags
+              心情 / 场景标签
               <Field
                 value={draft.moodTags}
-                placeholder="Focus, late night, nostalgic"
+                placeholder="专注、深夜、怀旧"
                 onChange={(e) =>
                   setDraft({ ...draft, moodTags: e.target.value })
                 }
@@ -442,10 +442,10 @@ export default function TrackList({
             </label>
             <div className="form-row">
               <Button type="submit" variant="primary">
-                Save
+                保存
               </Button>
               <Button type="button" onClick={() => setEditing(undefined)}>
-                Cancel
+                取消
               </Button>
             </div>
           </form>
@@ -453,8 +453,8 @@ export default function TrackList({
       </Modal>
       {!tracks.length && (
         <div className="empty-small">
-          <Heading>No tracks here yet</Heading>
-          <p className="muted">Import some music or try a different search.</p>
+          <Heading>这里还没有曲目</Heading>
+          <p className="muted">导入一些音乐，或换个搜索词试试。</p>
         </div>
       )}
     </>

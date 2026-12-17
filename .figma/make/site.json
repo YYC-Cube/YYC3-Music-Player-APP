@@ -1,6 +1,7 @@
 {
-  "title": "AURA",
-  "description": "AURA is a free, local-first music player. Import your songs once, build playlists, switch between beautiful themes, watch a live waveform and see your listening stats. No account, no tracking, and your music never leaves your device.",
+  "title": "AURA — 你的个人声音空间",
+  "description": "AURA 是一款免费、本地优先的音乐播放器。导入一次歌曲，即可创建播放列表、切换精美主题、观看实时波形并查看收听统计。无需账号、无跟踪，你的音乐永不离开设备。",
+  "language": "zh-CN",
   "robots": {
     "index": false
   },
@@ -9,7 +10,7 @@
     "ignoreReducedMotion": false
   },
   "icons": {
-    "icon": "/favicon.svg"
+    "icon": ""
   },
   "openGraph": {
     "image": "/thumbnail.png"

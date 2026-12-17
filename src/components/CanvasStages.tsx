@@ -135,8 +135,8 @@ export function CassetteStage({ track, position, progress, scrub }: StageProps) 
     <div className="cassette-stage" data-scrub onPointerDown={scrub.grab}>
       <div className="cassette">
         <div className="cassette-label">
-          <strong>{track?.title || "Side A"}</strong>
-          <span>{track?.artist || "Your mixtape"}</span>
+          <strong>{track?.title || "A 面"}</strong>
+          <span>{track?.artist || "你的混音带"}</span>
         </div>
         <div className="cassette-window">
           {[left, right].map((tape, i) => (
@@ -158,7 +158,7 @@ export function CassetteStage({ track, position, progress, scrub }: StageProps) 
           <span />
         </div>
       </div>
-      <span className="visual-caption">Turn a reel to wind the tape.</span>
+      <span className="visual-caption">转动卷轴上紧磁带。</span>
     </div>
   )
 }
@@ -181,7 +181,7 @@ export function TurntableStage({ track, playing, progress, scrub }: StageProps) 
       >
         <span />
       </div>
-      <span className="visual-caption">Turn the record to scrub the track.</span>
+      <span className="visual-caption">转动唱片即可拖动进度。</span>
     </div>
   )
 }
@@ -220,7 +220,7 @@ export function EqualiserStage({ playing, settings, track }: StageProps) {
         ))}
       </div>
       <span className="visual-caption">
-        {playing ? "Live spectrum" : "Press play to wake the bars."}
+        {playing ? "实时频谱" : "按下播放唤醒柱状图。"}
       </span>
     </div>
   )
@@ -262,7 +262,7 @@ export function ScopeStage({ playing, settings, track }: StageProps) {
   return (
     <div className="scope-stage">
       <canvas ref={canvas} aria-hidden="true" />
-      <span className="visual-caption">Oscilloscope · the raw waveform</span>
+      <span className="visual-caption">示波器 · 原始波形</span>
     </div>
   )
 }
@@ -294,8 +294,8 @@ export function TypographyStage({ track, playing, position, duration, settings }
       <span className="type-time">
         {formatTime(position)} / {formatTime(duration)}
       </span>
-      <strong>{track?.title || "Press play"}</strong>
-      <span className="type-artist">{track?.artist || "Your music, your words."}</span>
+      <strong>{track?.title || "按下播放"}</strong>
+      <span className="type-artist">{track?.artist || "你的音乐，你的文字。"}</span>
     </div>
   )
 }
@@ -330,7 +330,7 @@ export function AuroraStage({ track, playing, settings }: StageProps) {
         <Artwork id={track?.id} title={track?.title} />
       </div>
       <span className="visual-caption">
-        {playing ? "Colour that breathes with the music" : "Waiting for the first note"}
+        {playing ? "随音乐呼吸的色彩" : "等待第一个音符"}
       </span>
     </div>
   )
@@ -350,7 +350,7 @@ export function RadioStage({ track, progress, duration, scrub }: StageProps) {
           data-track
           onPointerDown={scrub.drag}
           role="slider"
-          aria-label="Tune through the track"
+          aria-label="在整首歌里转动调谐"
           aria-valuemin={0}
           aria-valuemax={Math.round(duration)}
           aria-valuenow={Math.round(progress * duration)}
@@ -359,12 +359,12 @@ export function RadioStage({ track, progress, duration, scrub }: StageProps) {
           <div className="radio-needle" style={{ left: `${progress * 100}%` }} />
         </div>
         <div className="radio-station">
-          <strong>{track?.title || "No station"}</strong>
-          <span>{track?.artist || "Tune in"}</span>
+          <strong>{track?.title || "没有电台"}</strong>
+          <span>{track?.artist || "调谐收听"}</span>
         </div>
         <div className="radio-grille" aria-hidden="true" />
       </div>
-      <span className="visual-caption">Drag the dial to tune through the song.</span>
+      <span className="visual-caption">拖动刻度盘在歌曲中调谐。</span>
     </div>
   )
 }

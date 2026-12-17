@@ -58,7 +58,7 @@ export function validateBackup(value: unknown): Backup {
     b.playlists.length > 10000 ||
     b.events.length > 500000
   )
-    throw new Error("Invalid or unsupported AURA backup.")
+    throw new Error("无效或不受支持的 AURA 备份文件。")
   for (const t of b.tracks)
     if (
       !t ||
@@ -74,7 +74,7 @@ export function validateBackup(value: unknown): Backup {
       !num(t.plays) ||
       typeof t.favorite !== "boolean"
     )
-      throw new Error("Backup contains invalid track metadata.")
+      throw new Error("备份中的曲目信息无效。")
     else if (
       (t.genres !== undefined &&
         (!Array.isArray(t.genres) ||
@@ -85,9 +85,9 @@ export function validateBackup(value: unknown): Backup {
           t.moodTags.length > 24 ||
           !t.moodTags.every((value) => str(value, 80))))
     )
-      throw new Error("Backup contains invalid track tags.")
+      throw new Error("备份中的曲目标签无效。")
   if (new Set(b.tracks.map((t) => t.id)).size !== b.tracks.length)
-    throw new Error("Backup contains duplicate track identifiers.")
+    throw new Error("备份中存在重复的曲目标识。")
   for (const p of b.playlists)
     if (
       !p ||
@@ -99,7 +99,7 @@ export function validateBackup(value: unknown): Backup {
       p.tracks.length > 50000 ||
       !p.tracks.every((t) => str(t, 100))
     )
-      throw new Error("Backup contains invalid playlists.")
+      throw new Error("备份中的播放列表无效。")
   for (const e of b.events)
     if (
       !e ||
@@ -110,7 +110,7 @@ export function validateBackup(value: unknown): Backup {
       typeof e.qualified !== "boolean" ||
       (e.qualifiedAt !== undefined && !num(e.qualifiedAt))
     )
-      throw new Error("Backup contains invalid listening history.")
+      throw new Error("备份中的聆听历史无效。")
   for (const e of b.events)
     if (
       e.daily &&
@@ -120,7 +120,7 @@ export function validateBackup(value: unknown): Backup {
           ([day, seconds]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && num(seconds),
         ))
     )
-      throw new Error("Backup contains invalid daily listening data.")
+      throw new Error("备份中的每日聆听数据无效。")
   const p = b.preferences
   if (
     !p ||
@@ -145,7 +145,7 @@ export function validateBackup(value: unknown): Backup {
     p.customs.length > 100 ||
     !p.customs.every(validTheme)
   )
-    throw new Error("Backup contains invalid preferences.")
+    throw new Error("备份中的偏好设置无效。")
   if (
     (p.librarySort !== undefined &&
       !["added", "title", "artist", "album", "duration", "plays"].includes(
@@ -163,14 +163,14 @@ export function validateBackup(value: unknown): Backup {
             Number.isFinite(v),
         )))
   )
-    throw new Error("Backup contains invalid library preferences.")
+    throw new Error("备份中的曲库偏好无效。")
   if (b.version === 2) {
     if (
       !Array.isArray(b.recommendationProfiles) ||
       !Array.isArray(b.recommendationFeedback) ||
       !b.recommendationSettings
     )
-      throw new Error("Backup contains invalid recommendation data.")
+      throw new Error("备份中的推荐数据无效。")
     for (const profile of b.recommendationProfiles) {
       if (
         !recommendationPurposeIds.includes(profile.purpose) ||
@@ -191,7 +191,7 @@ export function validateBackup(value: unknown): Backup {
               value > 20,
           ))
       )
-        throw new Error("Backup contains invalid recommendation profiles.")
+        throw new Error("备份中的推荐配置无效。")
     }
     for (const item of b.recommendationFeedback)
       if (
@@ -201,7 +201,7 @@ export function validateBackup(value: unknown): Backup {
         ![1, -1].includes(item.affinity) ||
         !num(item.updatedAt)
       )
-        throw new Error("Backup contains invalid recommendation feedback.")
+        throw new Error("备份中的推荐反馈无效。")
     if (
       !Array.isArray(b.recommendationSettings.excludedTrackIds) ||
       !b.recommendationSettings.excludedTrackIds.every((id) => str(id, 100)) ||
@@ -214,7 +214,7 @@ export function validateBackup(value: unknown): Backup {
           !Number.isFinite(seed),
       )
     )
-      throw new Error("Backup contains invalid recommendation settings.")
+      throw new Error("备份中的推荐设置无效。")
   }
   return b
 }
@@ -271,7 +271,7 @@ export async function restoreBackup(b: Backup) {
       description: cleanText(p.description, 2000),
       created: p.created,
       name: existingPlaylists.some((x) => x.name === p.name)
-        ? `${cleanText(p.name, 100)} (Imported)`
+        ? `${cleanText(p.name, 100)}（导入）`
         : cleanText(p.name, 100),
       tracks: p.tracks
         .map((id) => map.get(id))
@@ -311,7 +311,7 @@ export async function restoreBackup(b: Backup) {
       ...theme,
       id,
       name: customs.some((t) => t.name === theme.name)
-        ? `${theme.name} (Imported)`
+        ? `${theme.name}（导入）`
         : theme.name,
     })
   }

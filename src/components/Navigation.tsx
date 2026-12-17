@@ -50,7 +50,7 @@ export default function Navigation({
       {onToggle && (
         <div className="rail-head">
           <IconButton
-            label={expanded ? "Close navigation" : "Open navigation"}
+            label={expanded ? "收起导航" : "展开导航"}
             className="rail-toggle"
             aria-expanded={expanded}
             onClick={onToggle}
@@ -61,10 +61,16 @@ export default function Navigation({
             variant="ghost"
             className="brand"
             onClick={() => navigate("home")}
-            aria-label="AURA home"
+            aria-label="AURA 首页"
           >
             <span className="brand-mark">
-              <AudioLines size={22} />
+              <img
+                src="/yyc3-music-logo/android/mipmap-xhdpi/ic_launcher.png"
+                alt=""
+                width={22}
+                height={22}
+                style={{ width: 22, height: 22, borderRadius: 6 }}
+              />
             </span>
             <span>AURA</span>
           </Button>
@@ -75,18 +81,24 @@ export default function Navigation({
           variant="ghost"
           className="brand"
           onClick={() => navigate("home")}
-          aria-label="AURA home"
+          aria-label="AURA 首页"
         >
           <span className="brand-mark">
-            <AudioLines size={24} />
+            <img
+              src="/yyc3-music-logo/android/mipmap-xhdpi/ic_launcher.png"
+              alt=""
+              width={24}
+              height={24}
+              style={{ width: 24, height: 24, borderRadius: 6 }}
+            />
           </span>
           <span>AURA</span>
         </Button>
       )}
       <div className="navigation-body">
         {" "}
-        <span className="nav-label">YOUR SPACE</span>
-        <nav className="main-nav" aria-label="Primary navigation">
+        <span className="nav-label">你的空间</span>
+        <nav className="main-nav" aria-label="主导航">
           {links.map((l) => (
             <Button
               variant="ghost"
@@ -108,41 +120,41 @@ export default function Navigation({
         </nav>
         <Button
           variant="ghost"
-          aria-label="Listening canvas"
+          aria-label="聆听画布"
           className="nav-link canvas-nav"
           onClick={onExpand}
         >
           <AudioLines size={19} />
-          {label("Listening canvas", "Canvas")}
-          <span className="new-label">NEW</span>
+          {label("聆听画布", "画布")}
+          <span className="new-label">新</span>
         </Button>
         <div className="nav-separator" />
-        <span className="nav-label">MAKE IT YOURS</span>
-        <nav className="main-nav" aria-label="Preferences">
+        <span className="nav-label">个性化</span>
+        <nav className="main-nav" aria-label="偏好设置">
           <Button
             variant="ghost"
-            aria-label="Themes & appearance"
+            aria-label="主题与外观"
             className={`nav-link ${page === "themes" ? "selected" : ""}`}
             onClick={() => navigate("themes")}
           >
             <Palette size={19} />
-            {label("Themes & appearance", "Themes")}
+            {label("主题与外观", "主题")}
           </Button>
           <Button
             variant="ghost"
-            aria-label="Settings"
+            aria-label="设置"
             className={`nav-link ${page === "settings" ? "selected" : ""}`}
             onClick={() => navigate("settings")}
           >
             <SettingsIcon size={19} />
-            {label("Settings", "Settings")}
+            {label("设置", "设置")}
           </Button>
         </nav>
         <div className="sidebar-playlists">
           <div className="section-heading">
-            <span className="nav-label">YOUR PLAYLISTS</span>
+            <span className="nav-label">你的播放列表</span>
             <IconButton
-              label="Create playlist"
+              label="新建播放列表"
               onClick={() => navigate("playlists")}
             >
               <Plus size={16} />
@@ -161,9 +173,9 @@ export default function Navigation({
           ))}
           {!aura.playlists.length && (
             <p>
-              Your next soundtrack
+              你的下一份原声
               <br />
-              starts with a playlist.
+              从一份播放列表开始。
             </p>
           )}
         </div>
@@ -172,16 +184,16 @@ export default function Navigation({
         <div className="local-badge">
           <ShieldCheck size={19} />
           <div>
-            <strong>Just you & your music.</strong>
-            <span>100% local. Always personal.</span>
+            <strong>只有你和你的音乐。</strong>
+            <span>100% 本地，始终属于你。</span>
           </div>
         </div>
         <Button onClick={onImport} className="sidebar-import">
           <Plus size={17} />
-          {label("Import music", "Import")}
+          {label("导入音乐", "导入")}
         </Button>
         <div className="sidebar-version">
-          <span>AURA / PERSONAL PLAYER</span>
+          <span>AURA / 个人播放器</span>
           <span>v1.0</span>
         </div>
       </div>
