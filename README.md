@@ -109,7 +109,7 @@ pnpm run build:lib    # UI 套件构建 + 类型声明
 | 桌面小屏（lg） | 1024–1279px（内部 1150 档） | 完整侧栏 + 双列网格 |
 | 桌面大屏（xl） | ≥ 1280px（1600 放大档） | 宽幅页面容器 |
 
-**端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；品牌图标（192/512/maskable）与 favicon/apple-touch 全端点引用 `yyc3-music-logo` 资产。
+**端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；品牌图标（192/512/maskable）与 favicon/apple-touch 全端点引用 `yyc3-icons` 资产（言语云 YanYu Cloud logo）。
 
 **多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`AURA_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
 
@@ -254,7 +254,7 @@ Implemented per the YYC³ multi-platform standard, with PC Web as the baseline t
 | Theme system (CSS variables, shared across tiers) | ✅ | ✅ | ✅ |
 | Mini-app / cross-platform app / desktop shell | roadmap (Taro / RN·Flutter bridge / Tauri) | — | — |
 
-Responsive tiers align with the standard's 768px md boundary (with finer internal breakpoints): mobile H5 ≤ 767px (bottom navigation, drawer, compact dock), tablet/foldable 768–1023px (collapsed icon rail), desktop small 1024–1279px, desktop large ≥ 1280px. Platform details include `viewport-fit=cover` with four-way `env(safe-area-inset-*)` support, ≥ 44px touch targets, zh-CN default language persisted via `@yyc3/i18n-core/browser`, and brand icons (192/512/maskable, favicon, apple-touch) referenced from the `yyc3-music-logo` asset set at every endpoint.
+Responsive tiers align with the standard's 768px md boundary (with finer internal breakpoints): mobile H5 ≤ 767px (bottom navigation, drawer, compact dock), tablet/foldable 768–1023px (collapsed icon rail), desktop small 1024–1279px, desktop large ≥ 1280px. Platform details include `viewport-fit=cover` with four-way `env(safe-area-inset-*)` support, ≥ 44px touch targets, zh-CN default language persisted via `@yyc3/i18n-core/browser`, and brand icons (192/512/maskable, favicon, apple-touch) referenced from the `yyc3-icons` asset set (YanYu Cloud logo) at every endpoint.
 
 Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `AURA_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
 

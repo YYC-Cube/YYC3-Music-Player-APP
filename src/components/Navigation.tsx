@@ -65,7 +65,7 @@ export default function Navigation({
           >
             <span className="brand-mark">
               <img
-                src="/yyc3-music-logo/android/mipmap-xhdpi/ic_launcher.png"
+                src="/yyc3-icons/android/mipmap-xhdpi/ic_launcher.png"
                 alt=""
                 width={22}
                 height={22}
@@ -85,7 +85,7 @@ export default function Navigation({
         >
           <span className="brand-mark">
             <img
-              src="/yyc3-music-logo/android/mipmap-xhdpi/ic_launcher.png"
+              src="/yyc3-icons/android/mipmap-xhdpi/ic_launcher.png"
               alt=""
               width={24}
               height={24}

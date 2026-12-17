@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
         filename: "sw.js",
         registerType: "prompt",
         injectRegister: false,
-        includeAssets: ["favicon.svg", "thumbnail.png", "offline.html"],
+        includeAssets: ["thumbnail.png", "offline.html"],
         manifest: {
           name: "AURA — 本地音乐播放器",
           short_name: "AURA",

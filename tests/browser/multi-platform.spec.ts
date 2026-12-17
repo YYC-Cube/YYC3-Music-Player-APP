@@ -43,7 +43,7 @@ test("PWA platform endpoints reference brand assets", async ({ page }) => {
       .locator(`link[rel="${rel}"]`)
       .first()
       .getAttribute("href")
-    expect(href).toMatch(/^\/(yyc3-music-logo|pwa-|favicon)/)
+    expect(href).toMatch(/^\/(yyc3-icons|pwa-)/)
     const response = await page.request.get(href!)
     expect(response.status()).toBe(200)
   }
