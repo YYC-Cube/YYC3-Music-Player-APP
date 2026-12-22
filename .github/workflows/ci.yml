@@ -33,6 +33,8 @@ jobs:
 
       - name: Unit tests with coverage gate
         run: pnpm run test:coverage
+      - name: Coverage badge check
+        run: node scripts/update-coverage-badge.mjs --check
 
       - name: Production build (PWA)
         run: pnpm run build
