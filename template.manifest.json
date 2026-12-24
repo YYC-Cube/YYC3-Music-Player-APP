@@ -11,6 +11,14 @@
     "domain": "my-music.yyc3.cn",
     "repository": "YYC3-Music-Player-APP"
   },
+  "templateHost": {
+    "primary": "gitea",
+    "giteaFullName": "yyc3/YYC3-Music-Player-APP",
+    "giteaTemplateEnabled": true,
+    "githubMirrorFullName": "YYC-Cube/YYC3-Music-Player-APP",
+    "githubTemplateEnabled": false,
+    "githubBlockedReason": "GitHub template repositories do not support Git LFS content (422 template LFS content is not supported)"
+  },
   "invariants": {
     "localFirst": true,
     "zeroUpload": true,

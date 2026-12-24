@@ -71,7 +71,7 @@ cd my-new-app
 rm -rf .git && git init -b main
 ```
 
-> 当前模板仓 GitHub 侧可启用 **Template repository** 标记（Settings → Template repository），供团队「Use this template」一键派生。
+> 模板仓状态：**Gitea 主源**（`yyc3/YYC3-Music-Player-APP`）已启用模板仓库（`template: true`），可直接「从模版创建」派生新仓；**GitHub 镜像**因包含 Git LFS 对象（`public/yyc3-icons`、启动图、gradle wrapper jar 等），GitHub 不支持含 LFS 内容的模板仓库（API 返回 422 `template LFS content is not supported`），未开启 Template repository，请直接克隆本仓或从 Gitea 主源派生。
 
 ### 3.2 执行初始化
 

@@ -91,10 +91,10 @@ pnpm run build:lib
 pnpm run template:verify
 ```
 
-### 方式 B：GitHub「Use this template」
+### 方式 B：平台模板仓库派生
 
-在 GitHub 仓库页点击 **Use this template → Create a new repository**，克隆新仓库后执行上面的
-`node scripts/init-template.mjs ...` 与验收命令。仓库管理员可在 GitHub 仓库设置中勾选 **Template repository**。
+- **Gitea 主源已启用模板仓库**（`yyc3/YYC3-Music-Player-APP`，`template: true`）：在 Gitea 仓库页使用「从模版创建」或克隆派生新仓，再执行 `node scripts/init-template.mjs ...` 与验收命令。
+- **GitHub 镜像**（`YYC-Cube/YYC3-Music-Player-APP`）：仓库包含 Git LFS 对象（图标/启动图等），GitHub 不支持含 LFS 内容的模板仓库（API 返回 422 `template LFS content is not supported`），因此未开启 GitHub Template repository；可直接克隆本仓后按方式 A 初始化，或通过 Gitea 主源模板生成。
 
 ## 3. 多端生产包构建矩阵
 
