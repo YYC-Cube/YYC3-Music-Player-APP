@@ -121,7 +121,7 @@ pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 | 桌面小屏（lg） | 1024–1279px（内部 1150 档） | 完整侧栏 + 双列网格 |
 | 桌面大屏（xl） | ≥ 1280px（1600 放大档） | 宽幅页面容器 |
 
-**端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；品牌图标（192/512/maskable）与 favicon/apple-touch 全端点引用 `yyc3-icons` 资产（言语云 YanYu Cloud logo）。
+**端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；favicon 引用 `yyc3-icons/favicon` 源，apple-touch 与 PWA 192/512/maskable 使用由 `scripts/generate-brand-icons.py` 派生的 v2 不透明品牌图标（深色画布 + 光环，避免透明白标在浅底不可见）；构建期 `scripts/runtime-public.mjs` 仅将运行期正确 Logo 复制进 `dist`/安装包（全端源库保留于 `public/yyc3-icons/`）。
 
 **多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`MOYU_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
 
@@ -301,7 +301,7 @@ Implemented per the YYC³ multi-platform standard, with PC Web as the baseline t
 | Theme system (CSS variables, shared across tiers) | ✅ | ✅ | ✅ |
 | Mini-app / cross-platform app / desktop shell | roadmap (Taro / RN·Flutter bridge / Tauri) | — | — |
 
-Responsive tiers align with the standard's 768px md boundary (with finer internal breakpoints): mobile H5 ≤ 767px (bottom navigation, drawer, compact dock), tablet/foldable 768–1023px (collapsed icon rail), desktop small 1024–1279px, desktop large ≥ 1280px. Platform details include `viewport-fit=cover` with four-way `env(safe-area-inset-*)` support, ≥ 44px touch targets, zh-CN default language persisted via `@yyc3/i18n-core/browser`, and brand icons (192/512/maskable, favicon, apple-touch) referenced from the `yyc3-icons` asset set (YanYu Cloud logo) at every endpoint.
+Responsive tiers align with the standard's 768px md boundary (with finer internal breakpoints): mobile H5 ≤ 767px (bottom navigation, drawer, compact dock), tablet/foldable 768–1023px (collapsed icon rail), desktop small 1024–1279px, desktop large ≥ 1280px. Platform details include `viewport-fit=cover` with four-way `env(safe-area-inset-*)` support, ≥ 44px touch targets, zh-CN default language persisted via `@yyc3/i18n-core/browser`, favicon from `yyc3-icons/favicon`, and opaque v2 brand icons (`apple-touch-icon.png`, `pwa-192/512.png`, `pwa-maskable-512.png`) derived by `scripts/generate-brand-icons.py`; the build-time runtime public filter (`scripts/runtime-public.mjs`) ships only runtime logos while the full source library stays in `public/yyc3-icons/`.
 
 Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `MOYU_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
 

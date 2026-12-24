@@ -532,21 +532,26 @@ check(
   indexHtml.includes("/yyc3-icons/favicon/favicon-16x16.png"),
   "index.html 引用 favicon-16x16.png",
 )
+const appleTouchIcon = pngInfo("public/apple-touch-icon.png")
 check(
-  indexHtml.includes(
-    "/yyc3-icons/ios/AppIcon.appiconset/Icon-App-60x60@3x.png",
-  ),
-  "index.html Apple Touch 引用 yyc3-icons/ios 180×180",
+  indexHtml.includes("/apple-touch-icon.png") &&
+    appleTouchIcon.isPng &&
+    !appleTouchIcon.isLfsPointer &&
+    appleTouchIcon.width === 180 &&
+    appleTouchIcon.height === 180 &&
+    appleTouchIcon.colorType === 2,
+  "index.html Apple Touch 引用 v2 不透明 apple-touch-icon.png（180×180 RGB）",
+  "index.html Apple Touch 未引用 v2 不透明 apple-touch-icon.png（180×180 RGB）",
 )
 
 const vite = read("vite.config.ts")
 check(
-  vite.includes("yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png"),
-  "PWA manifest 192 any 引用 yyc3-icons/android 源图",
+  vite.includes('src: "pwa-192.png"'),
+  "PWA manifest 192 any 引用 v2 pwa-192.png",
 )
 check(
-  vite.includes("yyc3-icons/android/playstore-icon.png"),
-  "PWA manifest 512 any 引用 yyc3-icons/android 源图",
+  vite.includes('src: "pwa-512.png"'),
+  "PWA manifest 512 any 引用 v2 pwa-512.png",
 )
 check(
   vite.includes("pwa-maskable-512.png"),
@@ -604,26 +609,28 @@ for (const rel of iconFiles) {
   }
 }
 
-if (
-  exists("public/pwa-192.png") &&
-  exists("public/yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png")
-) {
-  check(
-    sha256("public/pwa-192.png") ===
-      sha256("public/yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png"),
-    "pwa-192.png 与 yyc3-icons/android 192 源图哈希一致",
+const pwaLogoSpecs = [
+  ["public/pwa-192.png", 192],
+  ["public/pwa-512.png", 512],
+  ["public/pwa-maskable-512.png", 512],
+  ["public/apple-touch-icon.png", 180],
+]
+const pwaLogoIssues = pwaLogoSpecs
+  .map(([rel, size]) => ({ rel, size, info: pngInfo(rel) }))
+  .filter(
+    ({ info, size }) =>
+      !info.isPng ||
+      info.isLfsPointer ||
+      info.width !== size ||
+      info.height !== size ||
+      info.colorType !== 2,
   )
-}
-if (
-  exists("public/pwa-512.png") &&
-  exists("public/yyc3-icons/android/playstore-icon.png")
-) {
-  check(
-    sha256("public/pwa-512.png") ===
-      sha256("public/yyc3-icons/android/playstore-icon.png"),
-    "pwa-512.png 与 yyc3-icons/android 512 源图哈希一致",
-  )
-}
+  .map(({ rel }) => rel)
+check(
+  pwaLogoIssues.length === 0,
+  "运行期 PWA/Apple-Touch Logo 为 v2 不透明 RGB PNG（192 / 512 / maskable 512 / 180）",
+  `运行期 PWA/Apple-Touch Logo 规格异常：${pwaLogoIssues.join("、")}`,
+)
 const androidLegacySizes = {
   mdpi: 48,
   hdpi: 72,
@@ -756,6 +763,24 @@ check(
   "android-apk.yml artifact 命名与产品品牌一致（MoYu-debug-apk / MoYu-release-apk）",
   "android-apk.yml artifact 名称未同步品牌命名",
 )
+const runtimePublicScript = exists("scripts/runtime-public.mjs")
+  ? read("scripts/runtime-public.mjs")
+  : ""
+check(
+  gradle.includes("minifyEnabled true") &&
+    gradle.includes("shrinkResources true") &&
+    gradle.includes("proguard-android-optimize.txt") &&
+    read("android/app/proguard-rules.pro").includes(
+      "extends com.getcapacitor.Plugin",
+    ) &&
+    read("vite.config.ts").includes("prepareRuntimePublic") &&
+    read("vite.config.ts").includes("assertRuntimeDist") &&
+    runtimePublicScript.includes("apple-touch-icon.png") &&
+    runtimePublicScript.includes("FORBIDDEN_BUNDLE_PATHS") &&
+    runtimePublicScript.includes("RUNTIME_ICON_DIRS"),
+  "Android Release 启用 R8 + shrinkResources，且构建期仅打包运行期正确 Logo 资产",
+  "Android Release 优化（R8/shrinkResources/ProGuard）或运行期 Logo 资产过滤配置缺失",
+)
 
 // ── 5. 部署与工作流关键门禁 ──────────────────────────────────────────────
 const ci = read(".github/workflows/ci.yml")
@@ -778,8 +803,11 @@ check(
   "存在未启用 lfs: true 的 actions/checkout — 会导致 LFS 跟踪的 PNG 变成指针文件（线上/APK 图片损坏）",
 )
 check(
-  deploy.includes("89504e47"),
-  "deploy-pages.yml 线上健康探测校验 PNG 魔数（拦截 LFS 指针）",
+  deploy.includes("89504e47") &&
+    deploy.includes('probe_png "/pwa-512.png"') &&
+    deploy.includes('probe_png "/apple-touch-icon.png"') &&
+    !deploy.includes("/yyc3-icons/android/playstore-icon.png"),
+  "deploy-pages.yml 线上健康探测校验运行期 v2 Logo 与 PNG 魔数（拦截 LFS 指针）",
 )
 check(
   ci.includes("pnpm run template:verify"),

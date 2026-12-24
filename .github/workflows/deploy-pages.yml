@@ -127,8 +127,9 @@ jobs:
           probe "/manifest.webmanifest" "200"
           probe "/offline.html" "200"
           probe "/pwa-192.png" "200"
+          probe "/pwa-512.png" "200"
+          probe "/apple-touch-icon.png" "200"
           probe "/yyc3-icons/favicon/favicon-32x32.png" "200"
-          probe "/yyc3-icons/android/playstore-icon.png" "200"
           # 校验线上 PNG 为真实图片而非 Git LFS 指针（checkout 必须启用 lfs: true）
           probe_png() {
             local path="$1"
@@ -141,8 +142,9 @@ jobs:
             echo "[probe] ✓ ${path} PNG 魔数有效（89504e47）"
           }
           probe_png "/pwa-192.png"
+          probe_png "/pwa-512.png"
+          probe_png "/apple-touch-icon.png"
           probe_png "/yyc3-icons/favicon/favicon-32x32.png"
-          probe_png "/yyc3-icons/android/playstore-icon.png"
           if curl -s -L --max-time 30 "${BASE}/" | grep -qF "$EXPECTED_BRAND"; then
             echo "[probe] ✓ 首页品牌标题包含 ${EXPECTED_BRAND}"
           else

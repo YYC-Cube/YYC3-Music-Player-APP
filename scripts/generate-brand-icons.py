@@ -118,6 +118,13 @@ splash_dir = ROOT / "ios/App/App/Assets.xcassets/Splash.imageset"
 for name in ("splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"):
     splash(2732, 2732).save(splash_dir / name, "PNG", optimize=True)
 
+# ── Web/PWA 运行期 v2 不透明图标（深色画布 + 光环，避免透明白标在浅底不可见）──
+public = ROOT / "public"
+square_icon(192, ratio=0.62).save(public / "pwa-192.png", "PNG", optimize=True)
+square_icon(512, ratio=0.62).save(public / "pwa-512.png", "PNG", optimize=True)
+square_icon(512, ratio=0.46).save(public / "pwa-maskable-512.png", "PNG", optimize=True)
+square_icon(180, ratio=0.62).save(public / "apple-touch-icon.png", "PNG", optimize=True)
+
 # ── Android：legacy / round / adaptive foreground / monochrome / splash ─────
 legacy = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 adaptive = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
@@ -159,4 +166,7 @@ adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
 for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
     (v33 / name).write_text(adaptive_xml, encoding="utf-8")
 
-print(f"generated brand v2 assets: iOS AppIcon+Splash, Android 5 densities x4 layers + {splash_count} splashes")
+print(
+    "generated brand v2 assets: iOS AppIcon+Splash, PWA 192/512/maskable + apple-touch 180, "
+    f"Android 5 densities x4 layers + {splash_count} splashes"
+)

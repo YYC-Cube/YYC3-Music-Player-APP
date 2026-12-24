@@ -119,6 +119,10 @@ test("production manifest ships zh-CN language and brand icons", async ({
   const iconSizes = manifest.icons.map((icon: { sizes: string }) => icon.sizes)
   expect(iconSizes).toContain("192x192")
   expect(iconSizes).toContain("512x512")
+  const iconSources = manifest.icons.map((icon: { src: string }) => icon.src)
+  expect(iconSources).toContain("pwa-192.png")
+  expect(iconSources).toContain("pwa-512.png")
+  expect(iconSources).toContain("pwa-maskable-512.png")
   const maskable = manifest.icons.find(
     (icon: { purpose?: string }) => icon.purpose === "maskable",
   )

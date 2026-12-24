@@ -79,6 +79,14 @@ jobs:
           name: MoYu-release-apk
           path: android/app/build/outputs/apk/release/*.apk
 
+      - name: Archive release mapping (R8 崩溃堆栈回译)
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoYu-release-mapping
+          path: android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
       - name: Version ledger (版本台账)
         if: github.ref_type == 'tag'
         run: |

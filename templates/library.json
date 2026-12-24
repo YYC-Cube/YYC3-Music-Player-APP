@@ -36,7 +36,7 @@
       "buildCommand": "pnpm run build",
       "testCommand": "MOYU_PWA_TEST=1 MOYU_TEST_URL=http://127.0.0.1:3001 pnpm run test:browser",
       "workflow": ".github/workflows/deploy-pages.yml",
-      "iconSource": "public/yyc3-icons/android/ + public/pwa-maskable-512.png",
+      "iconSource": "public/pwa-192.png + public/pwa-512.png + public/pwa-maskable-512.png（v2 不透明派生，源自 yyc3-icons/ios 1024）",
       "capabilities": [
         "web-manifest",
         "service-worker",
@@ -64,7 +64,9 @@
         "bridge-single-entry",
         "back-button-routing",
         "statusbar-theme-sync",
-        "apk-debug-release"
+        "apk-debug-release",
+        "release-r8-shrink",
+        "runtime-public-asset-pruning"
       ]
     },
     "ios": {

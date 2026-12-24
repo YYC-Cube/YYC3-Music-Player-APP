@@ -153,6 +153,7 @@ keyPassword=***
 - [x] 桌面端构建/冒烟通过（2026-12-24，Tauri 2.13.1）：`desktop:debug` 产出 `MoYu.app` 31.89 MiB，启动渲染桌面 UI 截图通过；CSP/capability/无网络插件核验
 - [x] APK 品牌命名升级（2026-12-24）：debug `MoYu-v1.0.0-debug.apk`（11M）/ release 无签名 `MoYu-v1.0.0-release-unsigned.apk`（10M）；Gradle `artifactSlug` + CI artifact `MoYu-*-apk` 一致
 - [x] 图标设计 v2（2026-12-24，MoYu（沫语））：Android 四层图标（legacy/round/adaptive foreground/monochrome）+ 11 张深色启动图（替换默认蓝色模板图）；iOS/Desktop 图标同步声波光环视觉
+- [x] APK 优化演进（2026-12-24）：Release 启用 R8 + `shrinkResources` + ProGuard（mapping 归档）；`scripts/runtime-public.mjs` 运行期 Logo 白名单过滤；内测签名 Release APK 10.0 MB → **2.3 MB**；PWA/Apple-Touch 切换 v2 不透明图标；Android 16 模拟器升级安装/冷启/导航/离线/返回键与 25 项生产 PWA 测试通过
 - [ ] §6.1 能力矩阵真机逐项验证（Android 10+ / iOS 15+ ≥ 3 档机型）→ Phase 2
 - [ ] 断网首启核心功能真机验证 → Phase 2（构建产物断网加载已具备，见 CI）
 
@@ -163,6 +164,7 @@ keyPassword=***
 | v1.0.0 | 2026-12-24 | 初版：Phase 1 落地映射（Capacitor 8 模式 B、桥接层、SW 换轨、版本锚点、CI、签名纪律） | YYC³ Team |
 | v1.0.1 | 2026-12-24 | iOS（Capacitor 8 SPM）与桌面端（Tauri 2）落地状态、验收勾选与证据回填 | YYC³ Team |
 | v1.0.2 | 2026-12-24 | MoYu（沫语）更正；APK 品牌命名与图标设计 v2（Android 四层图标/启动图）回填 | YYC³ Team |
+| v1.0.3 | 2026-12-24 | APK 优化演进：R8/资源裁剪、运行期 Logo 白名单、PWA/Apple-Touch v2 图标与实测回填 | YYC³ Team |
 
 ---
 

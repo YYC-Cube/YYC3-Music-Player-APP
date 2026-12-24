@@ -177,7 +177,7 @@ complexity: intermediate
 | iOS AppIcon | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` | 1024×1024 RGB 无 alpha | 与 Android legacy 同一 v2 视觉（深色 + 光环 + 标） |
 | iOS / Desktop 启动/图标 | `ios/.../Splash.imageset/*`、`src-tauri/icons/*` | 2732 Splash；PNG/ICNS/ICO | 由 v2 AppIcon 派生（`tauri icon` 重新生成并移除多余移动端子目录） |
 
-> 说明：`public/yyc3-icons/android/*` 仍作为品牌 Logo 来源保留；Android 应用图标为派生设计（含深色画布/光环/安全区/单色层），不再与源 PNG 逐字节相等，`template:verify` 改为校验各层尺寸/色彩类型/真实 PNG。PWA 图标仍与 `yyc3-icons/android` 源图哈希一致。
+> 说明：`public/yyc3-icons/*` 全端源库保留于仓库作为品牌溯源；Android/iOS/Desktop/PWA/Apple-Touch 运行期图标均为 v2 派生设计（含深色画布/光环/安全区/单色层），不再与源 PNG 逐字节相等，`template:verify` 改为校验各层尺寸/色彩类型/真实 PNG 与引用路径。构建期由 `scripts/runtime-public.mjs` 仅复制运行期正确 Logo（favicon + `pwa-192/512.png` + `pwa-maskable-512.png` + `apple-touch-icon.png` + 站点必需文件），不把跨平台源库或 README 展示图带入 `dist`/APK；Android Release 启用 R8 + `shrinkResources` 优化体积。
 
 ## 七、源码文件与代码标识命名
 
@@ -333,6 +333,7 @@ complexity: intermediate
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：基于 YYC³ 团队标规 v3.2.0 命名规范与五端版本，建立全端命名矩阵、品牌写法、模板库命名、自动化门禁与豁免清单 | YYC³ Team |
 | v1.0.1 | 2026-12-24 | 品牌中文名更正为 MoYu（沫语）；新增 Android APK 品牌命名（`{artifactSlug}-v{version}-{buildType}[-unsigned].apk`）与四层图标/启动图设计规范，同步 Gradle/CI/门禁 | YYC³ Team |
+| v1.0.2 | 2026-12-24 | PWA/Apple-Touch 切换 v2 不透明派生图标；新增运行期 Logo 白名单与 Android Release R8/资源裁剪说明 | YYC³ Team |
 
 ---
 

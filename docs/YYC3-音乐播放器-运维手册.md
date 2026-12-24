@@ -208,6 +208,12 @@ Release 签名：本地临时验证可将 gitignored `android/keystore.propertie
 构建产出 `MoYu-v1.0.0-release.apk` 并用 `apksigner verify --verbose --print-certs` 校验；验证后删除临时密钥与配置，
 正式发布仅通过 GitHub Secrets 注入（`ANDROID_KEYSTORE_BASE64` 等）。
 
+Release 优化（R8 + 资源裁剪 + 运行期 Logo 过滤）：`android/app/build.gradle` 的 release 已启用
+`minifyEnabled true` / `shrinkResources true` / `proguard-android-optimize.txt`；`scripts/runtime-public.mjs`
+在 Vite 构建期只复制运行期正确 Logo（favicon + v2 PWA/Apple-Touch + 站点必需文件），APK 从约 10 MB 降至约 2.3 MB。
+R8 构建产出 `android/app/build/outputs/mapping/release/mapping.txt` 用于崩溃堆栈回译；升级后须在模拟器/真机回归
+启动、导航、离线与 Capacitor 插件日志（2026-12-24 已在 Android 16 模拟器验证）。
+
 > `pnpm android:debug` 会经 `cap sync` 生成 gitignored 副本 `android/app/src/main/assets/public/`；
 > 本地提交前可 `rm -rf android/app/src/main/assets/public` 消除 Mimosa 对生成压缩包的误报（APK 不受影响，`pnpm cap:sync` 可再生）。
 
@@ -246,6 +252,7 @@ pnpm run desktop:build  # 发布 bundle → src-tauri/target/release/bundle/
 | v1.0.2 | 2026-12-24 | 五端落地：补充 iOS（Capacitor 8 SPM）与桌面端（Tauri 2）构建/测试/CI 运维说明与模板库文档入口 | YYC³ Team |
 | v1.0.3 | 2026-12-24 | MoYu（沫语）更正；APK 品牌命名路径与图标/启动图 v2 更新 | YYC³ Team |
 | v1.0.4 | 2026-12-24 | 回填 iOS 27.3 Simulator Runtime 安装与模拟器运行/截图命令；Android 深色启动主题与签名验证说明 | YYC³ Team |
+| v1.0.5 | 2026-12-24 | 补充 Android Release R8/资源裁剪/运行期 Logo 过滤运维说明与 mapping 回译、回归要点 | YYC³ Team |
 
 ---
 

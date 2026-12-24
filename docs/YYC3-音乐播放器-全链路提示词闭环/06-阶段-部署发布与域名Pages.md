@@ -51,7 +51,7 @@ complexity: intermediate
    → 触发 Deploy Pages（push main）与 CI；用 gh run list / gh run view 跟踪结论。
 2. Pages 验证：
    - gh api repos/YYC-Cube/YYC3-Music-Player-APP/pages 核对 cname=my-music.yyc3.cn / build_type=workflow / https_enforced
-   - curl 探测：/ 200、/CNAME 200、/manifest.webmanifest 200、/offline.html 200、/pwa-192.png 200、/yyc3-icons/favicon/favicon-32x32.png 200、/yyc3-icons/android/playstore-icon.png 200；PNG 魔数=89504e47（非 LFS 指针）；首页含 MoYu
+   - curl 探测：/ 200、/CNAME 200、/manifest.webmanifest 200、/offline.html 200、/pwa-192.png 200、/pwa-512.png 200、/apple-touch-icon.png 200、/yyc3-icons/favicon/favicon-32x32.png 200；PNG 魔数=89504e47（非 LFS 指针）；首页含 MoYu
    - 注意：/public/CNAME 为 404 属预期（源码路径不对外）；/CNAME 为正确路径；线上图片若返回 LFS 指针文本，检查 workflow checkout 是否启用 lfs: true。
 3. 如发行安装包/桌面端：打 vX.Y.Z 标签 → Android APK workflow（debug+release APK）、iOS Build workflow（SPM 模拟器 + 无签名设备 App）、Desktop Build workflow（macOS/Ubuntu/Windows Tauri bundle）产出产物与版本台账；核对 run 成功与 artifact。
 4. 失败处置：Deploy Pages 失败看 job 日志（首检 CNAME/PWA 产物、Pages Source=GitHub Actions、自定义域名）；用户可见 404 先确认部署完成时延（首次部署有延迟）。

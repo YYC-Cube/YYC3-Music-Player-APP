@@ -387,6 +387,18 @@ describe("Android APK 命名与图标设计升级", () => {
     const workflow = read(".github/workflows/android-apk.yml")
     expect(workflow).toContain("MoYu-debug-apk")
     expect(workflow).toContain("MoYu-release-apk")
+    // APK 优化演进：Release 启用 R8 + 资源裁剪，并在 Vite 构建期裁剪非运行期 Logo 资产
+    expect(gradle).toContain("minifyEnabled true")
+    expect(gradle).toContain("shrinkResources true")
+    expect(gradle).toContain("proguard-android-optimize.txt")
+    expect(read("android/app/proguard-rules.pro")).toContain(
+      "extends com.getcapacitor.Plugin",
+    )
+    expect(read("vite.config.ts")).toContain("prepareRuntimePublic")
+    const runtimePublic = read("scripts/runtime-public.mjs")
+    expect(runtimePublic).toContain("apple-touch-icon.png")
+    expect(runtimePublic).toContain("pwa-maskable-512.png")
+    expect(runtimePublic).toContain("yyc3-icons/favicon")
   })
 
   it("Android 四层图标（legacy / round / adaptive foreground / monochrome）规格正确", () => {
@@ -441,5 +453,17 @@ describe("Android APK 命名与图标设计升级", () => {
     expect(styles).toContain("@color/ic_launcher_background")
     expect(styles).toContain("postSplashScreenTheme")
     expect(styles).toContain("@drawable/splash")
+    // 运行期 Web/PWA Logo 使用 v2 不透明品牌图标（深色画布 + 光环，避免透明白标不可见）
+    for (const [rel, size] of [
+      ["public/pwa-192.png", 192],
+      ["public/pwa-512.png", 512],
+      ["public/pwa-maskable-512.png", 512],
+      ["public/apple-touch-icon.png", 180],
+    ] as const) {
+      const icon = pngInfo(rel)
+      expect(icon.width, rel).toBe(size)
+      expect(icon.height, rel).toBe(size)
+      expect(icon.colorType, rel).toBe(2)
+    }
   })
 })

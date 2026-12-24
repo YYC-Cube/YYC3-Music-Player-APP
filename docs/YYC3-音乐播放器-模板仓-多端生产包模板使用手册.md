@@ -141,7 +141,7 @@ pnpm run build:lib
 1. **模板库与完备性**：`templates/library.json` 五端 ready/预设/变量/命令/文档索引与 `template.manifest.json` 一致；`TEMPLATE.md`、脚本、Android/iOS/Desktop 工程、五个工作流、运维/安装包/品牌/模板库/平台设计/模板手册、提示词闭环 00–08 齐全；无 `.figma/` 残留；
 2. **四端版本锚点**：`package.json.version` = `VERSION_ANCHOR.web.version` = Android `versionName` = iOS `versionName` = Desktop `versionName`；`versionCode` = `major*10000 + minor*100 + patch` = iOS `build` = Desktop `build`；iOS `bundleId` / Desktop `identifier` = appId；
 3. **品牌/包标识**：`package.json.name`、`VERSION_ANCHOR.project`、`capacitor.config.ts`、`build.gradle` namespace/applicationId、`strings.xml`、`MainActivity.java` 包路径、iOS `project.pbxproj`/`Info.plist`、`src-tauri/tauri.conf.json`/`Cargo.toml`、`public/CNAME`、manifest 域名互相一致；
-4. **全端 Logo/原生资产**：`index.html`（favicon 16/32/ico + Apple Touch 180×180）、PWA manifest（Android 源图 192/512 + maskable）、`Navigation.tsx`（favicon 48×48）；`pwa-192/512.png`、Android 5 档 mipmap 与 yyc3-icons 源图哈希一致；iOS AppIcon 1024×1024 不透明 RGB + Splash 2732×2732 + 深色 LaunchScreen；桌面图标 PNG/ICNS/ICO 魔数真实且非 LFS 指针；
+4. **全端 Logo/原生资产**：`index.html`（favicon 16/32/ico + Apple Touch 180×180 v2 不透明）、PWA manifest（`pwa-192.png` / `pwa-512.png` / `pwa-maskable-512.png` v2 不透明）、`Navigation.tsx`（favicon 48×48）；运行期 public 白名单（`scripts/runtime-public.mjs`）仅打包正确端侧 Logo，跨平台源库不入 dist；Android 四层图标/11 张启动图 + 深色系统启动主题；Android Release 启用 R8 + `shrinkResources`；iOS AppIcon 1024×1024 不透明 RGB + Splash 2732×2732 + 深色 LaunchScreen；桌面图标 PNG/ICNS/ICO 魔数真实且非 LFS 指针；
 5. **部署/工作流门禁**：`ci.yml`/`deploy-pages.yml` 含 `format:check`、`template:verify`、生产 PWA 浏览器测试；`android-apk.yml` 构建 debug+release 且 `secrets` 仅经 job `env`；`ios-build.yml`（macOS）执行 `ios:debug` + `ios:release`；`desktop-build.yml` 覆盖 macos/ubuntu/windows 执行 `desktop:build`；全部 checkout `lfs: true`、最小权限、超时、标签触发；
 6. **工程不变量/安全边界**：IndexedDB `openDB<...>("aura")`；除 `src/native/bridge.ts` 外业务源码零直接 `@capacitor/*` 引用；业务代码零外部网络请求；Tauri CSP 严格同源+IPC、capabilities 仅 `core:default` 且无网络/fs/shell 插件；`.gitignore` 拦截 keystore/jks/p12/mobileprovision/ipa；工作区无签名材料；
 7. **文档与测试门禁**：新增文档集链接可达；全量 docs（frontmatter/品牌标尾/变更历史/相对链接）通过；浏览器测试不依赖 dev-only 源路径；
@@ -172,7 +172,7 @@ iOS 基线：macOS + Xcode 26+（本机 Xcode 27.3 实测）；SPM 依赖 `capac
 | 工作流 | 触发 | 流程 |
 | ---- | ---- | ---- |
 | `ci.yml` | push/PR `main`、手动 | format:check → tsc → test:coverage → 徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 上传 dist artifact；并行 browser-test（Chromium + Playwright） |
-| `deploy-pages.yml` | push `main`、手动 | 同质量门禁 → 构建 → 读取 manifest 校验 CNAME/PWA/品牌 → configure-pages → upload-pages-artifact → deploy-pages → verify-online（探测 `/`、`/CNAME`、`/manifest.webmanifest`、`/offline.html`、`/pwa-192.png` 200 且首页含品牌名） |
+| `deploy-pages.yml` | push `main`、手动 | 同质量门禁 → 构建 → 读取 manifest 校验 CNAME/PWA/品牌 → configure-pages → upload-pages-artifact → deploy-pages → verify-online（探测 `/`、`/CNAME`、`/manifest.webmanifest`、`/offline.html`、`/pwa-192.png`、`/pwa-512.png`、`/apple-touch-icon.png`、favicon 与 PNG 魔数，且首页含品牌名） |
 | `android-apk.yml` | `v*` 标签、手动 | 构建 debug + release APK；签名从 Secrets 注入 job `env`，产物与版本台账上传 artifact |
 | `ios-build.yml` | `v*` 标签、手动 | macOS runner：`template:verify` → `ios:debug`（模拟器）→ `ios:release`（无签名设备）→ 归档 `App.app` + 版本台账 |
 | `desktop-build.yml` | `v*` 标签、手动 | 矩阵 `macos-latest` / `ubuntu-22.04` / `windows-latest`：`template:verify` → `desktop:build` → 归档 `src-tauri/target/release/bundle/` |
@@ -190,7 +190,7 @@ iOS 基线：macOS + Xcode 26+（本机 Xcode 27.3 实测）；SPM 依赖 `capac
 
 - [ ] **README 与 docs 重命名**：`docs/YYC3-音乐播放器-*` 前缀可按新项目命名规范调整（保留团队标规与提示词方法论），并在 `docs/README.md` 更新索引；
 - [ ] **历史记录处理**：`docs/logs/`、`docs/reports/`、`docs/YYC3-音乐播放器-FigmaMake-移除归档.md` 标注为来源模板历史或归档清理；
-- [ ] **品牌视觉**：`public/yyc3-icons/` 更新为新品牌全端资产（保持 favicon/ios/android 目录约定并同步 Android `res/mipmap-*` 与 `pwa-192/512.png`、`pwa-maskable-512.png`），更新 `brand.svg` / `src/about.ts` 文案；
+- [ ] **品牌视觉**：`public/yyc3-icons/` 更新为新品牌全端资产（保持 favicon/ios/android/macos/windows/tvos/watchos 源库目录约定），运行 `python3 scripts/generate-brand-icons.py` 重派 Android 四层图标/11 启动图/iOS AppIcon+Splash/`pwa-192.png`/`pwa-512.png`/`pwa-maskable-512.png`/`apple-touch-icon.png`（v2 不透明），桌面图标用 `tauri icon` 重生；更新 `brand.svg` / `src/about.ts` 文案；
 - [ ] **功能与文案**：按需求替换页面、领域模型、IndexedDB schema（若改库名须评估数据迁移）；
 - [ ] **域名与远程**：`public/CNAME`、Pages 自定义域名、Gitea/GitHub 远程、README 徽章链接；
 - [ ] **提示词闭环**：按 [`全链路提示词闭环/README.md`](./YYC3-音乐播放器-全链路提示词闭环/README.md) 从 01 阶段开始驱动需求与验收；
@@ -212,7 +212,7 @@ iOS 基线：macOS + Xcode 26+（本机 Xcode 27.3 实测）；SPM 依赖 `capac
 | ---- | ---- |
 | 初始化后 `template:verify` 报 MainActivity 路径不一致 | 确认 `--app-id` 为合法小写反向域名；重跑初始化脚本会幂等迁移；或手动移动 `android/app/src/main/java/<pkg>/MainActivity.java` 并更新 `package` 行 |
 | 修改 `version` 后 CI 失败 | 同步更新 `VERSION_ANCHOR.yaml`（web.version、android.versionName、versionCode 按公式）与 `android/app/build.gradle` |
-| 更新 Logo 后 CI 报哈希不一致 | 用 `public/yyc3-icons/android/mipmap-*/ic_launcher.png` 覆盖 `android/app/src/main/res/mipmap-*/ic_launcher.png`，并派生 `pwa-192/512.png`、`pwa-maskable-512.png`；验证命令见 [Logo 规范](./YYC3-音乐播放器-品牌-全端Logo资产引用规范.md) |
+| 更新 Logo 后 CI 报图标规格/引用不一致 | 以 `public/yyc3-icons/ios/AppIcon.appiconset/Icon-App-1024x1024@1x.png` 为源运行 `python3 scripts/generate-brand-icons.py` 重派 Android 四层图标/启动图、iOS AppIcon/Splash、`pwa-192/512.png`、`pwa-maskable-512.png`、`apple-touch-icon.png`，桌面图标用 `pnpm exec tauri icon ... --output src-tauri/icons`；确认真实 PNG 非 LFS 指针并跑 `pnpm run template:verify`；详见 [Logo 规范](./YYC3-音乐播放器-品牌-全端Logo资产引用规范.md) |
 | `pnpm format` 后 TypeScript 报错 / 格式校验失败 | oxfmt 已升级至 0.84.0（修复 0.2.0 分号 bug），配置见 `.oxfmtrc.json`；执行 `pnpm run format` 后跑 `pnpm run format:check` 与 `pnpm exec tsc --noEmit` 复验 |
 | Android workflow 报 `Unrecognized named-value: 'secrets'` | Actions 不允许在 step `if:` 使用 `secrets` 上下文；将凭据放到 job 级 `env`，在 `if` 中判断 `env.XXX != ''` |
 | Pages 部署成功但页面 404 | 首次部署有 1–2 分钟延迟；核对 Pages Source=GitHub Actions、Custom domain、DNS；`/public/CNAME` 为 404 属预期，正确路径是 `/CNAME` |
@@ -235,6 +235,7 @@ iOS 基线：macOS + Xcode 26+（本机 Xcode 27.3 实测）；SPM 依赖 `capac
 | v1.0.1 | 2026-12-24 | 生产闭环：oxfmt 0.84 配置/format:check 门禁、FAQ 与自检命令更新 | YYC³ Team |
 | v1.0.2 | 2026-12-24 | 五端全 ready：iOS（Capacitor 8 SPM）与桌面端（Tauri 2）落地、模板库目录/预设/变量与门禁更新 | YYC³ Team |
 | v1.0.3 | 2026-12-24 | MoYu（沫语）更正；APK 品牌命名（`artifactSlug`）与图标设计 v2 规范、init 同步与模板门禁更新 | YYC³ Team |
+| v1.0.4 | 2026-12-24 | 同步运行期 Logo 资产过滤（runtime-public）、PWA/Apple-Touch v2 图标、Android Release R8/资源裁剪与 Pages 线上探测端点 | YYC³ Team |
 
 ---
 

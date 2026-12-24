@@ -44,9 +44,9 @@ pnpm run template:verify        # 模板库 + 全端工程体检
 
 | 平台 | 实现 | 构建产物 | 构建命令 | 测试/门禁 | 工作流 | 图标源 |
 | ---- | ---- | -------- | -------- | --------- | ------ | ------ |
-| **Web** | Vite 8 + React 19 + Tailwind 4 | `dist/` | `pnpm run build` | `pnpm run test:browser`（dev） | `deploy-pages.yml` | `public/yyc3-icons/favicon/` |
-| **PWA** | `vite-plugin-pwa` injectManifest（`src/sw.js`） | `dist/manifest.webmanifest`、`dist/sw.js`、`dist/offline.html` | `pnpm run build` | 生产 preview + `MOYU_PWA_TEST=1` 25 用例 | `deploy-pages.yml` | `public/yyc3-icons/android/` + `public/pwa-maskable-512.png` |
-| **Android** | Capacitor 8.7 模式 B（本地静态包） | `android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk`（pattern `{artifactSlug}-v{version}-{buildType}[-unsigned].apk`） | `pnpm run android:debug` / `android:release` | `android-apk.yml` + 模拟器实测 | `android-apk.yml` | `public/yyc3-icons/ios/…1024` 派生四层 Android 图标 + 11 张启动图 |
+| **Web** | Vite 8 + React 19 + Tailwind 4 | `dist/`（运行期 Logo 白名单过滤，1.4 MB） | `pnpm run build` | `pnpm run test:browser`（dev） | `deploy-pages.yml` | `public/yyc3-icons/favicon/`（仅 5 个文件入 dist） |
+| **PWA** | `vite-plugin-pwa` injectManifest（`src/sw.js`） | `dist/manifest.webmanifest`、`dist/sw.js`、`dist/offline.html` | `pnpm run build` | 生产 preview + `MOYU_PWA_TEST=1` 25 用例 | `deploy-pages.yml` | `public/pwa-192.png` / `pwa-512.png` / `pwa-maskable-512.png` + `apple-touch-icon.png`（v2 不透明派生） |
+| **Android** | Capacitor 8.7 模式 B（本地静态包） | `android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk`（pattern `{artifactSlug}-v{version}-{buildType}[-unsigned].apk`；Release R8 优化 2.3 MB） | `pnpm run android:debug` / `android:release` | `android-apk.yml` + 模拟器实测（Release R8 已验证） | `android-apk.yml` | `public/yyc3-icons/ios/…1024` 派生四层 Android 图标 + 11 张启动图 |
 | **iOS** | Capacitor 8.7 + Swift Package Manager（iOS 15.0+） | `ios/build/Build/Products/{Debug-iphonesimulator,Release-iphoneos}/App.app` | `pnpm run ios:debug` / `ios:release` | `ios-build.yml` + `xcodebuild` 双构建 | `ios-build.yml` | `public/yyc3-icons/ios/AppIcon.appiconset/Icon-App-1024x1024@1x.png` → `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` |
 | **Desktop** | Tauri 2（Rust + 系统 WebView，macOS/Windows/Linux） | `src-tauri/target/release/bundle/` | `pnpm run desktop:build` / `desktop:debug` | `desktop-build.yml` 三平台矩阵 | `desktop-build.yml` | `src-tauri/icons/`（由同一 1024 品牌源图派生） |
 
@@ -58,7 +58,7 @@ pnpm run template:verify        # 模板库 + 全端工程体检
 | ---- | ----------------------------------- |
 | Web | static-spa · hash-routing · strict-csp · indexeddb-local-first · zero-upload |
 | PWA | web-manifest · service-worker · offline-shell · install-prompt · cache-ignore-vary |
-| Android | capacitor-8 · mode-b-local-bundle · bridge-single-entry · back-button-routing · statusbar-theme-sync · apk-debug-release |
+| Android | capacitor-8 · mode-b-local-bundle · bridge-single-entry · back-button-routing · statusbar-theme-sync · apk-debug-release · release-r8-shrink · runtime-public-asset-pruning |
 | iOS | capacitor-8 · swift-package-manager · wkwebview · mode-b-local-bundle · app-store-42-mitigation · safe-area · statusbar-theme-sync · idevice-unsigned-build |
 | Desktop | tauri-2 · reuse-vite-dist · webkit-webview · strict-csp-plus-ipc · core-default-capability-only · no-network-plugin · local-first-indexeddb |
 
@@ -112,6 +112,7 @@ pnpm run template:verify        # 模板库 + 全端工程体检
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：模板库三层模型、五端平台矩阵、能力清单、预设与验收清单 | YYC³ Team |
 | v1.0.1 | 2026-12-24 | MoYu（沫语）更正；Android APK 品牌命名、图标设计 v2 与能力键 `app-store-42-mitigation` 规范化 | YYC³ Team |
+| v1.0.2 | 2026-12-24 | PWA/Apple-Touch 切换 v2 不透明派生图标；新增运行期 Logo 过滤与 Android Release R8/资源裁剪能力 | YYC³ Team |
 
 ---
 

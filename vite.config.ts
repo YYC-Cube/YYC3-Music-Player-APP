@@ -3,6 +3,10 @@ import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { VitePWA } from "vite-plugin-pwa"
 import path from "node:path"
+import {
+  assertRuntimeDist,
+  prepareRuntimePublic,
+} from "./scripts/runtime-public.mjs"
 
 // 站点外壳配置：原 .figma/make/site.json（Figma Make 平台）内联于此，
 // 关键内容已归档至 docs/YYC3-音乐播放器-FigmaMake-移除归档.md。
@@ -30,11 +34,14 @@ const siteConfiguration = {
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development"
+  // 运行期 public 资产过滤：仅携带正确端侧 Logo（仓库 public/yyc3-icons 仍保留全端品牌源库）
+  const runtimePublicDir = prepareRuntimePublic(__dirname)
 
   return {
     base: process.env.FIGMA_PUBLIC_URL
       ? `${process.env.FIGMA_PUBLIC_URL}/`
       : "/",
+    publicDir: runtimePublicDir,
     build: {
       sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
@@ -60,16 +67,16 @@ export default defineConfig(({ mode }) => {
           theme_color: "#0c1017",
           background_color: "#0c1017",
           lang: "zh-CN",
-          // YYC³ 全端 Logo：PWA any 直引 yyc3-icons/android 源图（192/512 与 pwa-192/512 同哈希），maskable 为派生安全区图
+          // YYC³ 全端 Logo：PWA 使用 v2 不透明品牌图标（深色画布 + 声波光环），避免透明白标在浅底不可见
           icons: [
             {
-              src: "yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png",
+              src: "pwa-192.png",
               sizes: "192x192",
               type: "image/png",
               purpose: "any",
             },
             {
-              src: "yyc3-icons/android/playstore-icon.png",
+              src: "pwa-512.png",
               sizes: "512x512",
               type: "image/png",
               purpose: "any",
@@ -92,6 +99,14 @@ export default defineConfig(({ mode }) => {
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
+      {
+        name: "yyc3-runtime-asset-guard",
+        apply: "build",
+        enforce: "post",
+        closeBundle() {
+          assertRuntimeDist(path.resolve(__dirname, "dist"))
+        },
+      },
     ],
     resolve: {
       alias: {

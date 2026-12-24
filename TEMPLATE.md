@@ -145,9 +145,9 @@ pnpm run template:verify  # 模板库 + 五端工程 + 资产 + 工作流 + 文�
 ```
 
 校验内容覆盖：模板库目录一致性（五端 ready / 预设 / 变量 / 文档索引）、模板文件完备性、四端版本锚点一致性、
-Logo 全端引用与 Android/iOS/Desktop 资源真实性与规格（iOS 1024 不透明图标 + 2732 启动图 + icns/ico 魔数）、CNAME/域名一致性、
-工作流关键门禁（LFS、最小权限、超时、无 secrets-in-if）、本地优先不变量（IndexedDB `aura`、Capacitor 仅桥接层、桌面端零网络插件）、
-敏感签名材料零入库（keystore/jks/p12/mobileprovision/ipa）。
+Logo 全端引用与 Android/iOS/Desktop/Web 资源真实性与规格（v2 不透明 PWA/Apple-Touch 图标、iOS 1024 不透明图标 + 2732 启动图 + icns/ico 魔数、Android 四层图标 + 深色启动主题）、CNAME/域名一致性、
+工作流关键门禁（LFS、最小权限、超时、无 secrets-in-if、Pages 探测运行期 v2 Logo 与 PNG 魔数）、本地优先不变量（IndexedDB `aura`、Capacitor 仅桥接层、桌面端零网络插件）、
+Android Release 优化门禁（R8 + `shrinkResources` + ProGuard + 运行期 Logo 白名单过滤）、敏感签名材料零入库（keystore/jks/p12/mobileprovision/ipa）。
 
 ## 5. 必须保持的工程不变量
 
@@ -155,7 +155,7 @@ Logo 全端引用与 Android/iOS/Desktop 资源真实性与规格（iOS 1024 不
 - **严格 CSP**：仅同源资源，`connect-src 'self'`，不引入外链追踪/统计；
 - **安装包模式 B**：上架/分发安装包使用本地静态打包，禁止切换远程 URL 加载；
 - **原生桥接边界**：业务代码禁止直接 import `@capacitor/*`，仅 `src/native/bridge.ts` 可使用；
-- **Logo 唯一源**：全端图标引用 `public/yyc3-icons/`（或 `pwa-maskable-512.png` 派生安全区图），不得从外部 URL 引用；
+- **Logo 唯一源与正确使用**：全端图标从 `public/yyc3-icons/` 源库派生（v2 不透明 PWA/Apple-Touch、Android 四层图标/启动图、iOS/Desktop 图标），不得从外部 URL 引用；仓库保留全端源库，运行期经 `scripts/runtime-public.mjs` 白名单仅打包本端正确 Logo（禁止跨平台源库/README 图进入 dist/APK）；
 - **Git LFS 完整拉取**：图标/启动图/gradle wrapper jar 等由 Git LFS 跟踪，所有 workflow 的 `actions/checkout` 必须启用 `lfs: true`（并执行 `git lfs pull`），否则 PNG 会变成 130 字节 LFS 指针文件；`template:verify` 与 Pages 线上探测均会拦截；
 - **签名凭据零入库**：`*.jks`、`*.keystore`、`android/keystore.properties` 已被 `.gitignore` 拦截，仅走 Secrets 或本地未跟踪文件；
 - **前后端版本绑定**：发版前同步 `package.json`、`VERSION_ANCHOR.yaml`、`android/app/build.gradle`。

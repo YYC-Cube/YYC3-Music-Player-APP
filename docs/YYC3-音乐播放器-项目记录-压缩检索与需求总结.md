@@ -52,9 +52,10 @@ complexity: intermediate
 | 8 | 44 仓文档治理（development 工作区） | 43 仓 `.figma` 清除、28 仓标规指针化、每仓运维手册/设计指导/归档 | ✅ |
 | 9 | GitHub Pages 自动部署 + `public/CNAME` + CI 完善 | `deploy-pages.yml`、`my-music.yyc3.cn` 在线 200、CI 修复 | ✅ |
 | 10 | Android APK 封装与实测 | debug APK 11MB；模拟器启动/UI/桥接/返回键/离线首启全过 | ✅ |
-| 11 | Logo 全维度全端引用校准 | favicon→`yyc3-icons/favicon`、apple-touch→`ios`、manifest→`android` 源图、UI→favicon-48 | ✅ |
+| 11 | Logo 全维度全端引用校准 | favicon→`yyc3-icons/favicon`、apple-touch→v2 `apple-touch-icon.png`、manifest→v2 `pwa-192/512.png`+`pwa-maskable-512.png`、UI→favicon-48 | ✅ |
 | 12 | 全链路阶段提示词闭环文档 | `docs/YYC3-音乐播放器-全链路提示词闭环/`（总纲 + 00–08） | ✅ |
 | 13 | 多端生产包项目模板仓 | `TEMPLATE.md`、`template.manifest.json`、`scripts/init-template.mjs`、`scripts/verify-template.mjs`、模板手册 | ✅ |
+| 14 | APK 优化演进与 Logo 正确使用 | R8 + `shrinkResources`；运行期 public 白名单过滤；Release APK 10.0 MB→2.3 MB、Web zip 6.0 MB→0.6 MB；PWA/Apple-Touch v2 不透明图标；模拟器与 25 项 PWA 测试通过 | ✅ |
 
 ## 4. 关键事实与不变量（不可破坏）
 
@@ -94,7 +95,8 @@ complexity: intermediate
 | Web/PWA 入口 | `index.html`、`src/main.tsx`、`src/App.tsx`、`vite.config.ts` |
 | 核心域逻辑 | `src/state.tsx`、`src/storage.ts`、`src/playback.ts`、`src/importer.ts`、`src/backup.ts`、`src/security.ts`、`src/recommendations.ts`、`src/statistics.ts` |
 | 多端适配 | `src/native/bridge.ts`、`android/`、`capacitor.config.ts` |
-| 品牌图资 | `public/yyc3-icons/`、`public/pwa-192.png`、`public/pwa-512.png`、`public/pwa-maskable-512.png`、`public/thumbnail.png` |
+| 品牌图资 | `public/yyc3-icons/`（全端源库）、`public/pwa-192.png`、`public/pwa-512.png`、`public/pwa-maskable-512.png`、`public/apple-touch-icon.png`（v2 不透明派生）、`public/thumbnail.png` |
+| 构建优化 | `scripts/runtime-public.mjs`（运行期 public 白名单过滤）、`android/app/proguard-rules.pro`、`scripts/generate-brand-icons.py` |
 | 工作流 | `.github/workflows/ci.yml`、`deploy-pages.yml`、`android-apk.yml` |
 | 模板化/模板库 | `TEMPLATE.md`、`template.manifest.json`、`templates/library.json`、`scripts/template-info.mjs`、`scripts/init-template.mjs`、`scripts/verify-template.mjs` |
 | 原生工程（iOS/Desktop） | `ios/`（App.xcodeproj + CapApp-SPM + Assets.xcassets）、`src-tauri/`（Cargo.toml + tauri.conf.json + capabilities + icons） |
@@ -115,6 +117,7 @@ complexity: intermediate
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：基于记录与标规体系压缩检索形成需求总结 | YYC³ Team |
 | v1.0.1 | 2026-12-24 | 回填 iOS 模拟器运行验收、远端 iOS/Desktop 三端构建、沫语/APK/图标 v2 与最新覆盖率 | YYC³ Team |
+| v1.0.2 | 2026-12-24 | 回填 APK 优化演进（R8/资源裁剪/运行期 Logo 过滤）、PWA/Apple-Touch v2 图标与需求台账第 14 项 | YYC³ Team |
 
 ---
 
