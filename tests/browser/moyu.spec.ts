@@ -200,7 +200,7 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
     position: { x: bounds!.width * 0.75, y: bounds!.height / 2 },
   })
   await expect
-    .poll(() =>
+    .poll(async () =>
       Number(
         await page.locator(".mini-controls input[type=range]").inputValue(),
       ),
