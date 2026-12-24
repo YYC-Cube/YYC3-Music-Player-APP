@@ -112,7 +112,7 @@ pnpm run build:lib    # UI 套件构建 + 类型声明
 
 **端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；品牌图标（192/512/maskable）与 favicon/apple-touch 全端点引用 `yyc3-icons` 资产（言语云 YanYu Cloud logo）。
 
-**多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`MoYu_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
+**多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`MOYU_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
 
 ### 安装包（Android APK · Capacitor 模式 B）
 
@@ -124,6 +124,12 @@ pnpm run build:lib    # UI 套件构建 + 类型声明
 - **版本锚点**：`VERSION_ANCHOR.yaml` 统一管理 web `1.0.0` ↔ Android `1.0.0(10000)` 绑定关系；
 - **签名纪律**：keystore 与 `keystore.properties` 禁止入库（`.gitignore` 已拦截），CI 凭据仅从 GitHub Secrets 读取；
 - **构建**：`pnpm android:debug` / `pnpm android:release`；CI 见 [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)（打 `v*` 标签自动出 debug + release APK 与版本台账）。
+
+### Web 部署（GitHub Pages · my-music.yyc3.cn）
+
+- 自定义域名 `my-music.yyc3.cn` 由 `public/CNAME` 声明，随 `vite build` 复制到 `dist/CNAME`（`base: "/"`）；
+- 推送到 GitHub `main` 后由 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) 自动执行：质量门禁（tsc/覆盖率/徽章/build）→ CNAME 与 PWA 产物校验 → `actions/configure-pages` → `actions/upload-pages-artifact` → `actions/deploy-pages` → `https://my-music.yyc3.cn` 线上健康检查；
+- GitHub 仓库 Pages 设置：Source = **GitHub Actions**，Custom domain = `my-music.yyc3.cn`；`ci.yml` 同步校验 `dist/CNAME` 域名。
 
 ### 验证
 
@@ -268,7 +274,7 @@ Implemented per the YYC³ multi-platform standard, with PC Web as the baseline t
 
 Responsive tiers align with the standard's 768px md boundary (with finer internal breakpoints): mobile H5 ≤ 767px (bottom navigation, drawer, compact dock), tablet/foldable 768–1023px (collapsed icon rail), desktop small 1024–1279px, desktop large ≥ 1280px. Platform details include `viewport-fit=cover` with four-way `env(safe-area-inset-*)` support, ≥ 44px touch targets, zh-CN default language persisted via `@yyc3/i18n-core/browser`, and brand icons (192/512/maskable, favicon, apple-touch) referenced from the `yyc3-icons` asset set (YanYu Cloud logo) at every endpoint.
 
-Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `MoYu_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
+Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `MOYU_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
 
 ## Installer builds / 安装包（Android APK）
 
@@ -279,6 +285,10 @@ Implemented per the YYC³ installer-production standard (Capacitor 8, loading mo
 - Service-worker registration is skipped inside the installer — offline duty belongs to the packaged static bundle (standard §6.1 R3).
 - Version binding lives in `VERSION_ANCHOR.yaml` (web `1.0.0` ↔ Android `1.0.0(10000)`); signing credentials never enter the repo (`keystore.properties`/`*.jks` git-ignored, CI reads GitHub Secrets only).
 - Build locally with `pnpm android:debug` / `pnpm android:release`; CI in [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) produces debug + release APKs and a version ledger on `v*` tags. See the handbook（[`docs/YYC3-音乐播放器-安装包生产-落地手册.md`](docs/YYC3-音乐播放器-安装包生产-落地手册.md)）.
+
+## Web deployment (GitHub Pages)
+
+Custom domain `my-music.yyc3.cn` is declared in `public/CNAME` and copied to `dist/CNAME` by `vite build` (`base: "/"`). Pushes to GitHub `main` run [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): quality gates → CNAME/PWA artifact verification → `configure-pages` → `upload-pages-artifact` → `deploy-pages` → online health probe at `https://my-music.yyc3.cn`. Repository Pages settings must use Source = **GitHub Actions** and Custom domain = `my-music.yyc3.cn`; `ci.yml` also verifies `dist/CNAME`.
 
 ## Verification / 验证
 
@@ -337,7 +347,7 @@ YYC3-Music-Player-APP/
 | [docs/YYC3-音乐播放器-设计指导/04-视觉语言.md](docs/YYC3-音乐播放器-设计指导/04-视觉语言.md) | Style conventions |
 | [docs/YYC3-音乐播放器-运维手册.md](docs/YYC3-音乐播放器-运维手册.md) | Operations handbook |
 | [docs/YYC3-音乐播放器-安装包生产-落地手册.md](docs/YYC3-音乐播放器-安装包生产-落地手册.md) | Android installer handbook |
-| [docs/YYC3-团队通用-标规文档](../YYC3-团队文档-logo图资/docs/YYC3-团队通用-标规文档/README.md) | Team standards index |
+| [docs/YYC3-团队通用-标规文档](docs/YYC3-团队通用-标规文档/README.md) | Team standards index（指针存根，SSOT 位于工作区 `~/YYC-Cube/docs/YYC3-团队通用-标规文档/`） |
 
 ## Community / 社区
 

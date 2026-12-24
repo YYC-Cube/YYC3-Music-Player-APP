@@ -1,0 +1,126 @@
+# ============================================================
+# YYC³（YanYuCloudCube™ · 注册商标）
+# 言启象限 | 语枢未来 · Words Initiate Quadrants, Language Serves as Core for Future
+# 万象归元于云枢 | 深栈智启新纪元
+# All things converge in cloud pivot; Deep stacks ignite a new era of intelligence
+# ============================================================
+# Copyright (c) 2026 YanYuCloudCube™（YYC³）| admin@0379.email
+# ============================================================
+# 生产发布：构建 → CNAME/PWA 产物校验 → 部署 GitHub Pages → 自定义域名健康检查
+# 自定义域名：public/CNAME → my-music.yyc3.cn（Pages 根路径，base "/"）
+# ============================================================
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build · 质量门禁与 Pages 产物
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm exec tsc --noEmit
+
+      - name: Unit tests with coverage gate
+        run: pnpm run test:coverage
+
+      - name: Coverage badge check
+        run: node scripts/update-coverage-badge.mjs --check
+
+      - name: Production build (PWA)
+        run: pnpm run build
+
+      - name: Verify Pages domain and artifacts
+        run: |
+          test -f public/CNAME
+          test "$(cat public/CNAME)" = "my-music.yyc3.cn"
+          test -f dist/CNAME
+          test "$(cat dist/CNAME)" = "my-music.yyc3.cn"
+          test -f dist/index.html
+          test -f dist/manifest.webmanifest
+          grep -q "MoYu" dist/index.html
+          echo "[pages] CNAME=my-music.yyc3.cn · PWA 产物校验通过"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy · GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify-online:
+    name: Verify · 自定义域名健康检查
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health probe (https://my-music.yyc3.cn)
+        run: |
+          sleep 10
+          BASE="https://my-music.yyc3.cn"
+          probe() {
+            local path="$1" expect="$2"
+            local code
+            code=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 30 "${BASE}${path}")
+            if [ "$code" != "$expect" ]; then
+              echo "[probe] ✗ ${path} 期望 ${expect} 实际 ${code}"
+              exit 1
+            fi
+            echo "[probe] ✓ ${path} → ${code}"
+          }
+          probe "/" "200"
+          probe "/manifest.webmanifest" "200"
+          probe "/offline.html" "200"
+          probe "/pwa-192.png" "200"
+          if curl -s -L --max-time 30 "${BASE}/" | grep -q "MoYu"; then
+            echo "[probe] ✓ 首页品牌标题包含 MoYu"
+          else
+            echo "[probe] ✗ 首页未包含 MoYu 品牌标题"
+            exit 1
+          fi
+          echo "[probe] 自定义域名健康检查全部通过"
+
+      - name: Failure notification context
+        if: failure()
+        run: |
+          echo "::warning title=线上验证失败::部署完成但健康检查未通过。请勿更改 Pages 配置；确认 DNS/CNAME 与 GitHub Pages 自定义域名设置后重跑或回滚。"

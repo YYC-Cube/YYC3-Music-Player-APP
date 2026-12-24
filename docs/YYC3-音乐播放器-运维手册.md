@@ -90,14 +90,15 @@ pnpm android:release  # 需 android/keystore.properties；缺失时出 unsigned 
 | `github` | `git@github.com:YYC-Cube/YYC3-Music-Player-APP.git` | 镜像（承载 GitHub Pages `my-music.yyc3.cn` 与 Actions CI） |
 
 **推送纪律**：`git push origin main && git push github main` 双推，主源为准。
-Web 发布 = push github main → Pages 自动部署（`public/CNAME`）。
+Web 发布 = push github main → `deploy-pages.yml` 自动部署至 GitHub Pages（自定义域名 `my-music.yyc3.cn`，`public/CNAME` 随构建进入 `dist/CNAME`；Pages 设置须为 Source: GitHub Actions + Custom domain: `my-music.yyc3.cn`）。
 APK 发布 = 打 `v*` 标签 → `android-apk.yml` 出 debug+release APK 与版本台账（签名走 Secrets）。
 
 ## 6. CI 说明
 
 | Workflow | 触发 | 内容 |
 | -------- | ---- | ---- |
-| `ci.yml` | push/PR main | tsc · 覆盖率门禁 + 徽章校验 · PWA 构建 · build:lib · Playwright（Chromium，3000 端口） |
+| `ci.yml` | push/PR main | tsc · 覆盖率门禁 + 徽章校验 · PWA 构建（含 CNAME 校验）· build:lib · Playwright（Chromium，3000 端口） |
+| `deploy-pages.yml` | push main / 手动 | 质量门禁 → 构建 → CNAME/PWA 产物校验 → GitHub Pages 自动部署 → `https://my-music.yyc3.cn` 健康检查 |
 | `android-apk.yml` | `v*` 标签 / 手动 | cap sync → debug APK →（配置 Secrets 时）签名 release APK → 产物归档 + 版本台账 |
 
 Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /

@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -15,6 +18,7 @@ jobs:
   verify:
     name: Type check · Unit tests · Build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -39,6 +43,12 @@ jobs:
       - name: Production build (PWA)
         run: pnpm run build
 
+      - name: Verify Pages domain (CNAME)
+        run: |
+          test -f dist/CNAME
+          test "$(cat dist/CNAME)" = "my-music.yyc3.cn"
+          echo "[pages] CNAME=my-music.yyc3.cn"
+
       - name: Library build + type declarations
         run: pnpm run build:lib
 
@@ -53,6 +63,7 @@ jobs:
   browser-test:
     name: Browser tests (Playwright · Chromium)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
