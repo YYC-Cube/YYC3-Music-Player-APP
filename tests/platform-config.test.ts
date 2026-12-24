@@ -4,7 +4,8 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 const root = process.cwd()
-const read = (rel: string) => readFileSync(resolve(root, rel), "utf8")
+const read = (rel: string) =>
+  readFileSync(resolve(root, rel), "utf8").replace(/\r\n/g, "\n")
 const readJson = <T = unknown>(rel: string): T => JSON.parse(read(rel)) as T
 const pngInfo = (rel: string) => {
   const buf = readFileSync(resolve(root, rel))

@@ -28,7 +28,7 @@ const read = (rel) => {
     fail(`缺少文件：${rel}`)
     return ""
   }
-  return readFileSync(p, "utf8")
+  return readFileSync(p, "utf8").replace(/\r\n/g, "\n")
 }
 const exists = (rel) => existsSync(join(root, rel))
 const sha256 = (rel) =>
@@ -964,7 +964,7 @@ const linkDocs = [
 const brokenLinks = []
 for (const doc of linkDocs) {
   if (!exists(doc)) continue
-  const content = readFileSync(join(root, doc), "utf8")
+  const content = readFileSync(join(root, doc), "utf8").replace(/\r\n/g, "\n")
   const dir = dirname(join(root, doc))
   for (const match of content.matchAll(
     /\]\((\.{1,2}\/[^)\s]+?\.md)(?:#[^)]*)?\)/g,
@@ -1008,7 +1008,7 @@ walkDocs(join(root, "docs"))
 const docIssues = []
 for (const full of allDocs) {
   const rel = relative(root, full)
-  const content = readFileSync(full, "utf8")
+  const content = readFileSync(full, "utf8").replace(/\r\n/g, "\n")
   const fm = content.match(/^---\n([\s\S]*?)\n---\n/)
   if (!fm) docIssues.push(`${rel}：缺少 frontmatter`)
   else {
