@@ -12,7 +12,6 @@ vite.config.*.timestamp-*
 *.log
 .claude-replay.*
 .tmp-*
-/.figma/design-context/
 .DS_Store
 coverage/
 

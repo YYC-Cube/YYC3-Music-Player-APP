@@ -1,0 +1,186 @@
+---
+file: YYC3-音乐播放器-运维手册.md
+title: YYC³ 音乐播放器运维手册 — MoYu 全链路运维操作规程
+description: MoYu 音乐播放器运维手册 — 环境基线、开发测试构建回路、安装包生产、版本发布、双远程拓扑、CI 与故障处理
+author: YYC³ Team <admin@0379.email>
+version: v1.0.0
+created: 2026-12-24
+updated: 2026-12-24
+status: active
+tags: [manual, operations, release]
+category: manual
+language: zh-CN
+audience: developers,release-managers
+complexity: intermediate
+---
+
+# YYC³ 音乐播放器运维手册 — MoYu 全链路运维操作规程
+
+> **_YYC³_**（YanYuCloudCube™ · 注册商标）
+> _言启象限 | 语枢未来_
+> **_Words Initiate Quadrants, Language Serves as Core for Future_**
+
+---
+
+## 文档说明
+
+| 属性 | 值 |
+| ---- | ---- |
+| **文档状态** | 生效 |
+| **适用工程** | `yyc3-music-player-app`（**MoYu** 本地优先音乐播放器，2026-12-24 品牌由 AURA 切换） |
+| **上游标规** | 《YYC³ 团队通用-多端适配》v2.1.0 ·《YYC³ 团队通用-安装生产》v1.0.0 |
+| **姊妹文档** | [安装包生产落地手册](YYC3-音乐播放器-安装包生产-落地手册.md) · [设计指导](YYC3-音乐播放器-设计指导/README.md) · [FigmaMake 移除归档](YYC3-音乐播放器-FigmaMake-移除归档.md) |
+| **读者** | 本仓开发者、发版管理员、值班运维 |
+
+---
+
+## 1. 项目概览
+
+- **产品**：MoYu — 免费、本地优先的音乐播放器（Web/PWA + Android 安装包）；
+- **技术栈**：React 19 · Vite 8 · Tailwind CSS v4 · TypeScript 5.7 · pnpm 10 · Capacitor 8（Android）；
+- **产品铁律**：无账号、无追踪、无上传；音频/元数据/历史全部留在设备本地；
+- **持久化**：IndexedDB（库名 `aura`，历史品牌保留以确保老用户媒体库不丢失）。
+
+## 2. 环境基线
+
+| 项 | 要求 | 备注 |
+| -- | ---- | ---- |
+| Node.js | 22 LTS（`.mise.toml` 锁定） | |
+| pnpm | 10.x（`packageManager` 字段锁定） | |
+| JDK | 21+（Android 构建） | Homebrew `openjdk@21` |
+| Android SDK | platforms;android-36 + build-tools;36.0.0 | `ANDROID_HOME=/opt/homebrew/share/android-commandlinetools`（本机）；`android/local.properties` 写 `sdk.dir`，不入库 |
+| Gradle | 8.14.3 wrapper（`-bin`） | 国内网络预置法见 §9.1 |
+| 浏览器测试 | `pnpm exec playwright install chromium` | 一次性 |
+
+## 3. 日常开发回路
+
+```bash
+pnpm install          # 依赖安装（frozen-lockfile）
+pnpm dev              # Vite dev server（端口取 $PORT，默认 8443）
+pnpm test             # Vitest 单测（29 例）
+pnpm test:coverage    # 覆盖率 + 阈值门禁（stmts 63 / branch 52 / funcs 56 / lines 65）
+node scripts/update-coverage-badge.mjs --check   # 徽章漂移校验（±2% 容差）
+pnpm exec tsc --noEmit
+pnpm build            # 生产构建（PWA precache）
+pnpm build:lib        # UI 套件库构建 + 类型声明
+pnpm test:browser     # Playwright（默认 3000 端口，MOYU_TEST_URL 覆盖；MOYU_PWA_TEST=1 跑离线门禁）
+```
+
+⚠️ **oxfmt 已知 bug**：`pnpm format` 会删除内联对象类型成员间的分号（`{ a: string; b: string }` →
+`{ a: string b: string }`）导致 tsc 语法错误，且会整文件改写未改动的脚本风格。跑完 format
+**必须** `tsc --noEmit` 核验并 revert 无关文件的改写（见 §9.2）。
+
+## 4. 安装包生产（Android）
+
+```bash
+pnpm cap:sync         # vite build → cap sync android（纪律：禁止同步过期 dist）
+pnpm android:debug    # → android/app/build/outputs/apk/debug/app-debug.apk（~10MB）
+pnpm android:release  # 需 android/keystore.properties；缺失时出 unsigned 包（仅本地验证）
+```
+
+版本绑定：`VERSION_ANCHOR.yaml` ↔ `android/app/build.gradle`（versionCode = major×10000+minor×100+patch）
+↔ `package.json`，三点一致才可发版。签名/密钥纪律、发版流程、验收清单详见
+[安装包生产落地手册](YYC3-音乐播放器-安装包生产-落地手册.md)。
+
+## 5. 版本库拓扑与发布
+
+| 远程 | 地址 | 角色 |
+| ---- | ---- | ---- |
+| `origin` | `http://192.168.3.45:8026/yyc3/YYC3-Music-Player-APP.git` | **Gitea 主源**（本地 NAS，凭据走 osxkeychain） |
+| `github` | `git@github.com:YYC-Cube/YYC3-Music-Player-APP.git` | 镜像（承载 GitHub Pages `my-music.yyc3.cn` 与 Actions CI） |
+
+**推送纪律**：`git push origin main && git push github main` 双推，主源为准。
+Web 发布 = push github main → Pages 自动部署（`public/CNAME`）。
+APK 发布 = 打 `v*` 标签 → `android-apk.yml` 出 debug+release APK 与版本台账（签名走 Secrets）。
+
+## 6. CI 说明
+
+| Workflow | 触发 | 内容 |
+| -------- | ---- | ---- |
+| `ci.yml` | push/PR main | tsc · 覆盖率门禁 + 徽章校验 · PWA 构建 · build:lib · Playwright（Chromium，3000 端口） |
+| `android-apk.yml` | `v*` 标签 / 手动 | cap sync → debug APK →（配置 Secrets 时）签名 release APK → 产物归档 + 版本台账 |
+
+Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /
+`ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`。
+
+## 7. 数据与品牌兼容（重要）
+
+| 兼容项 | 处理 | 原因 |
+| ------ | ---- | ---- |
+| IndexedDB 库名 `aura` | **保留不改** | 改名即丢失存量用户媒体库（本地优先承诺） |
+| SW 缓存 `aura-shell-*` | 新 SW activate 时清理（`moyu-shell-*` 接替） | 品牌切换不留孤儿缓存 |
+| 环境变量 `AURA_TEST_URL`/`AURA_PWA_TEST` | 更名 `MOYU_*`（2026-12-24） | 品牌统一；CI 已同步 |
+| BroadcastChannel/CustomEvent | `moyu-library` / `moyu-artwork-changed` | 运行时内部通道，两端同版本一致 |
+
+## 8. 文档地图
+
+| 文档 | 用途 |
+| ---- | ---- |
+| `docs/YYC3-团队通用-标规文档/` | 团队标规（多端适配 · 安装生产） |
+| `docs/YYC3-音乐播放器-安装包生产-落地手册.md` | Capacitor 生产线操作规程 |
+| `docs/YYC3-音乐播放器-设计指导/` | UI 套件指导（接入/令牌/组件/视觉） |
+| `docs/YYC3-音乐播放器-FigmaMake-移除归档.md` | 平台目录移除归档 |
+| `docs/logs/`、`docs/reports/` | 历史会话日志与审核报告 |
+
+## 9. 故障处理
+
+### 9.1 Gradle wrapper 下载超时（国内网络）
+
+本机 Java HTTP 客户端连 `services.gradle.org` 超时但 curl 正常。预置法：
+
+```bash
+curl -L -o /tmp/gradle-8.14.3-bin.zip https://mirrors.cloud.tencent.com/gradle/gradle-8.14.3-bin.zip
+unzip -q /tmp/gradle-8.14.3-bin.zip -d "$HOME/.gradle/wrapper/dists/gradle-8.14.3-bin/<hash>/"
+# <hash> = distributionUrl 的 base36(md5)，见 android/gradle/wrapper/gradle-wrapper.properties
+```
+
+CI（GitHub runner）网络正常，不受影响。
+
+### 9.2 oxfmt 破坏内联类型
+
+`pnpm format` 后 tsc 报 `TS1005: ';' expected` 且指向类型字面量 → 手工补回成员分号；
+同时检查 `git diff` 是否有整文件风格改写（如 `scripts/*.mjs`），无关文件一律 revert。
+
+### 9.3 覆盖率徽章漂移
+
+CI `Coverage badge check` 红 → 本地 `pnpm test:coverage && node scripts/update-coverage-badge.mjs`
+同步徽章后提交（README 中英文两区徽章均需一致）。
+
+### 9.4 Gitea 推送
+
+HTTP 传输 + osxkeychain 凭据；凭据失效时用 `gt auth login`（SSH key 模式）重新登记。
+SSH 端口 22/8026 均未开放 git 服务，勿走 SSH 远程。
+
+### 9.5 Android 模拟器验证
+
+```bash
+# SDK 36 arm64 镜像 + emulator 已装于 $ANDROID_HOME
+echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n moyu-test \
+  -k "system-images;android-36;google_apis;arm64-v8a" -d pixel_7 --force
+$ANDROID_HOME/emulator/emulator -avd moyu-test -no-window -no-audio -gpu swiftshader_indirect
+adb wait-for-device && adb shell getprop sys.boot_completed   # 等 1
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.yyc3.music/.MainActivity
+adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
+```
+
+## 10. 度量与值班
+
+- 发版后观察：GitHub Actions 两 workflow 全绿；Pages 站点 `my-music.yyc3.cn` 可达且版本正确；
+- 安装包：debug APK 安装启动零崩溃（§9.5 冒烟）；版本台账字段完整；
+- 回滚：Web 走 git revert + 双推重部署；APK 走上一 versionCode 重发（禁热更新回退未验证包）。
+
+## 变更历史
+
+| 版本 | 日期 | 变更内容 | 作者 |
+| ---- | ---- | -------- | ---- |
+| v1.0.0 | 2026-12-24 | 初版：环境/回路/安装包/拓扑/CI/兼容/故障处理全量规程 | YYC³ Team |
+
+---
+
+<p align="center">
+  <b>YYC³</b>（YanYuCloudCube™ · 注册商标）<br>
+  言启象限 | 语枢未来<br>
+  <i>Words Initiate Quadrants, Language Serves as Core for Future</i><br>
+  <sub>© 2026 YanYuCloudCube™（YYC³）· <a href="mailto:admin@0379.email">admin@0379.email</a></sub>
+</p>

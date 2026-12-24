@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { Button, Field, Heading, Modal, Select } from "../components/ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import { themes, themeStyle, validTheme, contrast } from "../themes"
 import { canvasModeIds, type CanvasMode, type Theme } from "../models"
 import { canvasModes } from "../components/ListeningVisual"
@@ -35,13 +35,13 @@ export default function Appearance({
 }: {
   preview: (theme?: Theme) => void
 }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     [editor, setEditor] = useState(false),
     [draft, setDraft] = useState<Theme>(themes[0])
   const all = [
     themes.find((t) => t.id === "glass")!,
     ...themes.filter((t) => t.id !== "glass"),
-    ...aura.prefs.customs,
+    ...moyu.prefs.customs,
   ]
   function edit(theme: Theme) {
     const value = {
@@ -49,7 +49,7 @@ export default function Appearance({
       id: theme.id.startsWith("custom-")
         ? theme.id
         : `custom-${crypto.randomUUID()}`,
-      name: theme.id.startsWith("custom-") ? theme.name : "我的 AURA",
+      name: theme.id.startsWith("custom-") ? theme.name : "我的 MoYu",
     }
     setDraft(value)
     preview(value)
@@ -66,7 +66,7 @@ export default function Appearance({
   }
   async function save() {
     if (!validTheme(draft)) {
-      aura.notify("请填写名称，并使用有效的六位十六进制颜色。")
+      moyu.notify("请填写名称，并使用有效的六位十六进制颜色。")
       return
     }
     if (
@@ -75,13 +75,13 @@ export default function Appearance({
           contrast(bg, draft.text) < 4.5 || contrast(bg, draft.muted) < 4.5,
       )
     ) {
-      aura.notify(
+      moyu.notify(
         "文字与次要文字在画布和表面上的对比度至少需要 4.5:1。请先调整颜色再保存。",
       )
       return
     }
-    await aura.preferences({
-      customs: [...aura.prefs.customs.filter((t) => t.id !== draft.id), draft],
+    await moyu.preferences({
+      customs: [...moyu.prefs.customs.filter((t) => t.id !== draft.id), draft],
       theme: draft.id,
     })
     close()
@@ -92,7 +92,7 @@ export default function Appearance({
       if (file.size > 100000) throw new Error("主题文件过大。")
       const t: unknown = JSON.parse(await file.text())
       if (!validTheme(t))
-        throw new Error("无效的 AURA 主题。颜色必须是六位十六进制值。")
+        throw new Error("无效的 MoYu 主题。颜色必须是六位十六进制值。")
       if (
         [t.bg, t.surface].some(
           (bg) => contrast(bg, t.text) < 4.5 || contrast(bg, t.muted) < 4.5,
@@ -100,10 +100,10 @@ export default function Appearance({
       )
         throw new Error("该主题的文字对比度需要更高（至少 4.5:1）。")
       const value = { ...t, id: `custom-${crypto.randomUUID()}` }
-      await aura.preferences({ customs: [...aura.prefs.customs, value] })
-      aura.notify("主题已导入。选择它即可应用。")
+      await moyu.preferences({ customs: [...moyu.prefs.customs, value] })
+      moyu.notify("主题已导入。选择它即可应用。")
     } catch (e) {
-      aura.notify(e instanceof Error ? e.message : "主题导入失败。")
+      moyu.notify(e instanceof Error ? e.message : "主题导入失败。")
     }
   }
   return (
@@ -119,7 +119,7 @@ export default function Appearance({
         <Button
           variant="primary"
           onClick={() =>
-            edit(all.find((t) => t.id === aura.prefs.theme) || themes[0])
+            edit(all.find((t) => t.id === moyu.prefs.theme) || themes[0])
           }
         >
           <Palette size={17} />
@@ -134,7 +134,7 @@ export default function Appearance({
         {all.map((t) => (
           <div
             className={`theme-card ${
-              aura.prefs.theme === t.id ? "chosen" : ""
+              moyu.prefs.theme === t.id ? "chosen" : ""
             }`}
             key={t.id}
           >
@@ -143,7 +143,7 @@ export default function Appearance({
               className={`theme-preview material-${t.material || "studio"}`}
               style={themeStyle(t)}
               aria-label={`应用 ${t.name}`}
-              onClick={() => void aura.preferences({ theme: t.id })}
+              onClick={() => void moyu.preferences({ theme: t.id })}
             >
               <div className="theme-preview-sidebar">
                 <div />
@@ -163,7 +163,7 @@ export default function Appearance({
                   <div />
                 </div>
               </div>
-              {aura.prefs.theme === t.id && (
+              {moyu.prefs.theme === t.id && (
                 <span className="theme-check">
                   <Check size={17} />
                 </span>
@@ -217,9 +217,9 @@ export default function Appearance({
                 <Button
                   variant="ghost"
                   onClick={() =>
-                    void aura.preferences({
+                    void moyu.preferences({
                       customs: [
-                        ...aura.prefs.customs,
+                        ...moyu.prefs.customs,
                         {
                           ...t,
                           id: `custom-${crypto.randomUUID()}`,
@@ -236,14 +236,14 @@ export default function Appearance({
                   variant="ghost"
                   onClick={() => {
                     if (confirm("删除这个自定义主题？音乐和播放列表不受影响。"))
-                      void aura.preferences({
-                        customs: aura.prefs.customs.filter(
+                      void moyu.preferences({
+                        customs: moyu.prefs.customs.filter(
                           (c) => c.id !== t.id,
                         ),
                         theme:
-                          aura.prefs.theme === t.id
+                          moyu.prefs.theme === t.id
                             ? "midnight"
-                            : aura.prefs.theme,
+                            : moyu.prefs.theme,
                       })
                   }}
                 >
@@ -267,9 +267,9 @@ export default function Appearance({
           </div>
           <Select
             aria-label="默认画布模式"
-            value={aura.prefs.mode}
+            value={moyu.prefs.mode}
             onValueChange={(value) =>
-              void aura.preferences({ mode: value as CanvasMode })
+              void moyu.preferences({ mode: value as CanvasMode })
             }
           >
             {canvasModeIds.map((m) => (
@@ -286,22 +286,22 @@ export default function Appearance({
           </div>
           <Field
             type="checkbox"
-            checked={aura.prefs.reducedMotion}
+            checked={moyu.prefs.reducedMotion}
             onChange={(e) =>
-              void aura.preferences({ reducedMotion: e.target.checked })
+              void moyu.preferences({ reducedMotion: e.target.checked })
             }
           />
         </label>
         <label className="settings-row">
           <div>
             <strong>一个小伙伴</strong>
-            <p className="muted">显示一个原创的装饰性 AURA 小伙伴。</p>
+            <p className="muted">显示一个原创的装饰性 MoYu 小伙伴。</p>
           </div>
           <Field
             type="checkbox"
-            checked={aura.prefs.companion}
+            checked={moyu.prefs.companion}
             onChange={(e) =>
-              void aura.preferences({ companion: e.target.checked })
+              void moyu.preferences({ companion: e.target.checked })
             }
           />
         </label>
@@ -322,7 +322,7 @@ export default function Appearance({
         </label>
         <Button
           onClick={() =>
-            void aura.preferences({
+            void moyu.preferences({
               theme: "glass",
               reducedMotion: false,
               companion: false,
@@ -337,7 +337,7 @@ export default function Appearance({
       <Modal
         open={editor}
         onClose={close}
-        title="打造你自己的 AURA"
+        title="打造你自己的 MoYu"
         description="你看到的是实时预览。只有应用之后，更改才会保存。"
       >
         <div className="form-stack">

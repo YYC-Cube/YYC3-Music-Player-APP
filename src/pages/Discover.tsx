@@ -24,7 +24,7 @@ import {
   Select,
   Slider,
 } from "../components/ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import { player } from "../playback"
 import type {
   RecommendationProfile,
@@ -65,10 +65,10 @@ export default function Discover({
   onRelink: (track: Track) => void
   navigate: (id: string) => void
 }) {
-  const aura = useAura()
+  const moyu = useMoYu()
   const [purpose, setPurpose] = useState<RecommendationPurpose>("happy")
   const stored =
-    aura.recommendationProfiles[purpose] ||
+    moyu.recommendationProfiles[purpose] ||
     defaultRecommendationProfiles[purpose]
   const [preferredGenres, setPreferredGenres] = useState("")
   const [preferredTags, setPreferredTags] = useState("")
@@ -88,22 +88,22 @@ export default function Discover({
   const result = useMemo(
     () =>
       generateSmartPlaylist({
-        tracks: aura.tracks,
-        events: aura.events,
+        tracks: moyu.tracks,
+        events: moyu.events,
         purpose,
         profile,
-        feedback: aura.recommendationFeedback,
-        settings: aura.recommendationSettings,
-        personalized: aura.prefs.personalizedRecommendations,
+        feedback: moyu.recommendationFeedback,
+        settings: moyu.recommendationSettings,
+        personalized: moyu.prefs.personalizedRecommendations,
         now: Date.now(),
-        seed: aura.recommendationSettings.refreshSeeds[purpose] || 0,
+        seed: moyu.recommendationSettings.refreshSeeds[purpose] || 0,
       }),
     [
-      aura.events,
-      aura.prefs.personalizedRecommendations,
-      aura.recommendationFeedback,
-      aura.recommendationSettings,
-      aura.tracks,
+      moyu.events,
+      moyu.prefs.personalizedRecommendations,
+      moyu.recommendationFeedback,
+      moyu.recommendationSettings,
+      moyu.tracks,
       profile,
       purpose,
     ],
@@ -111,16 +111,16 @@ export default function Discover({
   const generatedIds = result.entries.map((entry) => entry.trackId)
   const draftIds = drafts[purpose] || generatedIds
   const draftTracks = draftIds
-    .map((id) => aura.tracks.find((track) => track.id === id))
+    .map((id) => moyu.tracks.find((track) => track.id === id))
     .filter((track): track is Track => !!track)
   const selected = recommendationPurposes.find((item) => item.id === purpose)!
-  const excluded = aura.tracks.filter((track) =>
-    aura.recommendationSettings.excludedTrackIds.includes(track.id),
+  const excluded = moyu.tracks.filter((track) =>
+    moyu.recommendationSettings.excludedTrackIds.includes(track.id),
   )
   const updateDraft = (ids: string[]) =>
     setDrafts((current) => ({ ...current, [purpose]: ids }))
   const saveProfile = (patch: Partial<RecommendationProfile>) =>
-    aura.saveRecommendationProfile({
+    moyu.saveRecommendationProfile({
       ...profile,
       ...patch,
       purpose,
@@ -154,7 +154,7 @@ export default function Discover({
         <div className="section-heading">
           <div>
             <Heading>选择一个用途</Heading>
-            <p className="muted">AURA 只使用你实际保存的元数据。</p>
+            <p className="muted">MoYu 只使用你实际保存的元数据。</p>
           </div>
         </div>
         <div className="purpose-grid" aria-label="选择播放列表用途">
@@ -184,7 +184,7 @@ export default function Discover({
           <Heading>{selected.name}</Heading>
           <p className="muted">{selected.detail}</p>
           <p className="discovery-explainer">
-            {aura.prefs.personalizedRecommendations
+            {moyu.prefs.personalizedRecommendations
               ? "在真实元数据匹配之后，最爱、播放次数、近期度和相关聆听时段可能作为微小的平局参考。"
               : "聆听行为已关闭。标签、流派、偏好和直接反馈仍然生效。"}
           </p>
@@ -219,7 +219,7 @@ export default function Discover({
           </Button>
           <Button
             onClick={() => {
-              void aura.refreshRecommendations(purpose)
+              void moyu.refreshRecommendations(purpose)
               setDrafts((current) => ({ ...current, [purpose]: undefined }))
             }}
           >
@@ -234,7 +234,7 @@ export default function Discover({
           <div>
             <Heading>可选偏好</Heading>
             <p className="muted">
-              仅按逗号分隔的内容精确匹配。AURA 不会推断缺失的元数据。
+              仅按逗号分隔的内容精确匹配。MoYu 不会推断缺失的元数据。
             </p>
           </div>
         </div>
@@ -314,11 +314,11 @@ export default function Discover({
             <span>
               {result.limitation === "no-match"
                 ? "没有找到匹配的元数据。请为曲目添加流派或心情/活动标签，或放宽你的偏好筛选。"
-                : `只有 ${result.eligibleCount} 首曲目有真实的匹配依据，因此 AURA 不会用无关音乐凑数。`}
+                : `只有 ${result.eligibleCount} 首曲目有真实的匹配依据，因此 MoYu 不会用无关音乐凑数。`}
             </span>
           </div>
         )}
-        {!aura.tracks.length ? (
+        {!moyu.tracks.length ? (
           <div className="library-empty">
             <Compass size={44} />
             <Heading>智能播放列表从你的音乐开始。</Heading>
@@ -335,7 +335,7 @@ export default function Discover({
               const scored = result.entries.find(
                 (entry) => entry.trackId === track.id,
               )
-              const feedback = aura.recommendationFeedback.find(
+              const feedback = moyu.recommendationFeedback.find(
                 (item) => item.purpose === purpose && item.trackId === track.id,
               )
               return (
@@ -364,7 +364,7 @@ export default function Discover({
                       aria-pressed={feedback?.affinity === 1}
                       className={feedback?.affinity === 1 ? "active" : ""}
                       onClick={() =>
-                        void aura.setRecommendationFeedback(
+                        void moyu.setRecommendationFeedback(
                           purpose,
                           track.id,
                           feedback?.affinity === 1 ? undefined : 1,
@@ -378,7 +378,7 @@ export default function Discover({
                       aria-pressed={feedback?.affinity === -1}
                       className={feedback?.affinity === -1 ? "active" : ""}
                       onClick={() =>
-                        void aura.setRecommendationFeedback(
+                        void moyu.setRecommendationFeedback(
                           purpose,
                           track.id,
                           feedback?.affinity === -1 ? undefined : -1,
@@ -390,7 +390,7 @@ export default function Discover({
                     <IconButton
                       label={`排除 ${track.title}`}
                       onClick={() => {
-                        void aura.setTrackExcluded(track.id, true)
+                        void moyu.setTrackExcluded(track.id, true)
                         updateDraft(draftIds.filter((id) => id !== track.id))
                       }}
                     >
@@ -428,7 +428,7 @@ export default function Discover({
         ) : (
           <div className="library-empty">
             <Sparkles size={42} />
-            <Heading>AURA 不会瞎猜。</Heading>
+            <Heading>MoYu 不会瞎猜。</Heading>
             <p className="muted">
               编辑你的曲目，添加流派和心情/活动标签，然后刷新。
             </p>
@@ -468,7 +468,7 @@ export default function Discover({
                   step={0.5}
                   value={value}
                   disabled={
-                    behavioral && !aura.prefs.personalizedRecommendations
+                    behavioral && !moyu.prefs.personalizedRecommendations
                   }
                   onChange={(event) =>
                     setWeights({
@@ -517,7 +517,7 @@ export default function Discover({
                 <small className="muted">{track.artist}</small>
               </span>
               <Button
-                onClick={() => void aura.setTrackExcluded(track.id, false)}
+                onClick={() => void moyu.setTrackExcluded(track.id, false)}
               >
                 恢复
               </Button>
@@ -539,7 +539,7 @@ export default function Discover({
             value={addSearch}
             onChange={(event) => setAddSearch(event.target.value)}
           />
-          {aura.tracks
+          {moyu.tracks
             .filter(
               (track) =>
                 !draftIds.includes(track.id) &&
@@ -576,7 +576,7 @@ export default function Discover({
           onSubmit={(event) => {
             event.preventDefault()
             const id = crypto.randomUUID()
-            void aura
+            void moyu
               .playlist({
                 id,
                 name: playlistName.trim().slice(0, 100),
@@ -586,7 +586,7 @@ export default function Discover({
               })
               .then(() => {
                 setSaveOpen(false)
-                aura.notify("智能播放列表已保存。")
+                moyu.notify("智能播放列表已保存。")
                 navigate(`playlist/${id}`)
               })
           }}

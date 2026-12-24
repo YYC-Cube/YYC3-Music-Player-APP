@@ -4,9 +4,29 @@ import tailwindcss from "@tailwindcss/vite"
 import { VitePWA } from "vite-plugin-pwa"
 import path from "node:path"
 
-import siteConfiguration from "./.figma/make/site.json"
+// 站点外壳配置：原 .figma/make/site.json（Figma Make 平台）内联于此，
+// 关键内容已归档至 docs/YYC3-音乐播放器-FigmaMake-移除归档.md。
+const siteConfiguration = {
+  title: "MoYu — 你的个人声音空间",
+  description:
+    "MoYu 是一款免费、本地优先的音乐播放器。导入一次歌曲，即可创建播放列表、切换精美主题、观看实时波形并查看收听统计。无需账号、无跟踪，你的音乐永不离开设备。",
+  language: "zh-CN",
+  robots: {
+    index: false,
+  },
+  accessibility: {
+    addBypassLinks: false,
+    ignoreReducedMotion: false,
+  },
+  icons: {
+    icon: "",
+  },
+  openGraph: {
+    image: "/thumbnail.png",
+  },
+}
 
-// AURA build configuration. Copyright (c) 2026 Develofer2. MIT License.
+// MoYu build configuration. Copyright (c) 2026 YYC³ Team. MIT License.
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development"
@@ -30,8 +50,8 @@ export default defineConfig(({ mode }) => {
         injectRegister: false,
         includeAssets: ["thumbnail.png", "offline.html"],
         manifest: {
-          name: "AURA — 本地音乐播放器",
-          short_name: "AURA",
+          name: "MoYu — 本地音乐播放器",
+          short_name: "MoYu",
           description:
             "私有、本地优先的音乐播放器，只为属于你自己的音乐收藏而设计。",
           display: "standalone",

@@ -139,9 +139,9 @@ test("responsive layouts have no horizontal overflow", async ({ page }) => {
     ).toBe(true)
   }
   await page.setViewportSize({ width: 1440, height: 1100 })
-  await page.screenshot({ path: "/tmp/aura-desktop.png", fullPage: true })
+  await page.screenshot({ path: "/tmp/moyu-desktop.png", fullPage: true })
   await page.setViewportSize({ width: 390, height: 900 })
-  await page.screenshot({ path: "/tmp/aura-mobile.png", fullPage: true })
+  await page.screenshot({ path: "/tmp/moyu-mobile.png", fullPage: true })
 })
 test("live analysis, seeking, repeat and theme changes preserve one audio element", async ({
   page,
@@ -200,7 +200,7 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
     position: { x: bounds!.width * 0.75, y: bounds!.height / 2 },
   })
   await expect
-    .poll(async () =>
+    .poll(() =>
       Number(
         await page.locator(".mini-controls input[type=range]").inputValue(),
       ),
@@ -218,7 +218,9 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
     .locator(".main-nav")
     .getByRole("button", { name: "你的媒体库" })
     .click()
-  await page.getByRole("button", { name: "Long signal 的更多操作" }).click()
+  await page
+    .getByRole("button", { name: "Long signal 的更多操作" })
+    .click()
   await expect(page.getByText(/0 次有效播放/)).toBeVisible()
 })
 test("duplicate import, unavailable audio and relink preserve track identity", async ({

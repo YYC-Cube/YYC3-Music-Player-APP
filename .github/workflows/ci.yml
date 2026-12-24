@@ -85,7 +85,7 @@ jobs:
 
       - name: Browser tests
         env:
-          AURA_TEST_URL: http://localhost:3000
+          MOYU_TEST_URL: http://localhost:3000
         run: pnpm run test:browser
 
       - name: Upload Playwright report on failure

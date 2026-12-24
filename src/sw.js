@@ -9,7 +9,7 @@ const version = manifest
     0,
   )
   .toString(36)
-const CACHE_NAME = `aura-shell-${version}`
+const CACHE_NAME = `moyu-shell-${version}`
 const assetUrls = [
   ...new Set(
     manifest.map((entry) => new URL(entry.url, self.registration.scope).href),
@@ -32,7 +32,10 @@ self.addEventListener("activate", (event) => {
         Promise.all(
           names
             .filter(
-              (name) => name.startsWith("aura-shell-") && name !== CACHE_NAME,
+              // 同时清理旧品牌时代的遗留缓存（aura-shell-*）。
+              (name) =>
+                (name.startsWith("moyu-shell-") && name !== CACHE_NAME) ||
+                name.startsWith("aura-shell-"),
             )
             .map((name) => caches.delete(name)),
         ),

@@ -75,7 +75,7 @@ test("mobile navigation never covers the header and dismisses cleanly", async ({
   expect(
     await isReachable(panel.getByRole("button", { name: "关闭对话框" })),
   ).toBe(true)
-  await page.screenshot({ path: "/tmp/aura-mobile-navigation.png" })
+  await page.screenshot({ path: "/tmp/moyu-mobile-navigation.png" })
 
   await chooseOption(page.getByRole("combobox", { name: "应用主题" }), "analog")
   await expect(panel).toHaveCount(0)
@@ -92,7 +92,7 @@ test("mobile navigation never covers the header and dismisses cleanly", async ({
   await expect(panel).toBeVisible()
   await page.getByRole("button", { name: "关闭导航", exact: true }).click()
   await expect(panel).toHaveCount(0)
-  await page.screenshot({ path: "/tmp/aura-mobile-header.png" })
+  await page.screenshot({ path: "/tmp/moyu-mobile-header.png" })
 })
 
 test("short screens retain access to navigation links and pinned import action", async ({

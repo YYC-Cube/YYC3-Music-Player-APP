@@ -147,9 +147,9 @@ test("small-screen menus remain inside the viewport and filters stay readable", 
     ).toBe(true)
   }
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.screenshot({ path: "/tmp/aura-controls-mobile.png" })
+  await page.screenshot({ path: "/tmp/moyu-controls-mobile.png" })
   await page.getByRole("combobox", { name: "筛选曲目" }).click()
-  await page.screenshot({ path: "/tmp/aura-controls-mobile-menu.png" })
+  await page.screenshot({ path: "/tmp/moyu-controls-mobile-menu.png" })
 })
 
 test("dropdown animation respects reduced motion", async ({ page }) => {

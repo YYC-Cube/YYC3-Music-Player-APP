@@ -16,7 +16,7 @@ export interface StageProps {
   scrub: ReturnType<typeof useScrub>
 }
 
-const hash = (value = "aura") =>
+const hash = (value = "moyu") =>
   [...value].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
 
 /** Colour for the i-th element of a visual, following the chosen palette. */

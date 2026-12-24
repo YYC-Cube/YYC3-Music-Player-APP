@@ -23,7 +23,7 @@ complexity: basic
 
 ## 一、执行摘要
 
-本轮针对 AURA 音乐播放器完成三项闭环目标的全链路审核与落地：**① Logo 全端点准确引用**（浏览器标签 favicon、apple-touch-icon、PWA manifest 三档图标、maskable 专用图标、应用内品牌标，全部替换为 `yyc3-music-logo/` D董Music 品牌资产并按真实尺寸引用）；**② 全链路中文化**（HTML `lang="zh-CN"`、站点元数据、PWA manifest、离线页、40 个源文件的 500+ 条 UI 文案就地译为简体中文，默认语言 zh-CN）；**③ YYC 自有包 `@yyc3/i18n-core` 真实接入**（经临时 alias 兼容层过渡后切换至真实包 3.6.1，选用 `./browser` 零 Node 依赖子路径，兼容层已全部下线）。全部验证通道绿灯：`tsc --noEmit` 零错误、Vitest 20/20、生产构建 + PWA precache 106 条、`build:lib` 通过、覆盖率与 CI 门禁基线一致。**无阻断遗留项，一项 P0 提交动作待执行**（品牌图资目录尚未入库）。
+本轮针对 MoYu 音乐播放器完成三项闭环目标的全链路审核与落地：**① Logo 全端点准确引用**（浏览器标签 favicon、apple-touch-icon、PWA manifest 三档图标、maskable 专用图标、应用内品牌标，全部替换为 `yyc3-music-logo/` D董Music 品牌资产并按真实尺寸引用）；**② 全链路中文化**（HTML `lang="zh-CN"`、站点元数据、PWA manifest、离线页、40 个源文件的 500+ 条 UI 文案就地译为简体中文，默认语言 zh-CN）；**③ YYC 自有包 `@yyc3/i18n-core` 真实接入**（经临时 alias 兼容层过渡后切换至真实包 3.6.1，选用 `./browser` 零 Node 依赖子路径，兼容层已全部下线）。全部验证通道绿灯：`tsc --noEmit` 零错误、Vitest 20/20、生产构建 + PWA precache 106 条、`build:lib` 通过、覆盖率与 CI 门禁基线一致。**无阻断遗留项，一项 P0 提交动作待执行**（品牌图资目录尚未入库）。
 
 ## 二、审核范围与闭环目标
 
@@ -74,7 +74,7 @@ complexity: basic
 
 ### 5.1 Logo 品牌化 — 优
 
-全端点统一为 D董Music 品牌资产，无混用残留（旧 AURA 波形 SVG 已从引用中移除，文件保留于 `public/favicon.svg` 未删除）。maskable 图标按 Android 规范合成（不透明底 + 安全区），避免了「直接用带透明通道方图当 maskable 导致启动器裁切破相」的常见缺陷。应用内 `Navigation` 品牌标同步替换并保持两种布局（rail/全宽）一致。CSP `img-src 'self'` 下全部引用同为源，无安全面变化。
+全端点统一为 D董Music 品牌资产，无混用残留（旧 MoYu 波形 SVG 已从引用中移除，文件保留于 `public/favicon.svg` 未删除）。maskable 图标按 Android 规范合成（不透明底 + 安全区），避免了「直接用带透明通道方图当 maskable 导致启动器裁切破相」的常见缺陷。应用内 `Navigation` 品牌标同步替换并保持两种布局（rail/全宽）一致。CSP `img-src 'self'` 下全部引用同为源，无安全面变化。
 
 ### 5.2 全链路中文化 — 良
 
@@ -93,7 +93,7 @@ complexity: basic
 | P1 | Playwright 浏览器套件未覆盖 manifest 图标与 favicon 端点 | 品牌资产回归无自动化守护 |
 | P1 | `en` 语言包为空、UI 未走 `t()` | 语言切换基础设施可用但无内容层 |
 | P2 | `main.tsx` 读取 `yyc3.i18n.locale` 属上游包内部实现细节 | 上游升级若改键名需同步（已封装在单点） |
-| P2 | 旧 `public/favicon.svg`（AURA 旧标）与 `pwa-192/512` 同名旧文件已被替换，但 `includeAssets` 仍列 `favicon.svg` | 无功能影响；可在下次清理轮删除旧 SVG |
+| P2 | 旧 `public/favicon.svg`（MoYu 旧标）与 `pwa-192/512` 同名旧文件已被替换，但 `includeAssets` 仍列 `favicon.svg` | 无功能影响；可在下次清理轮删除旧 SVG |
 
 ## 七、改进建议
 

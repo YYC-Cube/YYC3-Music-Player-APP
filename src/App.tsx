@@ -18,7 +18,7 @@ import {
   Download,
   CircleHelp,
 } from "lucide-react"
-import Provider, { useAura } from "./state"
+import Provider, { useMoYu } from "./state"
 import {
   Button,
   Field,
@@ -63,7 +63,7 @@ const links = [
   },
 ]
 function Shell() {
-  const aura = useAura()
+  const moyu = useMoYu()
   const connectivity = useConnectivity()
   const pwa = usePwa()
   const [page, setPage] = useState(location.hash.slice(1) || "home"),
@@ -78,7 +78,7 @@ function Shell() {
     [mobileMenu, setMobileMenu] = useState(false),
     [drawer, setDrawer] = useState(false),
     [offlineIntro, setOfflineIntro] = useState(
-      !aura.prefs.offlineIntroDismissed,
+      !moyu.prefs.offlineIntroDismissed,
     )
   useEffect(() => {
     if (!drawer) return
@@ -87,8 +87,8 @@ function Shell() {
     return () => window.removeEventListener("keydown", close)
   }, [drawer])
   useEffect(() => {
-    if (aura.prefs.offlineIntroDismissed) setOfflineIntro(false)
-  }, [aura.prefs.offlineIntroDismissed])
+    if (moyu.prefs.offlineIntroDismissed) setOfflineIntro(false)
+  }, [moyu.prefs.offlineIntroDismissed])
   function navigate(id: string) {
     // Track the route-history depth so the Android back button can map to
     // history.back() and only exit at the route root (安装生产标规 §5.7).
@@ -111,7 +111,7 @@ function Shell() {
     setImportOpen(true)
   }
   useEffect(() => {
-    document.title = "AURA — 你的个人声音空间"
+    document.title = "MoYu — 你的个人声音空间"
     document.documentElement.lang = "zh-CN"
   }, [])
   useEffect(() => {
@@ -198,7 +198,7 @@ function Shell() {
   }, [])
   const activeTheme =
     preview ||
-    [...themes, ...aura.prefs.customs].find((t) => t.id === aura.prefs.theme) ||
+    [...themes, ...moyu.prefs.customs].find((t) => t.id === moyu.prefs.theme) ||
     themes[0]
   useEffect(() => {
     const style = {
@@ -217,24 +217,24 @@ function Shell() {
     )
     document.documentElement.classList.toggle(
       "reduced-motion",
-      aura.prefs.reducedMotion || activeTheme.motion === "none",
+      moyu.prefs.reducedMotion || activeTheme.motion === "none",
     )
     syncNativeChrome(activeTheme)
-  }, [activeTheme, aura.prefs.reducedMotion])
-  if (aura.error)
+  }, [activeTheme, moyu.prefs.reducedMotion])
+  if (moyu.error)
     return (
       <div className="recovery-screen">
         <ShieldCheck size={40} />
         <Heading level={1}>你的媒体库需要处理。</Heading>
-        <p>{aura.error}</p>
+        <p>{moyu.error}</p>
         <p>
-          请确认浏览器已启用本地存储。AURA
+          请确认浏览器已启用本地存储。MoYu
           不会用临时数据静默替换你已保存的媒体库。
         </p>
         <Button onClick={() => location.reload()}>重试存储</Button>
       </div>
     )
-  if (!aura.ready)
+  if (!moyu.ready)
     return (
       <div className="loading-screen">
         <AudioLines size={40} />
@@ -245,7 +245,7 @@ function Shell() {
     <div
       data-material={activeTheme.material || "studio"}
       className={`app theme-${activeTheme.id} background-${activeTheme.background || "solid"} ${
-        aura.prefs.reducedMotion || activeTheme.motion === "none"
+        moyu.prefs.reducedMotion || activeTheme.motion === "none"
           ? "reduced-motion"
           : ""
       }`}
@@ -308,7 +308,7 @@ function Shell() {
             >
               {mobileMenu ? <X size={20} /> : <Menu size={20} />}
             </IconButton>
-            <span>AURA</span>
+            <span>MoYu</span>
             <strong>
               {page.startsWith("playlist")
                 ? "播放列表"
@@ -324,12 +324,12 @@ function Shell() {
                 aria-label="应用主题"
                 icon={<Palette size={20} />}
                 title={`更换主题：${activeTheme.name}`}
-                value={aura.prefs.theme}
+                value={moyu.prefs.theme}
                 onValueChange={(value) =>
-                  void aura.preferences({ theme: value })
+                  void moyu.preferences({ theme: value })
                 }
               >
-                {[...themes, ...aura.prefs.customs].map((t) => (
+                {[...themes, ...moyu.prefs.customs].map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
@@ -368,11 +368,11 @@ function Shell() {
                   : "在线 · 本地且私密"}
             </span>
             {pwa.installPrompt && !pwa.installed && (
-              <IconButton label="安装 AURA" onClick={() => void pwa.install()}>
+              <IconButton label="安装 MoYu" onClick={() => void pwa.install()}>
                 <Download size={19} />
               </IconButton>
             )}
-            <IconButton label="AURA 工作原理" onClick={() => setGuide(true)}>
+            <IconButton label="MoYu 工作原理" onClick={() => setGuide(true)}>
               <CircleHelp size={19} />
             </IconButton>
             <IconButton label="导入音乐" onClick={onImport}>
@@ -522,12 +522,12 @@ function Shell() {
       <Guide open={guide} onClose={() => setGuide(false)} />
       <SoundStudio open={sound} onClose={() => setSound(false)} />
       <QueuePanel open={queue} onClose={() => setQueue(false)} />
-      {aura.toast && (
+      {moyu.toast && (
         <div className="toast" role="status">
-          <span>{aura.toast.message}</span>
-          {aura.toast.action && (
-            <Button variant="primary" onClick={aura.toast.action}>
-              {aura.toast.label}
+          <span>{moyu.toast.message}</span>
+          {moyu.toast.action && (
+            <Button variant="primary" onClick={moyu.toast.action}>
+              {moyu.toast.label}
             </Button>
           )}
         </div>
@@ -536,7 +536,7 @@ function Shell() {
         <div className="toast pwa-toast" role="status">
           <RefreshCw size={18} />
           <span>
-            AURA 更新已就绪。你的媒体库和已保存的音乐都会保留在此浏览器中。
+            MoYu 更新已就绪。你的媒体库和已保存的音乐都会保留在此浏览器中。
           </span>
           <Button
             variant="primary"
@@ -544,7 +544,7 @@ function Shell() {
               if (
                 !player.state.playing ||
                 window.confirm(
-                  "更新会重新加载 AURA 并停止当前播放。现在更新吗？",
+                  "更新会重新加载 MoYu 并停止当前播放。现在更新吗？",
                 )
               )
                 void pwa.applyUpdate()
@@ -560,21 +560,21 @@ function Shell() {
           <span>
             <strong>为离线收听做好准备。</strong>
             联网时打开一次
-            AURA，然后把音乐保存为离线副本，或保持对原始文件的可访问。浏览器存储与安装支持因设备而异。
+            MoYu，然后把音乐保存为离线副本，或保持对原始文件的可访问。浏览器存储与安装支持因设备而异。
           </span>
           <Button
             variant="primary"
             onClick={() => {
               setOfflineIntro(false)
-              void aura.preferences({ offlineIntroDismissed: true })
+              void moyu.preferences({ offlineIntroDismissed: true })
             }}
           >
             知道了
           </Button>
         </div>
       )}
-      {aura.prefs.companion && (
-        <div className="companion" aria-label="AURA 装饰伴侣">
+      {moyu.prefs.companion && (
+        <div className="companion" aria-label="MoYu 装饰伴侣">
           <span />
           <span />
         </div>

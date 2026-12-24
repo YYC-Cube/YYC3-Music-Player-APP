@@ -58,7 +58,7 @@ export function validateBackup(value: unknown): Backup {
     b.playlists.length > 10000 ||
     b.events.length > 500000
   )
-    throw new Error("无效或不受支持的 AURA 备份文件。")
+    throw new Error("无效或不受支持的 MoYu 备份文件。")
   for (const t of b.tracks)
     if (
       !t ||

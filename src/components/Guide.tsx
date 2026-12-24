@@ -1,4 +1,4 @@
-/** Friendly guide that explains every part of AURA. Copyright (c) 2026 Develofer2. MIT License. */
+/** Friendly guide that explains every part of MoYu. Copyright (c) 2026 Develofer2. MIT License. */
 import {
   Home,
   Library,
@@ -39,7 +39,7 @@ const sections = [
   {
     icon: Sparkles,
     title: "心情与发现",
-    text: "选择一种心情或用途，AURA 会用你自己的音乐生成一份合辑，还能看到每首歌入选的原因。",
+    text: "选择一种心情或用途，MoYu 会用你自己的音乐生成一份合辑，还能看到每首歌入选的原因。",
   },
   {
     icon: ChartNoAxesColumnIncreasing,
@@ -74,7 +74,7 @@ const sections = [
   {
     icon: ShieldCheck,
     title: "你的隐私",
-    text: "安装后 AURA 可完全离线使用。在设置中备份曲库信息，永远不会丢失你的播放列表。",
+    text: "安装后 MoYu 可完全离线使用。在设置中备份曲库信息，永远不会丢失你的播放列表。",
   },
 ]
 
@@ -89,7 +89,7 @@ export default function Guide({
     <Modal
       open={open}
       onClose={onClose}
-      title="欢迎来到 AURA"
+      title="欢迎来到 MoYu"
       description="用最简单的话，带你快速了解每个功能。"
       className="guide-modal"
     >

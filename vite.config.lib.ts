@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "vite"
 
-// AURA component-library build. Copyright (c) 2026 Develofer2. MIT License.
+// MoYu component-library build. Copyright (c) 2026 Develofer2. MIT License.
 // Library-mode config invoked via `pnpm run build:lib`; the app itself builds
 // with vite.config.ts. Type declarations are emitted separately by
 // `tsc -p tsconfig.types.json`.

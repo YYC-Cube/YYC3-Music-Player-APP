@@ -1,15 +1,15 @@
 /** Top-right canvas style picker for the listening canvas. Copyright (c) 2026 Develofer2. MIT License. */
 import { useEffect, useRef, useState } from "react"
 import { Check, ChevronDown, CircleHelp } from "lucide-react"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import { canvasModes } from "./ListeningVisual"
 
 export default function CanvasPicker({ onGuide }: { onGuide: () => void }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     box = useRef<HTMLDivElement>(null),
     [open, setOpen] = useState(false)
   const current =
-    canvasModes.find((m) => m.mode === aura.prefs.mode) || canvasModes[0]
+    canvasModes.find((m) => m.mode === moyu.prefs.mode) || canvasModes[0]
   useEffect(() => {
     if (!open) return
     const outside = (e: PointerEvent) => {
@@ -33,8 +33,8 @@ export default function CanvasPicker({ onGuide }: { onGuide: () => void }) {
       <button
         type="button"
         className="canvas-guide-button"
-        aria-label="打开 AURA 指南"
-        title="AURA 的工作方式"
+        aria-label="打开 MoYu 指南"
+        title="MoYu 的工作方式"
         onClick={onGuide}
       >
         <CircleHelp size={16} />
@@ -70,7 +70,7 @@ export default function CanvasPicker({ onGuide }: { onGuide: () => void }) {
                 aria-selected={item.mode === current.mode}
                 className={item.mode === current.mode ? "selected" : ""}
                 onClick={() => {
-                  void aura.preferences({ mode: item.mode })
+                  void moyu.preferences({ mode: item.mode })
                   setOpen(false)
                 }}
               >

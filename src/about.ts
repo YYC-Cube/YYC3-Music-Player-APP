@@ -4,7 +4,7 @@
  * Single source of truth for the developer name, copyright line and the
  * user-facing usage notice shown in Settings. Change them here only.
  */
-export const APP_NAME = "AURA"
+export const APP_NAME = "MoYu"
 export const DEVELOPER = "Develofer2"
 export const COPYRIGHT_YEAR = 2026
 export const COPYRIGHT = `© ${COPYRIGHT_YEAR} ${DEVELOPER}`

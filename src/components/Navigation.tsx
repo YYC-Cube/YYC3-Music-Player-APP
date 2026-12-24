@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import { Button, IconButton } from "./ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 interface NavigationLink {
   id: string
   name: string
@@ -38,7 +38,7 @@ export default function Navigation({
   expanded = false,
   onToggle,
 }: NavigationProps) {
-  const aura = useAura()
+  const moyu = useMoYu()
   const label = (long: string, short: string) => (
     <>
       <span className="nav-text">{long}</span>
@@ -61,7 +61,7 @@ export default function Navigation({
             variant="ghost"
             className="brand"
             onClick={() => navigate("home")}
-            aria-label="AURA 首页"
+            aria-label="MoYu 首页"
           >
             <span className="brand-mark">
               <img
@@ -72,7 +72,7 @@ export default function Navigation({
                 style={{ width: 22, height: 22, borderRadius: 6 }}
               />
             </span>
-            <span>AURA</span>
+            <span>MoYu</span>
           </Button>
         </div>
       )}
@@ -81,7 +81,7 @@ export default function Navigation({
           variant="ghost"
           className="brand"
           onClick={() => navigate("home")}
-          aria-label="AURA 首页"
+          aria-label="MoYu 首页"
         >
           <span className="brand-mark">
             <img
@@ -92,7 +92,7 @@ export default function Navigation({
               style={{ width: 24, height: 24, borderRadius: 6 }}
             />
           </span>
-          <span>AURA</span>
+          <span>MoYu</span>
         </Button>
       )}
       <div className="navigation-body">
@@ -160,7 +160,7 @@ export default function Navigation({
               <Plus size={16} />
             </IconButton>
           </div>
-          {aura.playlists.slice(0, 5).map((p) => (
+          {moyu.playlists.slice(0, 5).map((p) => (
             <Button
               className="sidebar-playlist"
               variant="ghost"
@@ -171,7 +171,7 @@ export default function Navigation({
               {p.name}
             </Button>
           ))}
-          {!aura.playlists.length && (
+          {!moyu.playlists.length && (
             <p>
               你的下一份原声
               <br />
@@ -193,7 +193,7 @@ export default function Navigation({
           {label("导入音乐", "导入")}
         </Button>
         <div className="sidebar-version">
-          <span>AURA / 个人播放器</span>
+          <span>MoYu / 个人播放器</span>
           <span>v1.0</span>
         </div>
       </div>

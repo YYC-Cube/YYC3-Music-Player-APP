@@ -2,14 +2,14 @@
 import { useState } from "react"
 import { Headphones, Music2, Play, Clock3 } from "lucide-react"
 import { Artwork, Button, Heading, Select } from "../components/ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import { player } from "../playback"
 import { localDay } from "../statistics"
 export default function Stats() {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     [windowDays, setWindowDays] = useState(0),
     [groupBy, setGroupBy] = useState("tracks")
-  const events = aura.events.filter(
+  const events = moyu.events.filter(
     (e) =>
       !windowDays ||
       (e.qualifiedAt ?? e.started) > Date.now() - windowDays * 86400000,
@@ -23,7 +23,7 @@ export default function Stats() {
     artist: string
   }>()
   for (const event of events.filter((e) => e.qualified)) {
-    const t = aura.tracks.find((t) => t.id === event.trackId)
+    const t = moyu.tracks.find((t) => t.id === event.trackId)
     if (!t) continue
     const key =
       groupBy === "artists" ? t.artist : groupBy === "albums" ? t.album : t.id
@@ -48,7 +48,7 @@ export default function Stats() {
     date.setHours(0, 0, 0, 0)
     const next = new Date(date)
     next.setDate(date.getDate() + 1)
-    const value = aura.events.reduce(
+    const value = moyu.events.reduce(
       (sum, e) =>
         sum +
         (e.daily
@@ -109,7 +109,7 @@ export default function Stats() {
           </div>
         ))}
       </div>
-      {!aura.events.some((e) => e.seconds > 0) && (
+      {!moyu.events.some((e) => e.seconds > 0) && (
         <div className="info-line">
           <Headphones size={20} />
           <p>

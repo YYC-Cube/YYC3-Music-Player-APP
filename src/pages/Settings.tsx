@@ -14,7 +14,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { Button, Field, Heading, Modal } from "../components/ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import {
   clearDatabase,
   clearListeningHistory,
@@ -39,7 +39,7 @@ import {
 } from "../about"
 import { usePwa } from "../pwa"
 export default function Settings() {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     pwa = usePwa(),
     [estimate, setEstimate] = useState<StorageEstimate>(),
     [audioStorage, setAudioStorage] = useState({ count: 0, bytes: 0 }),
@@ -52,7 +52,7 @@ export default function Settings() {
     navigator.storage?.estimate?.().then(setEstimate)
     navigator.storage?.persisted?.().then(setPersistent)
     void copiedAudioSummary().then(setAudioStorage)
-  }, [aura.tracks.length])
+  }, [moyu.tracks.length])
   const mb = (bytes = 0) =>
     bytes >= 1024 ** 3
       ? `${(bytes / 1024 ** 3).toFixed(2)} GB`
@@ -64,19 +64,19 @@ export default function Settings() {
         throw new Error("备份超出了 50 MB 的元数据上限。")
       setBackup(validateBackup(JSON.parse(await file.text())))
     } catch (e) {
-      aura.notify(storageMessage(e))
+      moyu.notify(storageMessage(e))
     }
   }
   async function restore() {
     if (!backup) return
     try {
       const preferences = await restoreBackup(backup)
-      await aura.refresh()
-      await aura.preferences(preferences)
+      await moyu.refresh()
+      await moyu.preferences(preferences)
       setBackup(undefined)
-      aura.notify("元数据已恢复。没有已存音频的曲目需要重新关联。")
+      moyu.notify("元数据已恢复。没有已存音频的曲目需要重新关联。")
     } catch (e) {
-      aura.notify(storageMessage(e))
+      moyu.notify(storageMessage(e))
     }
   }
   return (
@@ -117,7 +117,7 @@ export default function Settings() {
           <p className="muted">
             估计值仅涵盖本站点的存储，并非保证的配额。{audioStorage.count}{" "}
             个离线音频副本约占 {mb(audioStorage.bytes)}。你的媒体库有{" "}
-            {aura.tracks.length} 首曲目。
+            {moyu.tracks.length} 首曲目。
           </p>
           <div className="info-line">
             <ShieldCheck size={18} />
@@ -127,17 +127,17 @@ export default function Settings() {
                 : "浏览器存储可能被清理。建议申请存储保护，并保留你的原始音乐文件。"}
             </span>
           </div>
-          {aura.tracks.some((t) => t.access === "reference") && (
+          {moyu.tracks.some((t) => t.access === "reference") && (
             <div className="info-line">
               <ShieldCheck size={18} />
               <span>
-                {aura.tracks.filter((t) => t.access === "reference").length}{" "}
+                {moyu.tracks.filter((t) => t.access === "reference").length}{" "}
                 首曲目仅指向你的原始文件，可能需要重新连接。保存离线副本后，只要浏览器存储仍然可用，就无需依赖原始文件。
               </span>
               <Button
                 onClick={async () => {
-                  const n = await aura.makePermanent()
-                  aura.notify(
+                  const n = await moyu.makePermanent()
+                  moyu.notify(
                     n
                       ? `${n} 首曲目已永久保存。`
                       : "没有可转换的曲目。请先重新关联这些曲目。",
@@ -153,7 +153,7 @@ export default function Settings() {
             onClick={async () => {
               const result = await navigator.storage?.persist?.()
               setPersistent(result)
-              aura.notify(
+              moyu.notify(
                 result
                   ? "已授予存储保护。"
                   : "你的浏览器未授予保护。音乐仍可正常保存。",
@@ -165,12 +165,12 @@ export default function Settings() {
           {!pwa.installed && pwa.installPrompt && (
             <Button onClick={() => void pwa.install()}>
               <Download size={17} />
-              安装 AURA
+              安装 MoYu
             </Button>
           )}
           <p className="muted">
             {pwa.installed
-              ? "AURA 正以已安装应用的方式运行。"
+              ? "MoYu 正以已安装应用的方式运行。"
               : pwa.installPrompt
                 ? "当前浏览器支持安装此应用。"
                 : "安装支持取决于你的浏览器和操作系统。在没有安装提示的浏览器上，可使用浏览器的“添加到主屏幕”或“安装”命令（如可用）。"}
@@ -197,10 +197,10 @@ export default function Settings() {
                   .then((b) =>
                     downloadJSON(
                       b,
-                      `aura-backup-${new Date().toISOString().slice(0, 10)}.json`,
+                      `moyu-backup-${new Date().toISOString().slice(0, 10)}.json`,
                     ),
                   )
-                  .catch((e) => aura.notify(storageMessage(e)))
+                  .catch((e) => moyu.notify(storageMessage(e)))
               }
             >
               <Download size={17} />
@@ -255,9 +255,9 @@ export default function Settings() {
           </div>
           <Field
             type="checkbox"
-            checked={aura.prefs.trackListeningHistory}
+            checked={moyu.prefs.trackListeningHistory}
             onChange={(event) =>
-              void aura.preferences({
+              void moyu.preferences({
                 trackListeningHistory: event.target.checked,
               })
             }
@@ -272,9 +272,9 @@ export default function Settings() {
           </div>
           <Field
             type="checkbox"
-            checked={aura.prefs.personalizedRecommendations}
+            checked={moyu.prefs.personalizedRecommendations}
             onChange={(event) =>
-              void aura.preferences({
+              void moyu.preferences({
                 personalizedRecommendations: event.target.checked,
               })
             }
@@ -287,9 +287,9 @@ export default function Settings() {
           </div>
           <Field
             type="checkbox"
-            checked={aura.prefs.rememberPlaybackPosition}
+            checked={moyu.prefs.rememberPlaybackPosition}
             onChange={(event) =>
-              void aura.preferences({
+              void moyu.preferences({
                 rememberPlaybackPosition: event.target.checked,
               })
             }
@@ -324,7 +324,7 @@ export default function Settings() {
           <div>
             <Heading>从头开始</Heading>
             <p className="muted">
-              从此浏览器移除所有 AURA 数据。外部原始文件绝不会被删除。
+              从此浏览器移除所有 MoYu 数据。外部原始文件绝不会被删除。
             </p>
           </div>
           <Button variant="danger" onClick={() => setClear(true)}>
@@ -361,7 +361,7 @@ export default function Settings() {
       >
         <div className="form-stack">
           <p className="muted">
-            此操作只影响此浏览器中的 AURA 数据，且无法撤销。
+            此操作只影响此浏览器中的 MoYu 数据，且无法撤销。
           </p>
           <Button
             variant="danger"
@@ -369,11 +369,11 @@ export default function Settings() {
               try {
                 player.forgetCurrentListening()
                 await clearListeningHistory()
-                await aura.refresh()
+                await moyu.refresh()
                 setClearHistory(false)
-                aura.notify("聆听历史已删除。")
+                moyu.notify("聆听历史已删除。")
               } catch (error) {
-                aura.notify(storageMessage(error))
+                moyu.notify(storageMessage(error))
               }
             }}
           >
@@ -403,17 +403,17 @@ export default function Settings() {
               try {
                 player.stop()
                 await clearDatabase()
-                await aura.refresh()
-                await aura.preferences(defaults)
+                await moyu.refresh()
+                await moyu.preferences(defaults)
                 setClear(false)
                 setConfirmText("")
-                aura.notify("应用数据已清除。你的原始文件未受影响。")
+                moyu.notify("应用数据已清除。你的原始文件未受影响。")
               } catch (e) {
-                aura.notify(storageMessage(e))
+                moyu.notify(storageMessage(e))
               }
             }}
           >
-            永久清除 AURA 数据
+            永久清除 MoYu 数据
           </Button>
         </div>
       </Modal>

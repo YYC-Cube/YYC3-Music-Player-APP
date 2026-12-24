@@ -10,7 +10,7 @@ import {
   ChevronDown,
 } from "lucide-react"
 import { Button, Field, Modal, Heading } from "./ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import { inspectFile } from "../importer"
 import { database, saveTrack, storageMessage } from "../storage"
 import type { Track } from "../models"
@@ -70,7 +70,7 @@ export default function ImportDialog({
   onClose: () => void
   relink?: Track
 }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     cancel = useRef(false)
   const [busy, setBusy] = useState(false),
     [progress, setProgress] = useState(""),
@@ -177,9 +177,9 @@ export default function ImportDialog({
         }
         await new Promise((resolve) => setTimeout(resolve, 0))
       }
-      await aura.refresh()
+      await moyu.refresh()
       if (saved) {
-        aura.notify(`已保存 ${saved} 首曲目到本地。`)
+        moyu.notify(`已保存 ${saved} 首曲目到本地。`)
       }
       setMessages([
         `已保存 ${saved} 首${

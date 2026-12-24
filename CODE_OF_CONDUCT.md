@@ -2,9 +2,9 @@
 
 ## Our Pledge / 我们的承诺
 
-We as members, contributors, and leaders pledge to make participation in the AURA / YYC³ community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
+We as members, contributors, and leaders pledge to make participation in the MoYu / YYC³ community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
 
-我们作为成员、贡献者与领导者承诺：无论年龄、体型、可见或不可见的残障、族裔、性别特征、性别认同与表达、经验水平、教育程度、社会经济地位、国籍、个人外貌、种族、宗教或性取向如何，都让每位参与 AURA / YYC³ 社区的成员免受骚扰。
+我们作为成员、贡献者与领导者承诺：无论年龄、体型、可见或不可见的残障、族裔、性别特征、性别认同与表达、经验水平、教育程度、社会经济地位、国籍、个人外貌、种族、宗教或性取向如何，都让每位参与 MoYu / YYC³ 社区的成员免受骚扰。
 
 We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community.
 

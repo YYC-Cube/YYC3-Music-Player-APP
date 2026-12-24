@@ -86,7 +86,7 @@ const Context: React.Context<State | null> =
 if (import.meta.hot) import.meta.hot.data.context = Context
 const channel =
   typeof BroadcastChannel !== "undefined"
-    ? new BroadcastChannel("aura-library")
+    ? new BroadcastChannel("moyu-library")
     : undefined
 export default function Provider({ children }: { children: ReactNode }) {
   const [tracks, setTracks] = useState<Track[]>([]),
@@ -289,7 +289,7 @@ export default function Provider({ children }: { children: ReactNode }) {
       })
       if (artwork !== undefined)
         window.dispatchEvent(
-          new CustomEvent("aura-artwork-changed", { detail: track.id }),
+          new CustomEvent("moyu-artwork-changed", { detail: track.id }),
         )
       notify("曲目信息已保存")
     },
@@ -356,9 +356,9 @@ export default function Provider({ children }: { children: ReactNode }) {
   }
   return <Context.Provider value={state}>{children}</Context.Provider>
 }
-export function useAura() {
+export function useMoYu() {
   const state = useContext(Context)
-  if (!state) throw new Error("AURA provider is required")
+  if (!state) throw new Error("MoYu provider is required")
   return state
 }
 export function usePlayer() {

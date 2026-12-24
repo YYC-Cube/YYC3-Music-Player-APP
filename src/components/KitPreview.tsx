@@ -17,7 +17,7 @@ export default function KitPreview() {
     [value, setValue] = useState(0.5)
   return (
     <div className="page">
-      <Heading level={1}>AURA 组件套件</Heading>
+      <Heading level={1}>MoYu 组件套件</Heading>
       <section className="chart-card">
         <Heading>操作</Heading>
         <div className="hero-actions">

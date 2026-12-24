@@ -1,10 +1,10 @@
 import type { CapacitorConfig } from "@capacitor/cli"
 
-// AURA installer shell. Copyright (c) 2026 YYC³ Team. MIT License.
+// MoYu installer shell. Copyright (c) 2026 YYC³ Team. MIT License.
 // YYC³ 安装生产标规 §5.3–5.4：加载模式 B（本地静态打包），上架版本禁止切换为远程 URL 加载。
 const config: CapacitorConfig = {
   appId: "com.yyc3.music",
-  appName: "AURA",
+  appName: "MoYu",
   webDir: "dist",
   android: {
     webContentsDebuggingEnabled: false,

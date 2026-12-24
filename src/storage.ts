@@ -18,7 +18,7 @@ interface RecordSchema<T> {
   key: string
   value: T
 }
-interface AuraDB extends DBSchema {
+interface MoYuDB extends DBSchema {
   tracks: RecordSchema<Track>
   sources: RecordSchema<Source>
   playlists: RecordSchema<Playlist>
@@ -32,10 +32,12 @@ export const defaultRecommendationSettings: RecommendationSettings = {
   excludedTrackIds: [],
   refreshSeeds: {},
 }
-let connection: Promise<IDBPDatabase<AuraDB>> | undefined
+let connection: Promise<IDBPDatabase<MoYuDB>> | undefined
 export function database() {
   if (!connection) {
-    connection = openDB<AuraDB>("aura", 3, {
+    // 数据库名保留旧品牌 "aura"：改名即丢失既有用户的媒体库（本地优先承诺），
+    // 品牌切换仅作用于展示层与运行时通道，不触碰持久化标识。
+    connection = openDB<MoYuDB>("aura", 3, {
       async upgrade(db, oldVersion, _newVersion, tx) {
         if (oldVersion < 1) {
           for (const name of [

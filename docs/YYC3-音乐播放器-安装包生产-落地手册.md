@@ -1,7 +1,7 @@
 ---
 file: YYC3-音乐播放器-安装包生产-落地手册.md
-title: YYC³ 音乐播放器（AURA）安装包生产落地手册 — Capacitor 模式 B 工程映射
-description: AURA 音乐播放器安装包生产落地手册 — Capacitor 8 模式 B 工程接入、桥接层、构建签名分发与版本锚点操作规程
+title: YYC³ 音乐播放器（MoYu）安装包生产落地手册 — Capacitor 模式 B 工程映射
+description: MoYu 音乐播放器安装包生产落地手册 — Capacitor 8 模式 B 工程接入、桥接层、构建签名分发与版本锚点操作规程
 author: YYC³ Team <admin@0379.email>
 version: v1.0.0
 created: 2026-12-24
@@ -14,7 +14,7 @@ audience: developers,release-managers
 complexity: intermediate
 ---
 
-# YYC³ 音乐播放器（AURA）安装包生产落地手册 — Capacitor 模式 B 工程映射
+# YYC³ 音乐播放器（MoYu）安装包生产落地手册 — Capacitor 模式 B 工程映射
 
 > **_YYC³_**（YanYuCloudCube™ · 注册商标）
 > _言启象限 | 语枢未来_
@@ -28,7 +28,7 @@ complexity: intermediate
 | ---- | ---- |
 | **文档状态** | 生效（Phase 1 已落地） |
 | **上游标规** | 《YYC³ 团队通用-安装生产》v1.0.0（2026-12-23）、《YYC³ 团队通用-多端适配》v2.1.0 |
-| **适用工程** | `yyc3-music-player-app`（AURA 本地优先音乐播放器） |
+| **适用工程** | `yyc3-music-player-app`（MoYu 本地优先音乐播放器） |
 | **读者** | 本仓开发者、发版管理员 |
 
 本手册是团队标规在本仓的**工程级映射**：标规条款为准，本手册回答「在本仓怎么做」。标规与实现冲突时，先修实现再修手册。

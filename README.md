@@ -1,4 +1,4 @@
-# AURA — YYC3-Music-Player-APP
+# MoYu — YYC3-Music-Player-APP
 
 ![YYC³ Family Banner](public/yyc3-family.png)
 
@@ -21,7 +21,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Tests](https://img.shields.io/badge/tests-vitest%20%2B%20playwright-brightgreen)](#verification--验证)
-[![Docs](https://img.shields.io/badge/docs-passing-brightgreen)](guidelines/)
+[![Docs](https://img.shields.io/badge/docs-passing-brightgreen)](docs/YYC3-音乐播放器-设计指导/README.md)
 [![Contributing](https://img.shields.io/badge/contributions-welcome-orange)](CONTRIBUTING.md)
 [![Code of Conduct](https://img.shields.io/badge/code_of_conduct-required-red)](CODE_OF_CONDUCT.md)
 [![Security Policy](https://img.shields.io/badge/security-policy-blueviolet)](SECURITY.md)
@@ -29,13 +29,13 @@
 [![Coverage](https://img.shields.io/badge/coverage-67%25-green)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
 
 
-**AURA** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
+**MoYu** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
 
 由 **Develofer2** 开发 · YYC³（YanYuCloudCube™）。版权所有 (c) 2026 Develofer2，基于 MIT 许可证发布（见 [`LICENSE`](LICENSE)）。
 
 ### 免费使用
 
-AURA 完全免费：没有账号、没有付费、没有追踪。你可以自由使用、修改、复制、分享或在它之上构建——就像你自己写的一样。许可证唯一的要求是在源代码副本中保留版权声明。
+MoYu 完全免费：没有账号、没有付费、没有追踪。你可以自由使用、修改、复制、分享或在它之上构建——就像你自己写的一样。许可证唯一的要求是在源代码副本中保留版权声明。
 
 ### 核心特性
 
@@ -112,7 +112,7 @@ pnpm run build:lib    # UI 套件构建 + 类型声明
 
 **端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；品牌图标（192/512/maskable）与 favicon/apple-touch 全端点引用 `yyc3-icons` 资产（言语云 YanYu Cloud logo）。
 
-**多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`AURA_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
+**多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`MoYu_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
 
 ### 安装包（Android APK · Capacitor 模式 B）
 
@@ -136,7 +136,7 @@ pnpm run build
 pnpm run build:lib
 ```
 
-浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `AURA_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
+浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `MOYU_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
 
 ### 社区与贡献
 
@@ -161,7 +161,7 @@ Developed by **Develofer2** · YYC³ (YanYuCloudCube™). Copyright (c) 2026 Dev
 
 ## Free to use
 
-AURA is free. There are no accounts, payments or tracking. It is yours: use it, change it, copy it, share it or build on it however you like, as if you made it yourself. The only request of the license is to keep the copyright notice in copies of the source.
+MoYu is free. There are no accounts, payments or tracking. It is yours: use it, change it, copy it, share it or build on it however you like, as if you made it yourself. The only request of the license is to keep the copyright notice in copies of the source.
 
 ## Quick Start / 快速开始
 
@@ -242,7 +242,7 @@ flowchart LR
 - Artwork, rotating vinyl/CD, honest progress display and Web Audio frequency ribbon visualization. An immersive responsive listening canvas and floating audio dock, reduced-motion preferences and an optional decorative companion.
 - Real listening accumulation, once-per-session qualification, rankings and local-day activity; no fake music, plays, or charts.
 - Versioned metadata backup validation/merge, storage estimates/protection, explicit clear-data confirmation, responsive navigation and accessible dialogs.
-- Public kit primitives, interactive `KitPreview`, and guidelines.
+- Public kit primitives, interactive `KitPreview`, and design guides（`docs/YYC3-音乐播放器-设计指导/`）.
 
 ## Storage and platform boundaries
 
@@ -268,7 +268,7 @@ Implemented per the YYC³ multi-platform standard, with PC Web as the baseline t
 
 Responsive tiers align with the standard's 768px md boundary (with finer internal breakpoints): mobile H5 ≤ 767px (bottom navigation, drawer, compact dock), tablet/foldable 768–1023px (collapsed icon rail), desktop small 1024–1279px, desktop large ≥ 1280px. Platform details include `viewport-fit=cover` with four-way `env(safe-area-inset-*)` support, ≥ 44px touch targets, zh-CN default language persisted via `@yyc3/i18n-core/browser`, and brand icons (192/512/maskable, favicon, apple-touch) referenced from the `yyc3-icons` asset set (YanYu Cloud logo) at every endpoint.
 
-Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `AURA_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
+Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `MoYu_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
 
 ## Installer builds / 安装包（Android APK）
 
@@ -293,11 +293,11 @@ pnpm run build
 pnpm run build:lib
 ```
 
-Browser tests generate their own tone WAVs (no copyrighted fixtures) and connect to port 3000 by default. Use `AURA_TEST_URL` for another supervised-server URL. The automated suite targets Chromium; Safari/Firefox, real-device background audio, file-reference permission renewal and real quota eviction still require manual browser/device acceptance testing.
+Browser tests generate their own tone WAVs (no copyrighted fixtures) and connect to port 3000 by default. Use `MOYU_TEST_URL` for another supervised-server URL. The automated suite targets Chromium; Safari/Firefox, real-device background audio, file-reference permission renewal and real quota eviction still require manual browser/device acceptance testing.
 
 ## Kit API
 
-`src/index.ts` exports Button, IconButton, Field, Select, Heading, Slider, Modal, Artwork, KitPreview, theme presets/utilities and visual theme types. It does not export the app's playback or private storage. See [`guidelines/`](guidelines/) for usage.
+`src/index.ts` exports Button, IconButton, Field, Select, Heading, Slider, Modal, Artwork, KitPreview, theme presets/utilities and visual theme types. It does not export the app's playback or private storage. See [`docs/YYC3-音乐播放器-设计指导/`](docs/YYC3-音乐播放器-设计指导/README.md) for usage.
 
 ## Project structure / 项目结构
 
@@ -317,7 +317,7 @@ YYC3-Music-Player-APP/
 │   └── sw.js                  # service worker
 ├── tests/                     # Vitest unit tests
 ├── tests/browser/             # Playwright browser tests
-├── guidelines/                # UI kit usage guides
+├── docs/                      # 标规 / 手册 / 设计指导 / 日志
 ├── android/ + capacitor.config.ts  # Capacitor 安装包壳工程（模式 B）
 ├── VERSION_ANCHOR.yaml        # web ↔ 安装包版本锚点
 └── public/                    # PWA assets + banner images
@@ -331,10 +331,12 @@ YYC3-Music-Player-APP/
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community code of conduct |
 | [SECURITY.md](SECURITY.md) | Security policy & reporting |
-| [guidelines/setup.md](guidelines/setup.md) | UI kit setup |
-| [guidelines/components.md](guidelines/components.md) | Component usage |
-| [guidelines/tokens.md](guidelines/tokens.md) | Design tokens |
-| [guidelines/styles.md](guidelines/styles.md) | Style conventions |
+| [docs/YYC3-音乐播放器-设计指导/01-套件接入.md](docs/YYC3-音乐播放器-设计指导/01-套件接入.md) | UI kit setup |
+| [docs/YYC3-音乐播放器-设计指导/03-组件规范.md](docs/YYC3-音乐播放器-设计指导/03-组件规范.md) | Component usage |
+| [docs/YYC3-音乐播放器-设计指导/02-设计令牌.md](docs/YYC3-音乐播放器-设计指导/02-设计令牌.md) | Design tokens |
+| [docs/YYC3-音乐播放器-设计指导/04-视觉语言.md](docs/YYC3-音乐播放器-设计指导/04-视觉语言.md) | Style conventions |
+| [docs/YYC3-音乐播放器-运维手册.md](docs/YYC3-音乐播放器-运维手册.md) | Operations handbook |
+| [docs/YYC3-音乐播放器-安装包生产-落地手册.md](docs/YYC3-音乐播放器-安装包生产-落地手册.md) | Android installer handbook |
 | [docs/YYC3-团队通用-标规文档](../YYC3-团队文档-logo图资/docs/YYC3-团队通用-标规文档/README.md) | Team standards index |
 
 ## Community / 社区

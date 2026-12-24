@@ -31,7 +31,7 @@ Please include / 请包含：
 
 ## Security Design of This Project / 本项目的安全设计
 
-AURA is local-first by design; these invariants should be preserved in every change / AURA 以本地优先为核心设计，任何变更都必须保持以下不变量：
+MoYu is local-first by design; these invariants should be preserved in every change / MoYu 以本地优先为核心设计，任何变更都必须保持以下不变量：
 
 - No accounts, payments, tracking, or network uploads — audio, metadata and history stay in the browser / 无账号、付费、追踪或上传，数据留在浏览器
 - Strict Content-Security-Policy in production: same-origin scripts only, no plugins, `no-referrer` / 生产构建强制严格 CSP

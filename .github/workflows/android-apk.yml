@@ -61,14 +61,14 @@ jobs:
       - name: Archive debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: aura-debug-apk
+          name: moyu-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
 
       - name: Archive release APK
         if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: aura-release-apk
+          name: moyu-release-apk
           path: android/app/build/outputs/apk/release/*.apk
 
       - name: Version ledger (版本台账)

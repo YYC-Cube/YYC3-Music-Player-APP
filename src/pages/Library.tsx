@@ -18,7 +18,7 @@ import {
   Select,
 } from "../components/ui"
 import TrackList from "../components/TrackList"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import { player } from "../playback"
 import type { Track } from "../models"
 export default function Library({
@@ -34,14 +34,14 @@ export default function Library({
   setSearch: (s: string) => void
   navigate: (page: string) => void
 }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     [tab, setTab] = useState("歌曲"),
     [filter, setFilter] = useState("all"),
-    [sort, setSort] = useState(aura.prefs.librarySort || "added"),
-    [grid, setGrid] = useState(aura.prefs.libraryView === "grid"),
+    [sort, setSort] = useState(moyu.prefs.librarySort || "added"),
+    [grid, setGrid] = useState(moyu.prefs.libraryView === "grid"),
     [group, setGroup] = useState<string>()
   const tracks = useMemo(() => {
-    const found = aura.tracks.filter(
+    const found = moyu.tracks.filter(
       (t) =>
         `${t.title} ${t.artist} ${t.album} ${t.filename}`
           .toLowerCase()
@@ -62,7 +62,7 @@ export default function Library({
                 b[(sort as "title" | "artist" | "album")],
               ),
     )
-  }, [aura.tracks, search, filter, sort])
+  }, [moyu.tracks, search, filter, sort])
   const grouped = tab !== "歌曲" && !group
   const groups = [
     ...new Set(tracks.map((t) => (tab === "专辑" ? t.album : t.artist))),
@@ -79,7 +79,7 @@ export default function Library({
             你的媒体库<span className="accent">。</span>
           </Heading>
           <p className="muted">
-            {aura.tracks.length} 首曲目。一个完全属于你的地方。
+            {moyu.tracks.length} 首曲目。一个完全属于你的地方。
           </p>
         </div>
         <Button variant="primary" onClick={onImport}>
@@ -123,7 +123,7 @@ export default function Library({
           value={sort}
           onValueChange={(value) => {
             setSort(value)
-            void aura.preferences({ librarySort: value })
+            void moyu.preferences({ librarySort: value })
           }}
         >
           <option value="added">最新优先</option>
@@ -137,20 +137,20 @@ export default function Library({
           label={grid ? "列表视图" : "网格视图"}
           onClick={() => {
             setGrid(!grid)
-            void aura.preferences({ libraryView: grid ? "list" : "grid" })
+            void moyu.preferences({ libraryView: grid ? "list" : "grid" })
           }}
         >
           {grid ? <List size={19} /> : <LayoutGrid size={19} />}
         </IconButton>
       </div>
       {!!search &&
-        aura.playlists.some((p) =>
+        moyu.playlists.some((p) =>
           p.name.toLowerCase().includes(search.toLowerCase()),
         ) && (
           <section className="chart-card">
             <Heading level={3}>匹配的播放列表</Heading>
             <div className="hero-actions">
-              {aura.playlists
+              {moyu.playlists
                 .filter((p) =>
                   p.name.toLowerCase().includes(search.toLowerCase()),
                 )
@@ -175,7 +175,7 @@ export default function Library({
           <Heading>{group}</Heading>
         </div>
       )}
-      {!aura.tracks.length ? (
+      {!moyu.tracks.length ? (
         <div className="library-empty">
           <div className="empty-art">
             <Artwork />
@@ -230,7 +230,7 @@ export default function Library({
           <TrackList tracks={displayed} onRelink={onRelink} grid={grid} />
         </>
       )}
-      {!!aura.tracks.length && !tracks.length && (
+      {!!moyu.tracks.length && !tracks.length && (
         <Button
           onClick={() => {
             setSearch("")

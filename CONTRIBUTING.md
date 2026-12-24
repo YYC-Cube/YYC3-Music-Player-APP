@@ -1,6 +1,6 @@
-# Contributing to AURA / 贡献指南
+# Contributing to MoYu / 贡献指南
 
-Thank you for your interest in contributing to AURA (YYC3-Music-Player-APP)! / 感谢你对 AURA（YYC3-Music-Player-APP）的贡献兴趣！
+Thank you for your interest in contributing to MoYu (YYC3-Music-Player-APP)! / 感谢你对 MoYu（YYC3-Music-Player-APP）的贡献兴趣！
 
 ## Code of Conduct / 行为准则
 
@@ -39,14 +39,14 @@ pnpm run build
 pnpm run build:lib
 ```
 
-All checks must pass. Browser tests connect to port 3000 by default (`AURA_TEST_URL` overrides). / 所有检查必须通过；浏览器测试默认连接 3000 端口（可用 `AURA_TEST_URL` 覆盖）。
+All checks must pass. Browser tests connect to port 3000 by default (`MOYU_TEST_URL` overrides). / 所有检查必须通过；浏览器测试默认连接 3000 端口（可用 `MOYU_TEST_URL` 覆盖）。
 
 ## Code Guidelines / 编码规范
 
 - Follow the existing patterns: React 19 function components, TypeScript strict mode, Tailwind CSS 4 / 遵循现有模式
 - All user input passes through `src/security.ts` checks / 所有用户输入须经 `src/security.ts` 校验
 - Local-first: never add network uploads or tracking; data stays in the browser / 本地优先：禁止添加上传或追踪，数据留在浏览器内
-- Update `guidelines/` docs when changing the public kit API / 修改公开套件 API 时同步更新 guidelines 文档
+- Update `docs/YYC3-音乐播放器-设计指导/` docs when changing the public kit API / 修改公开套件 API 时同步更新设计指导文档
 - Follow team standards in `docs/YYC3-团队通用-标规文档` / 遵循团队标规文档
 
 ## Reporting Bugs / 报告缺陷

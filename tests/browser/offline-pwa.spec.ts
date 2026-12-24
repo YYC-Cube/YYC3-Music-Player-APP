@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
 test.skip(
-  process.env.AURA_PWA_TEST !== "1",
-  "Run against the built dist with AURA_PWA_TEST=1.",
+  process.env.MOYU_PWA_TEST !== "1",
+  "Run against the built dist with MOYU_PWA_TEST=1.",
 )
 
 function wav(seconds = 8) {

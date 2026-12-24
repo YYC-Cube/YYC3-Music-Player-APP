@@ -342,7 +342,7 @@ export function Modal({
     </DialogPrimitive.Root>
   )
 }
-export const artworkEvent = "aura-artwork-changed"
+export const artworkEvent = "moyu-artwork-changed"
 export function Artwork({
   id,
   title = "",
@@ -380,7 +380,7 @@ export function Artwork({
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [id, version])
-  const seed = [...(id || "aura")].reduce((v, c) => v + c.charCodeAt(0), 0) % 6
+  const seed = [...(id || "moyu")].reduce((v, c) => v + c.charCodeAt(0), 0) % 6
   return (
     <div className={`artwork art-${seed} ${className}`}>
       {url ? (
@@ -394,7 +394,7 @@ export function Artwork({
             <div />
           </div>
           <span className="cover-wordmark" aria-hidden="true">
-            AURA / 本地收藏
+            MoYu / 本地收藏
           </span>
         </>
       )}

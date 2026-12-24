@@ -24,7 +24,7 @@ import {
   Modal,
   Select,
 } from "./ui"
-import { useAura, usePlayer } from "../state"
+import { useMoYu, usePlayer } from "../state"
 import { player } from "../playback"
 import { isSafeImage } from "../security"
 import { formatTime } from "./Listening"
@@ -41,7 +41,7 @@ export default function TrackList({
   grid?: boolean
   playlist?: Playlist
 }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     p = usePlayer()
   const [editing, setEditing] = useState<Track>(),
     [draft, setDraft] = useState({
@@ -93,7 +93,7 @@ export default function TrackList({
       return
     const ids = [...playlist.tracks]
     ;[ids[index], ids[index + direction]] = [ids[index + direction], ids[index]]
-    await aura.playlist({ ...playlist, tracks: ids })
+    await moyu.playlist({ ...playlist, tracks: ids })
   }
   return (
     <>
@@ -160,7 +160,7 @@ export default function TrackList({
               <IconButton
                 label={`收藏 ${track.title}`}
                 className={track.favorite ? "active" : ""}
-                onClick={() => void aura.favorite(track)}
+                onClick={() => void moyu.favorite(track)}
               >
                 <Heart
                   size={16}
@@ -171,7 +171,7 @@ export default function TrackList({
                 label={`${track.title} 的更多操作`}
                 onClick={() => {
                   setMenu(track)
-                  setPlaylistId(aura.playlists[0]?.id || "")
+                  setPlaylistId(moyu.playlists[0]?.id || "")
                 }}
               >
                 <MoreHorizontal size={18} />
@@ -195,7 +195,7 @@ export default function TrackList({
                   <IconButton
                     label="从播放列表移除"
                     onClick={() =>
-                      void aura.playlist({
+                      void moyu.playlist({
                         ...playlist,
                         tracks: playlist.tracks.filter(
                           (_, index) => index !== i,
@@ -222,7 +222,7 @@ export default function TrackList({
             <Button
               onClick={() => {
                 player.add(menu.id)
-                aura.notify("已加入队列")
+                moyu.notify("已加入队列")
                 setMenu(undefined)
               }}
             >
@@ -232,21 +232,21 @@ export default function TrackList({
             <Button
               onClick={() => {
                 player.add(menu.id, true)
-                aura.notify("即将播放")
+                moyu.notify("即将播放")
                 setMenu(undefined)
               }}
             >
               <ListPlus size={17} />
               下一首播放
             </Button>
-            {!!aura.playlists.length && (
+            {!!moyu.playlists.length && (
               <div className="form-row">
                 <Select
                   aria-label="播放列表"
                   value={playlistId}
                   onValueChange={setPlaylistId}
                 >
-                  {aura.playlists.map((list) => (
+                  {moyu.playlists.map((list) => (
                     <option value={list.id} key={list.id}>
                       {list.name}
                     </option>
@@ -254,13 +254,13 @@ export default function TrackList({
                 </Select>
                 <Button
                   onClick={() => {
-                    const list = aura.playlists.find((t) => t.id === playlistId)
+                    const list = moyu.playlists.find((t) => t.id === playlistId)
                     if (list)
-                      void aura.playlist({
+                      void moyu.playlist({
                         ...list,
                         tracks: [...list.tracks, menu.id],
                       })
-                    aura.notify("已加入播放列表")
+                    moyu.notify("已加入播放列表")
                     setMenu(undefined)
                   }}
                 >
@@ -280,7 +280,7 @@ export default function TrackList({
             {availability !== "stored" && availability !== "missing" && (
               <Button
                 onClick={() => {
-                  void aura.saveTrackOffline(menu)
+                  void moyu.saveTrackOffline(menu)
                   setMenu(undefined)
                 }}
               >
@@ -291,7 +291,7 @@ export default function TrackList({
             {availability === "stored" && canRemoveCopy && (
               <Button
                 onClick={() => {
-                  void aura.removeTrackOffline(menu)
+                  void moyu.removeTrackOffline(menu)
                   setMenu(undefined)
                 }}
               >
@@ -329,7 +329,7 @@ export default function TrackList({
                     `移除“${menu.title}”及其应用内的音频副本？它将从播放列表和队列中移除。原始文件不受影响。`,
                   )
                 ) {
-                  void aura.deleteTrack(menu)
+                  void moyu.deleteTrack(menu)
                   setMenu(undefined)
                 }
               }}
@@ -351,7 +351,7 @@ export default function TrackList({
             className="edit-track"
             onSubmit={(e) => {
               e.preventDefault()
-              void aura.updateTrack(editing, draft, art)
+              void moyu.updateTrack(editing, draft, art)
               setEditing(undefined)
             }}
           >
@@ -377,7 +377,7 @@ export default function TrackList({
                       const f = e.target.files?.[0]
                       if (!f) return
                       if (!isSafeImage(f)) {
-                        aura.notify(
+                        moyu.notify(
                           "封面必须是小于 5 MB 的 PNG、JPEG、WebP、GIF 或 AVIF 图片",
                         )
                         e.target.value = ""

@@ -1,7 +1,7 @@
 /** Artwork, vinyl and CD renderings for the player. Copyright (c) 2026 Develofer2. MIT License. */
 import { useEffect, useRef } from "react"
 import { Artwork } from "./ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import { player } from "../playback"
 export const formatTime = (seconds: number) =>
   Number.isFinite(seconds)
@@ -11,7 +11,7 @@ export const formatTime = (seconds: number) =>
     : "0:00"
 export function Atmosphere({ active }: { active: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null),
-    aura = useAura()
+    moyu = useMoYu()
   useEffect(() => {
     const element = canvas.current
     if (!element) return
@@ -20,7 +20,7 @@ export function Atmosphere({ active }: { active: boolean }) {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
     let previousFrame = 0
     const reduced = () =>
-      aura.prefs.reducedMotion ||
+      moyu.prefs.reducedMotion ||
       media.matches ||
       document.documentElement.classList.contains("reduced-motion")
     const context = element.getContext("2d")
@@ -106,7 +106,7 @@ export function Atmosphere({ active }: { active: boolean }) {
       media.removeEventListener("change", visibility)
       resize.disconnect()
     }
-  }, [active, aura.prefs.reducedMotion, aura.prefs.theme])
+  }, [active, moyu.prefs.reducedMotion, moyu.prefs.theme])
   return (
     <canvas
       ref={canvas}

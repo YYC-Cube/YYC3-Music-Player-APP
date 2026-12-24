@@ -1,7 +1,7 @@
 /** Sound studio: equaliser, presets and studio effects for the playback chain. Copyright (c) 2026 Develofer2. MIT License. */
 import { RotateCcw } from "lucide-react"
 import { Button, Heading, Modal, Slider } from "./ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import {
   applyPreset,
   bandLabels,
@@ -20,10 +20,10 @@ export default function SoundStudio({
   open: boolean
   onClose: () => void
 }) {
-  const aura = useAura(),
-    fx = normalise(aura.prefs.audio)
+  const moyu = useMoYu(),
+    fx = normalise(moyu.prefs.audio)
   const change = (patch: Partial<AudioSettings>) =>
-    void aura.preferences({
+    void moyu.preferences({
       audio: { ...fx, ...patch, preset: patch.preset ?? "Custom" },
     })
   const row = (
@@ -72,7 +72,7 @@ export default function SoundStudio({
           <Button
             variant="ghost"
             onClick={() =>
-              void aura.preferences({ audio: { ...flat, enabled: fx.enabled } })
+              void moyu.preferences({ audio: { ...flat, enabled: fx.enabled } })
             }
           >
             <RotateCcw size={16} />
@@ -88,7 +88,7 @@ export default function SoundStudio({
               aria-pressed={fx.preset === name}
               disabled={!fx.enabled}
               onClick={() =>
-                void aura.preferences({ audio: applyPreset(name, fx) })
+                void moyu.preferences({ audio: applyPreset(name, fx) })
               }
             >
               {presetLabels[name] ?? name}

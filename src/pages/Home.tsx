@@ -13,7 +13,7 @@ import {
 import { Artwork, Button, Heading, IconButton } from "../components/ui"
 import { formatTime } from "../components/Listening"
 import ListeningVisual, { canvasModes } from "../components/ListeningVisual"
-import { useAura, usePlayer } from "../state"
+import { useMoYu, usePlayer } from "../state"
 import { player } from "../playback"
 import type { Track } from "../models"
 import TrackList from "../components/TrackList"
@@ -28,14 +28,14 @@ export default function Home({
   onRelink: (track: Track) => void
   onExpand: () => void
 }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     p = usePlayer()
-  const recent = [...aura.tracks].sort((a, b) => b.added - a.added).slice(0, 4)
-  const track = aura.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
-  const totalSeconds = aura.events.reduce((sum, e) => sum + e.seconds, 0)
+  const recent = [...moyu.tracks].sort((a, b) => b.added - a.added).slice(0, 4)
+  const track = moyu.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
+  const totalSeconds = moyu.events.reduce((sum, e) => sum + e.seconds, 0)
   const hour = new Date().getHours(),
     greeting = hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好"
-  const mode = canvasModes.find((m) => m.mode === aura.prefs.mode)!
+  const mode = canvasModes.find((m) => m.mode === moyu.prefs.mode)!
   return (
     <div className="page home-page">
       <div className="section-heading room-heading">
@@ -67,20 +67,20 @@ export default function Home({
                 <Button
                   variant="primary"
                   onClick={
-                    aura.tracks.length
+                    moyu.tracks.length
                       ? () => {
-                          void player.start(aura.tracks.map((t) => t.id))
+                          void player.start(moyu.tracks.map((t) => t.id))
                           onExpand()
                         }
                       : onImport
                   }
                 >
-                  {aura.tracks.length ? (
+                  {moyu.tracks.length ? (
                     <Headphones size={18} />
                   ) : (
                     <Plus size={18} />
                   )}
-                  {aura.tracks.length ? "开始聆听" : "导入你的音乐"}
+                  {moyu.tracks.length ? "开始聆听" : "导入你的音乐"}
                   <ArrowUpRight size={17} />
                 </Button>
               </div>
@@ -121,11 +121,11 @@ export default function Home({
             </div>
             <div className="session-numbers">
               <div>
-                <strong>{aura.tracks.length}</strong>
+                <strong>{moyu.tracks.length}</strong>
                 <span>首曲目</span>
               </div>
               <div>
-                <strong>{aura.playlists.length}</strong>
+                <strong>{moyu.playlists.length}</strong>
                 <span>个播放列表</span>
               </div>
               <div>
@@ -194,8 +194,8 @@ export default function Home({
               <Plus size={19} />
             </IconButton>
           </div>
-          {aura.playlists.length ? (
-            aura.playlists.slice(0, 2).map((list) => (
+          {moyu.playlists.length ? (
+            moyu.playlists.slice(0, 2).map((list) => (
               <Button
                 variant="ghost"
                 className="playlist-mini"
@@ -214,7 +214,7 @@ export default function Home({
             <div className="playlist-start">
               <div className="mixtape" aria-hidden="true">
                 <div className="tape-label">
-                  <span>AURA / A 面</span>
+                  <span>MoYu / A 面</span>
                   <Heart size={14} />
                 </div>
                 <div className="tape-reels">
@@ -237,7 +237,7 @@ export default function Home({
           )}
         </section>
       </div>
-      {!!aura.tracks.length && (
+      {!!moyu.tracks.length && (
         <section>
           <div className="section-heading">
             <Heading>与你同频</Heading>
@@ -247,12 +247,12 @@ export default function Home({
               {
                 name: "你的最爱",
                 icon: Heart,
-                tracks: aura.tracks.filter((t) => t.favorite),
+                tracks: moyu.tracks.filter((t) => t.favorite),
               },
               {
                 name: "最常播放",
                 icon: Headphones,
-                tracks: [...aura.tracks]
+                tracks: [...moyu.tracks]
                   .filter((t) => t.plays)
                   .sort((a, b) => b.plays - a.plays),
               },

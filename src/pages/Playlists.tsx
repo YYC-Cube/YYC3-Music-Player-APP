@@ -10,7 +10,7 @@ import {
   ListMusic,
 } from "lucide-react"
 import { Artwork, Button, Field, Heading, Modal } from "../components/ui"
-import { useAura } from "../state"
+import { useMoYu } from "../state"
 import type { Playlist, Track } from "../models"
 import { player } from "../playback"
 import TrackList from "../components/TrackList"
@@ -24,8 +24,8 @@ export default function Playlists({
   navigate: (page: string) => void
   onRelink: (track: Track) => void
 }) {
-  const aura = useAura(),
-    selected = aura.playlists.find((p) => p.id === id)
+  const moyu = useMoYu(),
+    selected = moyu.playlists.find((p) => p.id === id)
   const [editor, setEditor] = useState(false),
     [editing, setEditing] = useState<Playlist>(),
     [name, setName] = useState(""),
@@ -49,22 +49,22 @@ export default function Playlists({
           tracks: [],
           created: Date.now(),
         }
-    await aura.playlist(list)
+    await moyu.playlist(list)
     setEditor(false)
     navigate(`playlist/${list.id}`)
   }
   async function cover(file?: File) {
     if (!file || !selected) return
     if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-      aura.notify("请选择小于 5 MB 的图片。")
+      moyu.notify("请选择小于 5 MB 的图片。")
       return
     }
     try {
       const id = selected.coverId || `cover-${selected.id}`
       await (await database()).put("artwork", file, id)
-      await aura.playlist({ ...selected, coverId: id })
+      await moyu.playlist({ ...selected, coverId: id })
     } catch (e) {
-      aura.notify(storageMessage(e))
+      moyu.notify(storageMessage(e))
     }
   }
   return (
@@ -108,7 +108,7 @@ export default function Playlists({
             <Button
               variant="ghost"
               onClick={() =>
-                void aura.playlist({
+                void moyu.playlist({
                   ...selected,
                   id: crypto.randomUUID(),
                   name: `${selected.name}（副本）`,
@@ -125,7 +125,7 @@ export default function Playlists({
                 if (
                   confirm("删除这个播放列表？你的音频文件仍会保留在媒体库中。")
                 ) {
-                  void aura.deletePlaylist(selected.id)
+                  void moyu.deletePlaylist(selected.id)
                   navigate("playlists")
                 }
               }}
@@ -149,7 +149,7 @@ export default function Playlists({
           </label>
           <TrackList
             tracks={selected.tracks
-              .map((id) => aura.tracks.find((t) => t.id === id))
+              .map((id) => moyu.tracks.find((t) => t.id === id))
               .filter((t): t is Track => !!t)}
             onRelink={onRelink}
             playlist={selected}
@@ -172,7 +172,7 @@ export default function Playlists({
               新建播放列表
             </Button>
           </div>
-          {!aura.playlists.length ? (
+          {!moyu.playlists.length ? (
             <div className="library-empty">
               <div className="dashed-icon">
                 <ListMusic size={38} />
@@ -190,7 +190,7 @@ export default function Playlists({
             </div>
           ) : (
             <div className="playlist-grid">
-              {aura.playlists.map((p) => (
+              {moyu.playlists.map((p) => (
                 <Button
                   className="group-card"
                   variant="ghost"
@@ -257,7 +257,7 @@ export default function Playlists({
           onChange={(e) => setQuery(e.target.value)}
         />
         <div className="add-track-list">
-          {aura.tracks
+          {moyu.tracks
             .filter((t) =>
               `${t.title} ${t.artist}`
                 .toLowerCase()
@@ -273,11 +273,11 @@ export default function Playlists({
                 <Button
                   onClick={() => {
                     if (selected)
-                      void aura.playlist({
+                      void moyu.playlist({
                         ...selected,
                         tracks: [...selected.tracks, t.id],
                       })
-                    aura.notify(`已添加“${t.title}”`)
+                    moyu.notify(`已添加“${t.title}”`)
                   }}
                 >
                   <Plus size={16} />
@@ -286,7 +286,7 @@ export default function Playlists({
               </div>
             ))}
         </div>
-        {!aura.tracks.length && (
+        {!moyu.tracks.length && (
           <p className="muted">请先往媒体库里导入音乐。</p>
         )}
       </Modal>

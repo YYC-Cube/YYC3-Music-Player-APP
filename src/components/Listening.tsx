@@ -30,7 +30,7 @@ import {
   Select,
   Slider,
 } from "./ui"
-import { useAura, usePlayer } from "../state"
+import { useMoYu, usePlayer } from "../state"
 import { player } from "../playback"
 import {
   canvasDefaults,
@@ -76,7 +76,7 @@ function SleepTimer({ compact = false }: { compact?: boolean }) {
         open={open}
         onClose={() => setOpen(false)}
         title="睡眠定时"
-        description="AURA 会在你选定的时间安静地停止播放。"
+        description="MoYu 会在你选定的时间安静地停止播放。"
       >
         <div className="sleep-options">
           {[15, 30, 45, 60].map((minutes) => (
@@ -116,14 +116,14 @@ function SleepTimer({ compact = false }: { compact?: boolean }) {
 }
 export function Transport({ large = false }: { large?: boolean }) {
   const p = usePlayer(),
-    aura = useAura()
+    moyu = useMoYu()
   return (
     <div className={`transport ${large ? "large" : ""}`}>
       <IconButton
         label="随机播放"
-        aria-pressed={aura.prefs.shuffle}
-        className={aura.prefs.shuffle ? "active" : ""}
-        onClick={() => void aura.preferences({ shuffle: !aura.prefs.shuffle })}
+        aria-pressed={moyu.prefs.shuffle}
+        className={moyu.prefs.shuffle ? "active" : ""}
+        onClick={() => void moyu.preferences({ shuffle: !moyu.prefs.shuffle })}
       >
         <Shuffle size={17} />
       </IconButton>
@@ -155,20 +155,20 @@ export function Transport({ large = false }: { large?: boolean }) {
         <SkipForward size={21} fill="currentColor" />
       </IconButton>
       <IconButton
-        label={`循环：${aura.prefs.repeat}`}
-        className={aura.prefs.repeat !== "off" ? "active" : ""}
+        label={`循环：${moyu.prefs.repeat}`}
+        className={moyu.prefs.repeat !== "off" ? "active" : ""}
         onClick={() =>
-          void aura.preferences({
+          void moyu.preferences({
             repeat:
-              aura.prefs.repeat === "off"
+              moyu.prefs.repeat === "off"
                 ? "all"
-                : aura.prefs.repeat === "all"
+                : moyu.prefs.repeat === "all"
                   ? "one"
                   : "off",
           })
         }
       >
-        {aura.prefs.repeat === "one" ? (
+        {moyu.prefs.repeat === "one" ? (
           <Repeat1 size={18} />
         ) : (
           <Repeat size={18} />
@@ -216,8 +216,8 @@ export default function MiniPlayer({
   onSound: () => void
 }) {
   const p = usePlayer(),
-    aura = useAura(),
-    track = aura.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
+    moyu = useMoYu(),
+    track = moyu.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
   return (
     <footer
       className={`mini-player ${p.playing ? "is-playing" : ""}`}
@@ -251,7 +251,7 @@ export default function MiniPlayer({
           <IconButton
             label={track.favorite ? "取消收藏" : "收藏曲目"}
             className={track.favorite ? "active" : ""}
-            onClick={() => void aura.favorite(track)}
+            onClick={() => void moyu.favorite(track)}
           >
             <Heart size={17} fill={track.favorite ? "currentColor" : "none"} />
           </IconButton>
@@ -272,19 +272,19 @@ export default function MiniPlayer({
           <span />
         </span>
         <IconButton
-          label={aura.prefs.muted ? "取消静音" : "静音"}
-          onClick={() => void aura.preferences({ muted: !aura.prefs.muted })}
+          label={moyu.prefs.muted ? "取消静音" : "静音"}
+          onClick={() => void moyu.preferences({ muted: !moyu.prefs.muted })}
         >
-          {aura.prefs.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          {moyu.prefs.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </IconButton>
         <Slider
           label="音量"
           min={0}
           max={1}
           step={0.01}
-          value={aura.prefs.volume}
+          value={moyu.prefs.volume}
           onChange={(e) =>
-            void aura.preferences({ volume: Number(e.target.value) })
+            void moyu.preferences({ volume: Number(e.target.value) })
           }
         />
         <span className="tool-divider" />
@@ -313,14 +313,14 @@ export function NowPlaying({
   onQueue: () => void
   onSound: () => void
 }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     p = usePlayer(),
-    track = aura.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
-  const mode = aura.prefs.mode
+    track = moyu.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
+  const mode = moyu.prefs.mode
   const [guide, setGuide] = useState(false)
-  const canvas = { ...canvasDefaults, ...aura.prefs.canvas }
+  const canvas = { ...canvasDefaults, ...moyu.prefs.canvas }
   const setCanvas = (patch: Partial<typeof canvas>) =>
-    void aura.preferences({ canvas: { ...canvas, ...patch } })
+    void moyu.preferences({ canvas: { ...canvas, ...patch } })
   useLayoutEffect(() => {
     const mini = document
         .querySelector(".mini-player")
@@ -359,7 +359,7 @@ export function NowPlaying({
               <span className="status-dot" />
               {p.playing ? "正在播放" : "聆听室"}
             </span>
-            <span className="room-edition">AURA / 个人专属音频</span>
+            <span className="room-edition">MoYu / 个人专属音频</span>
           </div>
           <ListeningVisual large />
           <div className="expanded-mode-label">
@@ -418,7 +418,7 @@ export function NowPlaying({
             </label>
             <Button
               variant="ghost"
-              onClick={() => void aura.preferences({ canvas: canvasDefaults })}
+              onClick={() => void moyu.preferences({ canvas: canvasDefaults })}
             >
               重置画布样式
             </Button>
@@ -446,21 +446,21 @@ export function NowPlaying({
           <div className="canvas-tools">
             <SleepTimer compact />
             <IconButton
-              label={aura.prefs.muted ? "取消静音" : "静音"}
+              label={moyu.prefs.muted ? "取消静音" : "静音"}
               onClick={() =>
-                void aura.preferences({ muted: !aura.prefs.muted })
+                void moyu.preferences({ muted: !moyu.prefs.muted })
               }
             >
-              {aura.prefs.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+              {moyu.prefs.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </IconButton>
             <Slider
               label="聆听画布音量"
               min={0}
               max={1}
               step={0.01}
-              value={aura.prefs.volume}
+              value={moyu.prefs.volume}
               onChange={(e) =>
-                void aura.preferences({ volume: Number(e.target.value) })
+                void moyu.preferences({ volume: Number(e.target.value) })
               }
             />
             <Button variant="ghost" onClick={onQueue}>
@@ -496,7 +496,7 @@ export function QueuePanel({
   open: boolean
   onClose: () => void
 }) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     p = usePlayer()
   return (
     <Modal
@@ -514,7 +514,7 @@ export function QueuePanel({
       )}
       <div className="queue-list">
         {p.queue.map((entry, i) => {
-          const track = aura.tracks.find((t) => t.id === entry.trackId)
+          const track = moyu.tracks.find((t) => t.id === entry.trackId)
           return (
             <div
               className={`queue-row ${i === p.index ? "current" : ""}`}

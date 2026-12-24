@@ -24,7 +24,7 @@ import {
 } from "./CanvasStages"
 import { Artwork, Button } from "./ui"
 import { Record, Atmosphere, formatTime } from "./PlayerArtwork"
-import { useAura, usePlayer } from "../state"
+import { useMoYu, usePlayer } from "../state"
 import { canvasDefaults, type CanvasMode } from "../models"
 export const canvasModes = [
   {
@@ -107,7 +107,7 @@ export const canvasModes = [
   },
 ]
 export function ModeTabs({ compact = false }: { compact?: boolean }) {
-  const aura = useAura()
+  const moyu = useMoYu()
   return (
     <div
       className={`mode-tabs ${compact ? "compact" : ""}`}
@@ -118,9 +118,9 @@ export function ModeTabs({ compact = false }: { compact?: boolean }) {
         <Button
           key={item.mode}
           variant="ghost"
-          aria-pressed={aura.prefs.mode === item.mode}
-          className={aura.prefs.mode === item.mode ? "selected" : ""}
-          onClick={() => void aura.preferences({ mode: item.mode })}
+          aria-pressed={moyu.prefs.mode === item.mode}
+          className={moyu.prefs.mode === item.mode ? "selected" : ""}
+          onClick={() => void moyu.preferences({ mode: item.mode })}
         >
           <item.icon size={16} />
           <span>{item.name}</span>
@@ -167,15 +167,15 @@ interface VisualProps {
   large?: boolean
 }
 export default function ListeningVisual({ mode, large = false }: VisualProps) {
-  const aura = useAura(),
+  const moyu = useMoYu(),
     p = usePlayer()
-  const track = aura.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
-  const selected = mode || aura.prefs.mode
+  const track = moyu.tracks.find((t) => t.id === p.queue[p.index]?.trackId)
+  const selected = mode || moyu.prefs.mode
   const progress = p.duration ? p.position / p.duration : 0
   const bars = useRef<HTMLDivElement>(null)
   const scrub = useScrub(p)
   const { positionRef, spin, scrubbing, grab } = scrub
-  const settings = { ...canvasDefaults, ...aura.prefs.canvas }
+  const settings = { ...canvasDefaults, ...moyu.prefs.canvas }
   const stage = {
     track,
     playing: p.playing,
@@ -259,7 +259,7 @@ export default function ListeningVisual({ mode, large = false }: VisualProps) {
             cd={selected === "CD"}
           />
           <span className="disc-marker marker-top">
-            AURA / {selected === "CD" ? "数码版" : "33⅓"}
+            MoYu / {selected === "CD" ? "数码版" : "33⅓"}
           </span>
           <span className="disc-marker marker-bottom">
             {p.playing ? "旋转中" : "准备播放"}
