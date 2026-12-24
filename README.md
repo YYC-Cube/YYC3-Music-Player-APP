@@ -26,7 +26,7 @@
 [![Code of Conduct](https://img.shields.io/badge/code_of_conduct-required-red)](CODE_OF_CONDUCT.md)
 [![Security Policy](https://img.shields.io/badge/security-policy-blueviolet)](SECURITY.md)
 [![PWA](https://img.shields.io/badge/PWA-ready-5a0fc8?logo=pwa&logoColor=white)](public/)
-[![Coverage](https://img.shields.io/badge/coverage-67%25-green)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
+[![Coverage](https://img.shields.io/badge/coverage-68%25-green)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
 
 
 **MoYu** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
@@ -63,11 +63,11 @@ pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 
 ### 作为多端生产包项目模板仓使用
 
-本仓同时是 YYC³ 多端生产包项目模板仓（Web / PWA / Android APK + CI/CD + 全链路提示词闭环）：
+本仓同时是 YYC³ 多端生产包项目模板库（Template Library）：一套源码五端交付 **Web / PWA / Android / iOS / Desktop（Tauri 2）** + CI/CD + 全链路提示词闭环：
 
-- 模板总说明：[`TEMPLATE.md`](TEMPLATE.md)；机器可读清单：[`template.manifest.json`](template.manifest.json)；深度手册：[`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)；
-- 新项目初始化：`node scripts/init-template.mjs --app-name "新应用" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`（或 `pnpm run template:init -- ...`）；
-- 模板体检：`pnpm run template:verify`（CI 已接入，校验版本/品牌/Logo 真实内容与 PNG 魔数/工作流 `lfs: true`/安全边界/文档链接）；
+- 模板库目录：[`templates/library.json`](templates/library.json)（`pnpm run template:info` 查看五端矩阵/预设/变量）；模板总说明：[`TEMPLATE.md`](TEMPLATE.md)；机器可读清单：[`template.manifest.json`](template.manifest.json)；深度手册：[`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)；模板库矩阵：[`docs/YYC3-音乐播放器-模板库-多端模板矩阵.md`](docs/YYC3-音乐播放器-模板库-多端模板矩阵.md)；iOS/桌面端设计规范：[`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md)；
+- 新项目初始化：`node scripts/init-template.mjs --app-name "新应用" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`（或 `pnpm run template:init -- ...`，同步改写 Android/iOS/Desktop 标识）；
+- 模板体检：`pnpm run template:verify`（CI 已接入，校验模板库五端 ready、四端版本锚点、品牌/Logo 真实内容与 PNG 魔数、iOS/Desktop 配置与权限、工作流 `lfs: true`、安全边界、全量文档）；
 - **Git LFS**：图标/启动图/gradle wrapper 由 LFS 跟踪，本地构建前执行 `git lfs pull`，CI checkout 已启用 `lfs: true`（否则 PNG 会变成 LFS 指针导致线上图片损坏）；
 - 模板仓库状态：Gitea 主源已启用模板（`template: true`）可直接派生；GitHub 镜像因包含 Git LFS 对象（图标/启动图/gradle wrapper jar 等）不支持设为 Template repository（GitHub 限制：422 `template LFS content is not supported`），请克隆本仓或从 Gitea 主源模板派生后运行初始化脚本。
 
@@ -109,7 +109,8 @@ pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 | 安装引导（beforeinstallprompt + standalone 检测） | 桌面手动 | ✅ | ✅ |
 | 底部导航 + 滑出抽屉 | ❌ | ❌ | ✅ |
 | 主题系统（CSS Variables 全端共享） | ✅ | ✅ | ✅ |
-| 小程序 / 跨端 App / 桌面客户端 | 路线图（Taro / RN·Flutter 桥 / Tauri） | — | — |
+| 桌面客户端（Tauri 2 · macOS/Windows/Linux） | ✅ `desktop:debug/build` | — | — |
+| 小程序 / 跨端 App | 路线图（Taro / RN·Flutter 桥） | — | — |
 
 **响应式断点**（对齐标规 md 边界 768px，内部设更细分档）
 
@@ -134,6 +135,12 @@ pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 - **版本锚点**：`VERSION_ANCHOR.yaml` 统一管理 web `1.0.0` ↔ Android `1.0.0(10000)` 绑定关系；
 - **签名纪律**：keystore 与 `keystore.properties` 禁止入库（`.gitignore` 已拦截），CI 凭据仅从 GitHub Secrets 读取；
 - **构建**：`pnpm android:debug` / `pnpm android:release`；CI 见 [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)（打 `v*` 标签自动出 debug + release APK 与版本台账）。
+
+### iOS 与桌面端（Capacitor 8 SPM · Tauri 2 模式 B）
+
+- **iOS**：`ios/App/App.xcodeproj`（Capacitor 8.7 + Swift Package Manager，iOS 15.0+，无需 CocoaPods）；`pnpm run ios:debug`（模拟器）与 `pnpm run ios:release`（无签名设备）由 Xcode 26+ 构建；1024 不透明 RGB AppIcon + 2732 深色启动图；CI 见 [`.github/workflows/ios-build.yml`](.github/workflows/ios-build.yml)；详细设计见 [`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md)。
+- **桌面端**：`src-tauri/`（Tauri 2，Rust + 系统 WebView，复用同一份 `dist`；窗口 1280×860 / 最小 960×640；CSP 严格同源 + IPC；capabilities 仅 `core:default`，无 fs/http/shell 网络插件）；`pnpm run desktop:dev` / `desktop:debug` / `desktop:build`；CI 见 [`.github/workflows/desktop-build.yml`](.github/workflows/desktop-build.yml)（macOS/Ubuntu/Windows 矩阵）。
+- **原生桥接**：`src/native/bridge.ts` 探测 Tauri `__TAURI_INTERNALS__` → `desktop`；桌面端不加载 Capacitor 插件、跳过 Service Worker；iOS/Android 走 Capacitor 插件且离线由本地静态包承担。
 
 ### Web 部署（GitHub Pages · my-music.yyc3.cn）
 
@@ -198,11 +205,11 @@ Install the test browser once: `pnpm exec playwright install chromium`.
 
 ### Multi-platform production template
 
-This repository doubles as a YYC³ multi-platform production-package template (Web / PWA / Android APK + CI/CD + phase prompt closed loop):
+This repository doubles as a YYC³ multi-platform production-package **Template Library** (Web / PWA / Android / iOS / Desktop via Tauri 2 + CI/CD + phase prompt closed loop):
 
-- Template guide: [`TEMPLATE.md`](TEMPLATE.md) · machine-readable manifest: [`template.manifest.json`](template.manifest.json) · detailed manual: [`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)
-- Initialize a new project: `node scripts/init-template.mjs --app-name "NewApp" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`
-- Verify template integrity: `pnpm run template:verify` (wired into CI; also checks real PNG content / LFS pointers and workflow `lfs: true`)
+- Template library catalog: [`templates/library.json`](templates/library.json) (`pnpm run template:info`) · guide: [`TEMPLATE.md`](TEMPLATE.md) · machine-readable manifest: [`template.manifest.json`](template.manifest.json) · detailed manual: [`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md) · library matrix: [`docs/YYC3-音乐播放器-模板库-多端模板矩阵.md`](docs/YYC3-音乐播放器-模板库-多端模板矩阵.md) · iOS/desktop design: [`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md)
+- Initialize a new project: `node scripts/init-template.mjs --app-name "NewApp" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]` (rewrites Android, iOS and Tauri desktop identifiers too)
+- Verify template integrity: `pnpm run template:verify` (wired into CI; checks five-platform template library, version anchors, iOS/desktop assets and permissions, real PNG content / LFS pointers and workflow `lfs: true`)
 - **Git LFS**: icons, splash images and the gradle wrapper jar are LFS-tracked — run `git lfs pull` before local builds; all CI checkouts enable `lfs: true`
 - Template repository status: the Gitea primary remote has `template: true` enabled for direct template generation; the GitHub mirror contains Git LFS objects (icons/splash/gradle wrapper jar), which GitHub does not allow in template repositories (422 `template LFS content is not supported`), so clone this repo or derive from the Gitea primary and run the init script.
 
@@ -305,8 +312,10 @@ Implemented per the YYC³ installer-production standard (Capacitor 8, loading mo
 - The Vite `dist` build ships inside the APK (`com.yyc3.music`) via `cap sync`, so first launch works fully offline; store submissions must stay on mode B.
 - `src/native/bridge.ts` is the single native-capability entry (no direct Capacitor imports in business code) with automatic no-op fallbacks on web/PWA; the Android back button maps to route history and status-bar icons follow the light/dark theme.
 - Service-worker registration is skipped inside the installer — offline duty belongs to the packaged static bundle (standard §6.1 R3).
-- Version binding lives in `VERSION_ANCHOR.yaml` (web `1.0.0` ↔ Android `1.0.0(10000)`); signing credentials never enter the repo (`keystore.properties`/`*.jks` git-ignored, CI reads GitHub Secrets only).
+- Version binding lives in `VERSION_ANCHOR.yaml` (web `1.0.0` ↔ Android `1.0.0(10000)` ↔ iOS `1.0.0(10000)` ↔ Desktop `1.0.0(10000)`); signing credentials never enter the repo (`keystore.properties`/`*.jks`/`*.p12`/`*.mobileprovision`/`*.ipa` git-ignored, CI reads GitHub Secrets only).
 - Build locally with `pnpm android:debug` / `pnpm android:release`; CI in [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) produces debug + release APKs and a version ledger on `v*` tags. See the handbook（[`docs/YYC3-音乐播放器-安装包生产-落地手册.md`](docs/YYC3-音乐播放器-安装包生产-落地手册.md)）.
+- **iOS**: `pnpm ios:debug` / `ios:release` (Capacitor 8 + SPM, unsigned simulator/device builds; [`.github/workflows/ios-build.yml`](.github/workflows/ios-build.yml)).
+- **Desktop**: `pnpm desktop:debug` / `desktop:build` (Tauri 2; `core:default` capability only, no network/fs/shell plugins; [`.github/workflows/desktop-build.yml`](.github/workflows/desktop-build.yml) macOS/Ubuntu/Windows matrix). See [`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md) and [`docs/YYC3-音乐播放器-模板库-多端模板矩阵.md`](docs/YYC3-音乐播放器-模板库-多端模板矩阵.md).
 
 ## Web deployment (GitHub Pages)
 
@@ -349,10 +358,13 @@ YYC3-Music-Player-APP/
 │   └── sw.js                  # service worker
 ├── tests/                     # Vitest unit tests
 ├── tests/browser/             # Playwright browser tests
-├── docs/                      # 标规 / 手册 / 设计指导 / 日志
-├── android/ + capacitor.config.ts  # Capacitor 安装包壳工程（模式 B）
-├── VERSION_ANCHOR.yaml        # web ↔ 安装包版本锚点
-└── public/                    # PWA assets + banner images
+├── docs/                      # 标规 / 模板库 / 手册 / 设计指导 / 日志
+├── templates/                 # 模板库目录（library.json：五端矩阵/预设/变量/门禁）
+├── android/ + capacitor.config.ts  # Capacitor Android 壳工程（模式 B）
+├── ios/                       # Capacitor iOS 工程（SPM + Assets.xcassets + Info.plist）
+├── src-tauri/                 # Tauri 2 桌面壳（Cargo.toml / tauri.conf.json / capabilities / icons）
+├── VERSION_ANCHOR.yaml        # web ↔ Android ↔ iOS ↔ Desktop 版本锚点
+└── public/                    # PWA assets + brand icons + banner images
 ```
 
 ## Documentation / 文档导航
@@ -364,7 +376,10 @@ YYC3-Music-Player-APP/
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community code of conduct |
 | [SECURITY.md](SECURITY.md) | Security policy & reporting |
 | [docs/README.md](docs/README.md) | 文档总索引（记录压缩 / 提示词闭环 / 品牌 / 模板仓 / 设计 / 运维） |
-| [TEMPLATE.md](TEMPLATE.md) | 多端生产包模板仓使用说明（初始化、门禁、多端构建矩阵） |
+| [TEMPLATE.md](TEMPLATE.md) | 多端生产包模板仓使用说明（初始化、门禁、五端构建矩阵） |
+| [templates/library.json](templates/library.json) | 模板库目录（Web/PWA/Android/iOS/Desktop 能力、预设、变量、门禁） |
+| [docs/YYC3-音乐播放器-模板库-多端模板矩阵.md](docs/YYC3-音乐播放器-模板库-多端模板矩阵.md) | 模板库五端矩阵、能力清单、预设与验收 |
+| [docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md) | iOS（Capacitor 8 SPM）与桌面端（Tauri 2）设计规范与测试矩阵 |
 | [docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md](docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md) | 项目记录压缩、需求台账与关键不变量 |
 | [docs/YYC3-音乐播放器-全链路提示词闭环/README.md](docs/YYC3-音乐播放器-全链路提示词闭环/README.md) | 全链路阶段提示词闭环（总纲 + 00–08 阶段） |
 | [docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md](docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md) | 全端 Logo（yyc3-icons）引用矩阵与审计证据 |

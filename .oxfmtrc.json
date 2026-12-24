@@ -6,6 +6,8 @@
     "*.md",
     "public/**",
     "android/**",
+    "ios/**",
+    "src-tauri/**",
     ".github/**",
     "pnpm-lock.yaml",
     "*.css",

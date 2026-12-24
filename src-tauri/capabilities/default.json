@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "MoYu 桌面主窗口最小权限（仅 core:default；不启用 fs/http/shell 等原生插件权限）",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

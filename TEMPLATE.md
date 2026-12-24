@@ -22,12 +22,15 @@ complexity: intermediate
 > _万象归元于云枢 | 深栈智启新纪元_
 > **_All things converge in cloud pivot; Deep stacks ignite a new era of intelligence_**
 
-本仓既是 **MoYu 本地音乐播放器** 的生产仓库，也是 YYC³ 的 **多端生产包项目模板仓**：
-从同一套 React + Vite 源码一次产出 **Web / PWA / Android APK**，并内置质量门禁、GitHub Pages 自动部署、
-Android APK 标签发布、全链路阶段提示词闭环与模板体检脚本。
+本仓既是 **MoYu 本地音乐播放器** 的生产仓库，也是 YYC³ 的 **多端生产包项目模板库（Template Library）**：
+从同一套 React + Vite 源码一次产出 **Web / PWA / Android APK / iOS App / Desktop（macOS/Windows/Linux）**，
+并内置模板库目录、质量门禁、GitHub Pages 自动部署、全端标签发布、全链路阶段提示词闭环与模板体检脚本。
 
-- 机器可读清单：[`template.manifest.json`](./template.manifest.json)
+- 模板库目录（机器可读）：[`templates/library.json`](./templates/library.json)（`pnpm run template:info` 查看矩阵）
+- 机器可读模板清单：[`template.manifest.json`](./template.manifest.json)
+- 模板库矩阵文档：[`docs/YYC3-音乐播放器-模板库-多端模板矩阵.md`](./docs/YYC3-音乐播放器-模板库-多端模板矩阵.md)
 - 深度使用手册：[`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](./docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)
+- iOS/桌面端设计规范：[`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](./docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md)
 - 文档总索引：[`docs/README.md`](./docs/README.md)
 
 ## 1. 模板包含什么
@@ -37,13 +40,14 @@ Android APK 标签发布、全链路阶段提示词闭环与模板体检脚本�
 | Web 构建 | `pnpm run build` → `dist/`（严格 CSP、单页应用） | ✅ 现成可用 |
 | PWA | `vite-plugin-pwa` injectManifest（`src/sw.js`）、离线壳 `public/offline.html` | ✅ 现成可用 |
 | Android 安装包 | Capacitor 8 模式 B（本地静态包）、`src/native/bridge.ts` 单一原生桥 | ✅ 现成可用（minSdk 24 / targetSdk 36） |
-| iOS | Capacitor iOS 工程壳 | 🗓 Phase 3 预留 |
-| 桌面端 | Tauri / Electron 复用 `dist` | 🗓 预留 |
-| CI/CD | `ci.yml`、`deploy-pages.yml`、`android-apk.yml` | ✅ 现成可用 |
-| 版本锚点 | `VERSION_ANCHOR.yaml`（Web 版本 ↔ Android versionName/versionCode） | ✅ 现成可用 |
-| 品牌资产 | `public/yyc3-icons/` 全端 Logo 引用（favicon / Apple Touch / PWA / Android） | ✅ 现成可用 |
+| iOS 安装包 | Capacitor 8.7 + Swift Package Manager（无 CocoaPods），iOS 15.0+，模式 B | ✅ 现成可用（Xcode 26+ 模拟器/无签名设备构建） |
+| 桌面端 | Tauri 2（Rust，macOS/Windows/Linux，复用 `dist`，最小 `core:default` 权限） | ✅ 现成可用（`desktop:debug` 已构建并冒烟） |
+| CI/CD | `ci.yml`、`deploy-pages.yml`、`android-apk.yml`、`ios-build.yml`、`desktop-build.yml` | ✅ 现成可用 |
+| 版本锚点 | `VERSION_ANCHOR.yaml`（Web ↔ Android ↔ iOS ↔ Desktop 四处版本/构建号绑定） | ✅ 现成可用 |
+| 品牌资产 | `public/yyc3-icons/` 全端 Logo 源 + iOS 1024 图标/2732 启动图 + 桌面 Tauri 图标集 | ✅ 现成可用 |
+| 模板库目录 | `templates/library.json`（平台矩阵/能力/预设/变量/门禁）+ `template:info` | ✅ 现成可用 |
 | 提示词闭环 | `docs/YYC3-音乐播放器-全链路提示词闭环/`（总纲 + 00–08 阶段） | ✅ 现成可用 |
-| 模板工具 | `scripts/init-template.mjs`、`scripts/verify-template.mjs`、`.oxfmtrc.json` | ✅ 现成可用 |
+| 模板工具 | `scripts/init-template.mjs`、`scripts/verify-template.mjs`、`scripts/template-info.mjs`、`.oxfmtrc.json` | ✅ 现成可用 |
 | 格式门禁 | `oxfmt 0.84` + `pnpm run format:check`（CI/Pages 已接入） | ✅ 现成可用 |
 
 ## 2. 从模板创建新项目
@@ -71,7 +75,8 @@ node scripts/init-template.mjs \
 
 - 包名与描述：`package.json`、`VERSION_ANCHOR.yaml`、`template.manifest.json`；
 - 应用名与包标识：`capacitor.config.ts`、`android/app/build.gradle`、`android/app/src/main/res/values/strings.xml`、
-  `android/app/src/main/java/<package>/MainActivity.java`（含目录迁移）；
+  `android/app/src/main/java/<package>/MainActivity.java`（含目录迁移）、`ios/App/App.xcodeproj/project.pbxproj`（Bundle ID）、
+  `ios/App/App/Info.plist`（`CFBundleDisplayName`）、`src-tauri/tauri.conf.json`（`productName`/`identifier`/窗口标题）、`src-tauri/Cargo.toml`（crate 包名/描述）；
 - 域名与部署：`public/CNAME`、`.github/workflows/ci.yml`、`.github/workflows/deploy-pages.yml`；
 - 源码品牌词：`src/**/*.{ts,tsx,css}`、`vite.config.ts`、`README.md` 中独立的 `MoYu` 字样（保留 `useMoYu`、`MoYuDB` 等内部标识符与 IndexedDB 库名 `aura`）。
 
@@ -80,17 +85,18 @@ node scripts/init-template.mjs \
 1. 按需求替换应用功能、文案与视觉（设计令牌 / 主题见 `docs/YYC3-音乐播放器-设计指导/`）；
 2. 将 `docs/` 中历史项目记录按新项目改名或归档，保留模板方法论文档；
 3. 配置新仓库远程（Gitea 主源 + GitHub 镜像）、GitHub Pages（Source=GitHub Actions、Custom domain=新域名）；
-4. 配置 Android 签名 Secrets：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`；
+4. 配置签名 Secrets（仅发布签名包时需要）：Android `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`；iOS 证书/描述文件（按发布流水线命名，禁止入库）；桌面代码签名/公证凭据（可选，禁止入库）；
 5. 运行验收门禁：
 
 ```bash
 pnpm install
 pnpm run format:check
+pnpm run template:info
+pnpm run template:verify
 pnpm exec tsc --noEmit
 pnpm run test:coverage
 pnpm run build
 pnpm run build:lib
-pnpm run template:verify
 ```
 
 ### 方式 B：平台模板仓库派生
@@ -107,9 +113,15 @@ pnpm run template:verify
 | Android Debug APK | `pnpm run android:debug` | `android/app/build/outputs/apk/debug/app-debug.apk` | 需 JDK 21 + Android SDK 36 |
 | Android Release APK | `pnpm run android:release` | `android/app/build/outputs/apk/release/app-release*.apk` | 未配置签名时为 unsigned，签名凭据严禁入库 |
 | 模拟器/真机联调 | `pnpm cap:sync` 后 `adb install -r ...` | — | 模式 B 本地静态包，断网首启可用 |
+| iOS 同步 | `pnpm run ios:sync` | `ios/App/App/public` + `ios/App/CapApp-SPM/Package.swift` | `vite build → cap sync ios`（SPM） |
+| iOS Debug（模拟器） | `pnpm run ios:debug` | `ios/build/Build/Products/Debug-iphonesimulator/App.app` | 需 macOS + Xcode 26+；无签名 |
+| iOS Release（设备） | `pnpm run ios:release` | `ios/build/Build/Products/Release-iphoneos/App.app` | 无签名设备包；正式 IPA 需 Apple 证书 Secrets |
+| 桌面 Debug | `pnpm run desktop:debug` | `src-tauri/target/debug/bundle/macos/MoYu.app` | Tauri 2 + Rust；快速冒烟 |
+| 桌面构建 | `pnpm run desktop:build` | `src-tauri/target/release/bundle/` | macOS .app/.dmg；Linux .deb/.rpm/.AppImage；Windows .msi/.exe |
 
-Android 标签发布：推送 `v*` 标签（如 `git tag v1.0.0 && git push github v1.0.0`）触发
-[`.github/workflows/android-apk.yml`](./.github/workflows/android-apk.yml)，产出 debug + release APK 与版本台账。
+标签发布：推送 `v*` 标签触发 [`.github/workflows/android-apk.yml`](./.github/workflows/android-apk.yml)（debug/release APK）、
+[`.github/workflows/ios-build.yml`](./.github/workflows/ios-build.yml)（模拟器 + 无签名设备 `.app`）、
+[`.github/workflows/desktop-build.yml`](./.github/workflows/desktop-build.yml)（macOS/Ubuntu/Windows Tauri bundle）。
 
 ## 4. 质量门禁与 CI
 
@@ -118,15 +130,20 @@ Android 标签发布：推送 `v*` 标签（如 `git tag v1.0.0 && git push gith
 | [`ci.yml`](./.github/workflows/ci.yml) | push/PR `main`、手动 | format:check → tsc → test:coverage → 覆盖率徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 产物 artifact；Playwright Chromium 浏览器测试（dev 3000 + 生产 preview 3001 `MOYU_PWA_TEST=1` 全量 25 例） |
 | [`deploy-pages.yml`](./.github/workflows/deploy-pages.yml) | push `main`、手动 | 质量门禁 → 构建 → CNAME/PWA 产物校验 → configure-pages → upload-pages-artifact → deploy-pages → 线上健康探测 |
 | [`android-apk.yml`](./.github/workflows/android-apk.yml) | `v*` 标签、手动 | 构建 debug/release APK，签名凭据仅从 GitHub Secrets 注入 job `env`（不可写入 `if:` 条件） |
+| [`ios-build.yml`](./.github/workflows/ios-build.yml) | `v*` 标签、手动 | macOS runner：Capacitor iOS SPM 模拟器 Debug + 无签名设备 Release 构建，归档 `.app` 与版本台账 |
+| [`desktop-build.yml`](./.github/workflows/desktop-build.yml) | `v*` 标签、手动 | macOS/Ubuntu-22.04/Windows Tauri 2 矩阵构建，归档各平台 bundle |
 
-本地模板体检：
+本地模板体检与模板库信息：
 
 ```bash
-pnpm run template:verify
+pnpm run template:info    # 查看模板库五端矩阵 / 预设 / 变量（--json 机读）
+pnpm run template:verify  # 模板库 + 五端工程 + 资产 + 工作流 + 文档全量体检
 ```
 
-校验内容覆盖：模板文件完备性、版本锚点一致性、Logo 全端引用与 Android 资源哈希一致、CNAME/域名一致性、
-工作流关键门禁、本地优先不变量（IndexedDB 库名 `aura`、Capacitor 仅桥接层引用）、敏感签名材料零入库。
+校验内容覆盖：模板库目录一致性（五端 ready / 预设 / 变量 / 文档索引）、模板文件完备性、四端版本锚点一致性、
+Logo 全端引用与 Android/iOS/Desktop 资源真实性与规格（iOS 1024 不透明图标 + 2732 启动图 + icns/ico 魔数）、CNAME/域名一致性、
+工作流关键门禁（LFS、最小权限、超时、无 secrets-in-if）、本地优先不变量（IndexedDB `aura`、Capacitor 仅桥接层、桌面端零网络插件）、
+敏感签名材料零入库（keystore/jks/p12/mobileprovision/ipa）。
 
 ## 5. 必须保持的工程不变量
 

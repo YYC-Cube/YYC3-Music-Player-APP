@@ -28,6 +28,8 @@ vi.mock("@capacitor/status-bar", () => ({
 import {
   getNativePlatform,
   initNativeShell,
+  isDesktopApp,
+  isEmbeddedShell,
   isNativeApp,
   syncNativeChrome,
 } from "../src/native/bridge"
@@ -56,21 +58,39 @@ beforeEach(() => {
 
 afterEach(() => {
   delete (globalThis as { Capacitor?: CapacitorStub }).Capacitor
+  delete (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
+  delete (globalThis as { __TAURI__?: unknown }).__TAURI__
   delete (globalThis as { history?: unknown }).history
 })
+
+function injectTauri() {
+  ;(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {}
+}
 
 describe("platform detection (§6.1 R1 特性探测，禁 UA)", () => {
   it("returns web without the injected runtime", () => {
     expect(getNativePlatform()).toBe("web")
     expect(isNativeApp()).toBe(false)
+    expect(isDesktopApp()).toBe(false)
+    expect(isEmbeddedShell()).toBe(false)
   })
 
   it("returns android / ios from the injected runtime", () => {
     injectCapacitor("android")
     expect(getNativePlatform()).toBe("android")
     expect(isNativeApp()).toBe(true)
+    expect(isEmbeddedShell()).toBe(true)
     injectCapacitor("ios")
     expect(getNativePlatform()).toBe("ios")
+    expect(isNativeApp()).toBe(true)
+  })
+
+  it("returns desktop when the Tauri runtime is injected", () => {
+    injectTauri()
+    expect(getNativePlatform()).toBe("desktop")
+    expect(isDesktopApp()).toBe(true)
+    expect(isEmbeddedShell()).toBe(true)
+    expect(isNativeApp()).toBe(false)
   })
 
   it("falls back to web for unknown platform values", () => {
@@ -81,6 +101,13 @@ describe("platform detection (§6.1 R1 特性探测，禁 UA)", () => {
 
 describe("initNativeShell (§5.5 R2 Web no-op / R4 兜底)", () => {
   it("is a no-op on web builds", () => {
+    const dispose = initNativeShell({ canGoBack: () => true })
+    expect(() => dispose()).not.toThrow()
+    expect(App.addListener).not.toHaveBeenCalled()
+  })
+
+  it("is a no-op on Tauri desktop shell", () => {
+    injectTauri()
     const dispose = initNativeShell({ canGoBack: () => true })
     expect(() => dispose()).not.toThrow()
     expect(App.addListener).not.toHaveBeenCalled()
@@ -112,6 +139,12 @@ describe("initNativeShell (§5.5 R2 Web no-op / R4 兜底)", () => {
 
 describe("syncNativeChrome (§5.7 状态栏随主题)", () => {
   it("is a no-op on web builds", () => {
+    syncNativeChrome({ bg: "#f3ede3", accent: "#8c412a" })
+    expect(StatusBar.setStyle).not.toHaveBeenCalled()
+  })
+
+  it("is a no-op on Tauri desktop shell", () => {
+    injectTauri()
     syncNativeChrome({ bg: "#f3ede3", accent: "#8c412a" })
     expect(StatusBar.setStyle).not.toHaveBeenCalled()
   })

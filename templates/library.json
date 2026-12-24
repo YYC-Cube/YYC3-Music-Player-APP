@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "libraryId": "yyc3-multiplatform-production-library",
+  "name": "YYC³ 多端生产包模板库",
+  "version": "1.0.0",
+  "description": "一套源码、五端交付的标准化模板库：Web / PWA / Android / iOS / Desktop（Tauri 2），内置模板初始化、体检门禁、品牌资产、原生桥接与全链路提示词闭环。",
+  "canonicalTemplate": {
+    "templateId": "yyc3-multiplatform-production-template",
+    "manifest": "template.manifest.json",
+    "root": ".",
+    "templateVersion": "1.0.0"
+  },
+  "platforms": {
+    "web": {
+      "id": "web-static",
+      "status": "ready",
+      "framework": "Vite 8 + React 19 + Tailwind CSS 4",
+      "artifact": "dist/",
+      "buildCommand": "pnpm run build",
+      "previewCommand": "pnpm run preview",
+      "workflow": ".github/workflows/deploy-pages.yml",
+      "iconSource": "public/yyc3-icons/favicon/",
+      "capabilities": [
+        "static-spa",
+        "hash-routing",
+        "strict-csp",
+        "indexeddb-local-first",
+        "zero-upload"
+      ]
+    },
+    "pwa": {
+      "id": "pwa-workbox-inject-manifest",
+      "status": "ready",
+      "framework": "vite-plugin-pwa (injectManifest)",
+      "artifact": "dist/manifest.webmanifest + dist/sw.js + dist/offline.html",
+      "buildCommand": "pnpm run build",
+      "testCommand": "MOYU_PWA_TEST=1 MOYU_TEST_URL=http://127.0.0.1:3001 pnpm run test:browser",
+      "workflow": ".github/workflows/deploy-pages.yml",
+      "iconSource": "public/yyc3-icons/android/ + public/pwa-maskable-512.png",
+      "capabilities": [
+        "web-manifest",
+        "service-worker",
+        "offline-shell",
+        "install-prompt",
+        "cache-ignore-vary"
+      ]
+    },
+    "android": {
+      "id": "android-capacitor-mode-b",
+      "status": "ready",
+      "framework": "Capacitor 8.7 (Android)",
+      "nativeProject": "android/",
+      "config": "capacitor.config.ts",
+      "minSdk": 24,
+      "targetSdk": 36,
+      "buildCommand": "pnpm run android:debug",
+      "releaseCommand": "pnpm run android:release",
+      "artifact": "android/app/build/outputs/apk/debug/app-debug.apk",
+      "workflow": ".github/workflows/android-apk.yml",
+      "iconSource": "public/yyc3-icons/android/mipmap-*/ic_launcher.png",
+      "capabilities": [
+        "capacitor-8",
+        "mode-b-local-bundle",
+        "bridge-single-entry",
+        "back-button-routing",
+        "statusbar-theme-sync",
+        "apk-debug-release"
+      ]
+    },
+    "ios": {
+      "id": "ios-capacitor-spm",
+      "status": "ready",
+      "framework": "Capacitor 8.7 (Swift Package Manager)",
+      "nativeProject": "ios/App/App.xcodeproj",
+      "config": "capacitor.config.ts + ios/App/App/Info.plist + ios/App/CapApp-SPM/Package.swift",
+      "minOS": "15.0",
+      "buildCommand": "pnpm run ios:debug",
+      "releaseCommand": "pnpm run ios:release",
+      "artifacts": [
+        "ios/build/Build/Products/Debug-iphonesimulator/App.app",
+        "ios/build/Build/Products/Release-iphoneos/App.app"
+      ],
+      "workflow": ".github/workflows/ios-build.yml",
+      "iconSource": "public/yyc3-icons/ios/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "iconApp": "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+      "splash": "ios/App/App/Assets.xcassets/Splash.imageset/",
+      "signing": "开发/发布证书 + Provisioning Profile 仅存 CI Secrets；禁止入库",
+      "capabilities": [
+        "capacitor-8",
+        "swift-package-manager",
+        "wkwebview",
+        "mode-b-local-bundle",
+        "app-store-4.2-mitigation",
+        "safe-area",
+        "statusbar-theme-sync",
+        "idevice-unsigned-build"
+      ]
+    },
+    "desktop": {
+      "id": "desktop-tauri",
+      "status": "ready",
+      "framework": "Tauri 2",
+      "nativeProject": "src-tauri/",
+      "config": "src-tauri/tauri.conf.json + src-tauri/Cargo.toml + src-tauri/capabilities/default.json",
+      "targets": ["macos", "windows", "linux"],
+      "minOS": "macOS 11.0 / Windows 10 / WebKitGTK 4.1",
+      "window": {
+        "default": "1280x860",
+        "minimum": "960x640"
+      },
+      "buildCommand": "pnpm run desktop:build",
+      "debugCommand": "pnpm run desktop:debug",
+      "devCommand": "pnpm run desktop:dev",
+      "artifact": "src-tauri/target/release/bundle/",
+      "workflow": ".github/workflows/desktop-build.yml",
+      "iconSource": "src-tauri/icons/（由 yyc3-icons iOS 1024 源图派生）",
+      "capabilities": [
+        "tauri-2",
+        "reuse-vite-dist",
+        "webkit-webview",
+        "strict-csp-plus-ipc",
+        "core-default-capability-only",
+        "no-network-plugin",
+        "local-first-indexeddb"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "appName",
+      "cli": "--app-name",
+      "required": true,
+      "description": "应用显示名（支持中文；写入 Capacitor/iOS Info.plist/Tauri productName 与窗口标题）"
+    },
+    {
+      "key": "appId",
+      "cli": "--app-id",
+      "required": true,
+      "description": "反向域名标识（Android applicationId / iOS PRODUCT_BUNDLE_IDENTIFIER / Tauri identifier）"
+    },
+    {
+      "key": "packageName",
+      "cli": "--package-name",
+      "required": true,
+      "description": "npm 包名（package.json / VERSION_ANCHOR.project / Cargo 包名派生前缀）"
+    },
+    {
+      "key": "domain",
+      "cli": "--domain",
+      "required": true,
+      "description": "GitHub Pages 自定义域名（public/CNAME 与 workflows）"
+    },
+    {
+      "key": "repository",
+      "cli": "--repository",
+      "required": false,
+      "description": "仓库名（README 仓库链接与 template.manifest brand.repository）"
+    }
+  ],
+  "presets": {
+    "full-multiplatform": {
+      "label": "全端生产包（默认）",
+      "platforms": ["web", "pwa", "android", "ios", "desktop"],
+      "when": "需要 Web/PWA/Android/iOS/桌面端完整交付与门禁"
+    },
+    "web-pwa": {
+      "label": "Web + PWA",
+      "platforms": ["web", "pwa"],
+      "when": "仅静态部署 / 浏览器离线，不构建原生壳（保留原生目录待后续启用）"
+    },
+    "mobile": {
+      "label": "移动安装包（Android + iOS）",
+      "platforms": ["web", "pwa", "android", "ios"],
+      "when": "应用商店/私有化移动安装包优先"
+    },
+    "desktop": {
+      "label": "桌面客户端（Tauri 2）",
+      "platforms": ["web", "desktop"],
+      "when": "macOS / Windows / Linux 独立桌面应用优先"
+    }
+  },
+  "qualityGates": {
+    "shared": [
+      "pnpm run format:check",
+      "pnpm exec tsc --noEmit",
+      "pnpm run test:coverage",
+      "node scripts/update-coverage-badge.mjs --check",
+      "pnpm run build",
+      "pnpm run build:lib",
+      "pnpm run template:verify"
+    ],
+    "browser": [
+      "pnpm run test:browser（dev 23 passed / 2 skipped）",
+      "MOYU_PWA_TEST=1 + vite preview 生产构建 25 passed"
+    ],
+    "android": ["pnpm run android:debug（需 JDK 21 + Android SDK 36）"],
+    "ios": [
+      "pnpm run ios:debug（需 macOS + Xcode 26+，SPM 无需 CocoaPods）",
+      "pnpm run ios:release（unsigned device build）"
+    ],
+    "desktop": [
+      "pnpm run desktop:debug（Tauri 2 + Rust，需 cargo）",
+      "pnpm run desktop:build（全平台 bundle）"
+    ]
+  },
+  "docs": {
+    "manual": "docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md",
+    "libraryMatrix": "docs/YYC3-音乐播放器-模板库-多端模板矩阵.md",
+    "platformDesign": "docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md",
+    "promptLoop": "docs/YYC3-音乐播放器-全链路提示词闭环/README.md",
+    "logoSpec": "docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md",
+    "opsManual": "docs/YYC3-音乐播放器-运维手册.md",
+    "installerManual": "docs/YYC3-音乐播放器-安装包生产-落地手册.md"
+  },
+  "commands": {
+    "info": "pnpm run template:info",
+    "init": "pnpm run template:init",
+    "verify": "pnpm run template:verify"
+  }
+}

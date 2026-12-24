@@ -35,6 +35,22 @@ const sha256 = (rel) =>
   createHash("sha256")
     .update(readFileSync(join(root, rel)))
     .digest("hex")
+const lfsPointer = (buf) =>
+  buf
+    .subarray(0, 44)
+    .toString("utf8")
+    .startsWith("version https://git-lfs.github.com/spec/v1")
+const pngInfo = (rel) => {
+  const buf = readFileSync(join(root, rel))
+  return {
+    isLfsPointer: lfsPointer(buf),
+    isPng:
+      buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47,
+    width: buf.length >= 24 ? buf.readUInt32BE(16) : 0,
+    height: buf.length >= 24 ? buf.readUInt32BE(20) : 0,
+    colorType: buf.length >= 26 ? buf[25] : -1,
+  }
+}
 
 console.log(`\n[template:verify] root = ${root}\n`)
 
@@ -68,6 +84,8 @@ const requiredPaths = [
   "public/CNAME",
   "public/offline.html",
   "public/thumbnail.png",
+  "templates/library.json",
+  "scripts/template-info.mjs",
   "scripts/init-template.mjs",
   "scripts/verify-template.mjs",
   "scripts/update-coverage-badge.mjs",
@@ -75,16 +93,39 @@ const requiredPaths = [
   "docs/YYC3-团队通用-标规文档/README.md",
   "docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md",
   "docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md",
+  "docs/YYC3-音乐播放器-模板库-多端模板矩阵.md",
   "docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md",
+  "docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md",
   "docs/YYC3-音乐播放器-运维手册.md",
   "docs/YYC3-音乐播放器-安装包生产-落地手册.md",
   "docs/YYC3-音乐播放器-全链路提示词闭环/README.md",
   ".github/workflows/ci.yml",
   ".github/workflows/deploy-pages.yml",
   ".github/workflows/android-apk.yml",
+  ".github/workflows/ios-build.yml",
+  ".github/workflows/desktop-build.yml",
   "android/app/build.gradle",
   "android/app/src/main/res/values/strings.xml",
   "android/app/src/main/java",
+  "ios/App/App.xcodeproj/project.pbxproj",
+  "ios/App/App/Info.plist",
+  "ios/App/App/AppDelegate.swift",
+  "ios/App/App/SceneDelegate.swift",
+  "ios/App/App/Base.lproj/LaunchScreen.storyboard",
+  "ios/App/CapApp-SPM/Package.swift",
+  "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+  "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png",
+  "ios/debug.xcconfig",
+  "src-tauri/Cargo.toml",
+  "src-tauri/tauri.conf.json",
+  "src-tauri/build.rs",
+  "src-tauri/src/main.rs",
+  "src-tauri/capabilities/default.json",
+  "src-tauri/icons/32x32.png",
+  "src-tauri/icons/128x128.png",
+  "src-tauri/icons/128x128@2x.png",
+  "src-tauri/icons/icon.icns",
+  "src-tauri/icons/icon.ico",
   "src/native/bridge.ts",
 ]
 for (const rel of requiredPaths)
@@ -168,8 +209,39 @@ check(
 )
 check(
   Boolean(pkg?.scripts?.["template:verify"]) &&
-    Boolean(pkg?.scripts?.["template:init"]),
-  "package.json 含 template:init / template:verify 脚本",
+    Boolean(pkg?.scripts?.["template:init"]) &&
+    Boolean(pkg?.scripts?.["template:info"]),
+  "package.json 含 template:info / template:init / template:verify 脚本",
+)
+const anchorIosBlock =
+  anchor.match(/ios:\s*([\s\S]*?)(?:\ndesktop:|$)/)?.[1] ?? ""
+const anchorDesktopBlock = anchor.match(/desktop:\s*([\s\S]*?)$/)?.[1] ?? ""
+const anchorIosVersion =
+  anchorIosBlock.match(/versionName:\s*([0-9]+\.[0-9]+\.[0-9]+)/)?.[1] ?? ""
+const anchorIosBuild = Number(anchorIosBlock.match(/build:\s*(\d+)/)?.[1] ?? 0)
+const anchorIosBundleId = anchorIosBlock.match(/bundleId:\s*(\S+)/)?.[1] ?? ""
+const anchorDesktopVersion =
+  anchorDesktopBlock.match(/versionName:\s*([0-9]+\.[0-9]+\.[0-9]+)/)?.[1] ?? ""
+const anchorDesktopBuild = Number(
+  anchorDesktopBlock.match(/build:\s*(\d+)/)?.[1] ?? 0,
+)
+const anchorDesktopId =
+  anchorDesktopBlock.match(/identifier:\s*(\S+)/)?.[1] ?? ""
+check(
+  /status:\s*active/.test(anchorIosBlock) &&
+    anchorIosVersion === pkgVersion &&
+    anchorIosBuild === anchorVersionCode &&
+    anchorIosBundleId === appId,
+  `iOS 版本锚点一致：${anchorIosBundleId} / ${anchorIosVersion} (${anchorIosBuild})`,
+  `VERSION_ANCHOR.ios 不一致：bundleId=${anchorIosBundleId || "?"} versionName=${anchorIosVersion || "?"} build=${anchorIosBuild || "?"}`,
+)
+check(
+  /status:\s*active/.test(anchorDesktopBlock) &&
+    anchorDesktopVersion === pkgVersion &&
+    anchorDesktopBuild === anchorVersionCode &&
+    anchorDesktopId === appId,
+  `Desktop 版本锚点一致：${anchorDesktopId} / ${anchorDesktopVersion} (${anchorDesktopBuild})`,
+  `VERSION_ANCHOR.desktop 不一致：identifier=${anchorDesktopId || "?"} versionName=${anchorDesktopVersion || "?"} build=${anchorDesktopBuild || "?"}`,
 )
 const oxfmtSpec = pkg?.devDependencies?.oxfmt ?? ""
 check(
@@ -270,6 +342,177 @@ if (mainActivity) {
 } else {
   fail("未找到 android/app/src/main/java/**/MainActivity.java")
 }
+
+// ── 3.5 iOS 工程（Capacitor 8 · SPM） ─────────────────────────────────────
+const iosPbx = read("ios/App/App.xcodeproj/project.pbxproj")
+const iosPlist = read("ios/App/App/Info.plist")
+const iosStoryboard = read("ios/App/App/Base.lproj/LaunchScreen.storyboard")
+const iosPackageSwift = read("ios/App/CapApp-SPM/Package.swift")
+check(
+  iosPbx.includes(`PRODUCT_BUNDLE_IDENTIFIER = ${appId};`) &&
+    iosPbx.includes(`MARKETING_VERSION = ${pkgVersion};`) &&
+    iosPbx.includes(`CURRENT_PROJECT_VERSION = ${anchorVersionCode};`) &&
+    iosPbx.includes("IPHONEOS_DEPLOYMENT_TARGET = 15.0;"),
+  `iOS 工程标识/版本一致：${appId} / ${pkgVersion} (${anchorVersionCode}) / iOS 15.0`,
+  "iOS project.pbxproj 与版本锚点/品牌不一致",
+)
+check(
+  iosPlist.includes("<key>CFBundleDisplayName</key>") &&
+    iosPlist.includes(`<string>${appName}</string>`) &&
+    iosPlist.includes("<key>ITSAppUsesNonExemptEncryption</key>") &&
+    iosPlist.includes("<string>zh_CN</string>"),
+  `iOS Info.plist 显示名 = ${appName}（zh_CN + 出口合规声明）`,
+)
+check(
+  /ios:\s*\{/.test(capacitor) && !/server\s*:\s*\{[^}]*url\s*:/.test(capacitor),
+  "Capacitor iOS 配置存在且保持模式 B（无远程 server.url）",
+  "capacitor.config.ts 缺少 ios 配置或违规配置了远程 server.url",
+)
+check(
+  iosPackageSwift.includes("capacitor-swift-pm.git") &&
+    iosPackageSwift.includes("CapacitorApp") &&
+    iosPackageSwift.includes("CapacitorSplashScreen") &&
+    iosPackageSwift.includes("CapacitorStatusBar"),
+  "iOS SPM Package.swift 引用 Capacitor SwiftPM 与三插件（无 CocoaPods 依赖）",
+  "iOS Package.swift 缺少 Capacitor SwiftPM 或插件依赖",
+)
+const iosIconInfo = pngInfo(
+  "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+)
+check(
+  iosIconInfo.isPng &&
+    !iosIconInfo.isLfsPointer &&
+    iosIconInfo.width === 1024 &&
+    iosIconInfo.height === 1024 &&
+    iosIconInfo.colorType === 2,
+  "iOS AppIcon 1024×1024 不透明 RGB（App Store 无 alpha 要求）",
+  `iOS AppIcon 规格异常：png=${iosIconInfo.isPng} lfs=${iosIconInfo.isLfsPointer} ${iosIconInfo.width}x${iosIconInfo.height} colorType=${iosIconInfo.colorType}`,
+)
+for (const name of [
+  "splash-2732x2732.png",
+  "splash-2732x2732-1.png",
+  "splash-2732x2732-2.png",
+]) {
+  const splashInfo = pngInfo(
+    `ios/App/App/Assets.xcassets/Splash.imageset/${name}`,
+  )
+  check(
+    splashInfo.isPng &&
+      !splashInfo.isLfsPointer &&
+      splashInfo.width === 2732 &&
+      splashInfo.height === 2732 &&
+      splashInfo.colorType === 2,
+    `iOS 启动图 2732×2732 不透明 RGB：${name}`,
+    `iOS 启动图规格异常：${name}`,
+  )
+}
+check(
+  iosStoryboard.includes('image="Splash"') &&
+    iosStoryboard.includes('red="0.047" green="0.063" blue="0.090"'),
+  "iOS LaunchScreen 使用品牌 Splash 与 #0c1017 深色首帧",
+)
+
+// ── 3.6 桌面端工程（Tauri 2） ─────────────────────────────────────────────
+let tauri = null
+const tauriRaw = read("src-tauri/tauri.conf.json")
+if (tauriRaw) {
+  try {
+    tauri = JSON.parse(tauriRaw)
+  } catch (error) {
+    fail(`src-tauri/tauri.conf.json 解析失败：${error.message}`)
+  }
+}
+let capability = null
+const capabilityRaw = read("src-tauri/capabilities/default.json")
+if (capabilityRaw) {
+  try {
+    capability = JSON.parse(capabilityRaw)
+  } catch (error) {
+    fail(`src-tauri/capabilities/default.json 解析失败：${error.message}`)
+  }
+}
+const cargo = read("src-tauri/Cargo.toml")
+const desktopWindow = tauri?.app?.windows?.find((w) => w.label === "main")
+check(
+  tauri?.productName === appName &&
+    tauri?.version === pkgVersion &&
+    tauri?.identifier === appId,
+  `Tauri 产品名/版本/标识一致：${tauri?.productName} / ${tauri?.version} / ${tauri?.identifier}`,
+  "src-tauri/tauri.conf.json 与品牌/版本锚点不一致",
+)
+check(
+  tauri?.build?.frontendDist === "../dist" &&
+    String(tauri?.build?.beforeBuildCommand ?? "").includes("pnpm build") &&
+    Boolean(desktopWindow) &&
+    desktopWindow.title.includes(appName) &&
+    desktopWindow.minWidth >= 960 &&
+    desktopWindow.minHeight >= 640,
+  `Tauri 复用 dist（模式 B）+ 窗口约束 ${desktopWindow?.minWidth}x${desktopWindow?.minHeight} 起`,
+  "Tauri 构建配置或主窗口约束不符合规范",
+)
+check(
+  String(tauri?.app?.security?.csp ?? "").includes("default-src 'self'") &&
+    String(tauri?.app?.security?.csp ?? "").includes("script-src 'self'") &&
+    String(tauri?.app?.security?.csp ?? "").includes(
+      "connect-src 'self' ipc: http://ipc.localhost",
+    ) &&
+    !String(tauri?.app?.security?.csp ?? "").includes("connect-src *"),
+  "Tauri CSP 严格同源（仅增加 IPC 协议；无通配 connect-src）",
+  "Tauri CSP 不符合严格同源基线",
+)
+check(
+  Array.isArray(capability?.permissions) &&
+    capability.permissions.length === 1 &&
+    capability.permissions[0] === "core:default" &&
+    JSON.stringify(capability?.windows) === JSON.stringify(["main"]),
+  "Tauri capabilities 最小权限：仅 core:default + main 窗口",
+  "Tauri capabilities 含多余权限或窗口声明",
+)
+check(
+  /^version = "[^"]+"$/m.test(cargo) &&
+    cargo.includes(`version = "${pkgVersion}"`) &&
+    cargo.includes("tauri-build") &&
+    cargo.includes("tauri =") &&
+    /^name = "[a-z0-9-]+"$/m.test(cargo) &&
+    !/tauri-plugin-(?:http|fs|shell|process)/.test(cargo),
+  "Tauri Cargo.toml 版本一致 + 无网络/文件系统/shell 原生插件",
+  "src-tauri/Cargo.toml 版本或依赖不合规",
+)
+const desktopIconChecks = [
+  ["src-tauri/icons/32x32.png", "png"],
+  ["src-tauri/icons/128x128.png", "png"],
+  ["src-tauri/icons/128x128@2x.png", "png"],
+  ["src-tauri/icons/icon.icns", "icns"],
+  ["src-tauri/icons/icon.ico", "ico"],
+]
+for (const [rel, kind] of desktopIconChecks) {
+  if (!exists(rel)) {
+    fail(`桌面图标缺失：${rel}`)
+    continue
+  }
+  const buf = readFileSync(join(root, rel))
+  const valid =
+    !lfsPointer(buf) &&
+    (kind === "png"
+      ? buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47
+      : kind === "icns"
+        ? buf.subarray(0, 4).toString("ascii") === "icns"
+        : buf.subarray(0, 4).toString("hex") === "00000100")
+  check(valid, `桌面图标有效：${rel}`, `桌面图标无效或为 LFS 指针：${rel}`)
+}
+check(
+  (tauri?.bundle?.icon ?? []).every((rel) => exists(`src-tauri/${rel}`)),
+  "Tauri bundle.icon 清单文件全部存在",
+)
+const bridgeSource = read("src/native/bridge.ts")
+check(
+  bridgeSource.includes("__TAURI_INTERNALS__") &&
+    bridgeSource.includes("isDesktopApp") &&
+    bridgeSource.includes("isEmbeddedShell") &&
+    read("src/pwa.ts").includes("isEmbeddedShell"),
+  "原生桥接层包含 Tauri 桌面探测（desktop）且桌面端跳过 SW",
+  "src/native/bridge.ts / src/pwa.ts 缺少桌面端探测或 SW 跳过逻辑",
+)
 
 // ── 4. 全端 Logo 引用与资源一致性 ─────────────────────────────────────────
 const indexHtml = read("index.html")
@@ -399,13 +642,19 @@ for (const density of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) {
 const ci = read(".github/workflows/ci.yml")
 const deploy = read(".github/workflows/deploy-pages.yml")
 const androidWf = read(".github/workflows/android-apk.yml")
+const iosWf = read(".github/workflows/ios-build.yml")
+const desktopWf = read(".github/workflows/desktop-build.yml")
 const checkoutLfs = (text) => {
   const checkouts = (text.match(/actions\/checkout@v4/g) ?? []).length
   const lfs = (text.match(/^\s+lfs:\s*true\s*$/gm) ?? []).length
   return checkouts > 0 && checkouts === lfs
 }
 check(
-  checkoutLfs(ci) && checkoutLfs(deploy) && checkoutLfs(androidWf),
+  checkoutLfs(ci) &&
+    checkoutLfs(deploy) &&
+    checkoutLfs(androidWf) &&
+    checkoutLfs(iosWf) &&
+    checkoutLfs(desktopWf),
   "全部 workflow 的 actions/checkout 启用 lfs: true（Git LFS 图片不落成指针）",
   "存在未启用 lfs: true 的 actions/checkout — 会导致 LFS 跟踪的 PNG 变成指针文件（线上/APK 图片损坏）",
 )
@@ -473,6 +722,93 @@ check(
   !/^\s*if:.*secrets\./m.test(androidWf),
   "android-apk.yml 未在 if 条件中直接引用 secrets 上下文",
   "android-apk.yml 在 if 条件中直接使用了 secrets（Actions 不支持）",
+)
+check(
+  iosWf.includes("pnpm run ios:debug") &&
+    iosWf.includes("pnpm run ios:release") &&
+    iosWf.includes("macos-latest") &&
+    /^permissions:\s*\n\s+contents:\s*read\s*$/m.test(iosWf) &&
+    /timeout-minutes:/.test(iosWf) &&
+    iosWf.includes('tags: ["v*"]') &&
+    !/^\s*if:.*secrets\./m.test(iosWf),
+  "ios-build.yml 构建模拟器 + 无签名设备包，macOS runner + 最小权限 + 超时 + 标签触发",
+  "ios-build.yml 缺少构建步骤/权限/超时/标签门禁",
+)
+check(
+  desktopWf.includes("pnpm run desktop:build") &&
+    desktopWf.includes("macos-latest") &&
+    desktopWf.includes("ubuntu-22.04") &&
+    desktopWf.includes("windows-latest") &&
+    /^permissions:\s*\n\s+contents:\s*read\s*$/m.test(desktopWf) &&
+    /timeout-minutes:/.test(desktopWf) &&
+    desktopWf.includes('tags: ["v*"]') &&
+    !/^\s*if:.*secrets\./m.test(desktopWf),
+  "desktop-build.yml 覆盖 macOS/Ubuntu/Windows 三平台 Tauri bundle + 最小权限 + 超时 + 标签触发",
+  "desktop-build.yml 缺少三平台矩阵/权限/超时/标签门禁",
+)
+
+// ── 5.5 模板库目录（templates/library.json） ─────────────────────────────
+let library = null
+const libraryRaw = read("templates/library.json")
+if (libraryRaw) {
+  try {
+    library = JSON.parse(libraryRaw)
+  } catch (error) {
+    fail(`templates/library.json 解析失败：${error.message}`)
+  }
+}
+const libraryPlatforms = Object.keys(library?.platforms ?? {})
+check(
+  manifest?.templateLibrary === "templates/library.json" &&
+    library?.schemaVersion === 1 &&
+    library?.canonicalTemplate?.manifest === "template.manifest.json",
+  "模板库目录与 template.manifest.json 互相引用有效",
+  "模板库目录缺失/版本不符/canonicalTemplate 未指向 template.manifest.json",
+)
+check(
+  JSON.stringify(libraryPlatforms.sort()) ===
+    JSON.stringify(["android", "desktop", "ios", "pwa", "web"]) &&
+    libraryPlatforms.every(
+      (key) =>
+        library.platforms[key].status === "ready" &&
+        manifest?.targets?.[key]?.status === "ready",
+    ),
+  "模板库五端（web/pwa/android/ios/desktop）全部 ready 且与 manifest target 一致",
+  "模板库平台清单或状态与 template.manifest.json 不一致",
+)
+const libraryWorkflowIssues = libraryPlatforms.filter(
+  (key) =>
+    !library.platforms[key].workflow ||
+    !exists(library.platforms[key].workflow) ||
+    library.platforms[key].workflow !== manifest?.targets?.[key]?.workflow,
+)
+check(
+  libraryWorkflowIssues.length === 0,
+  "模板库各平台 workflow 路径存在且与 manifest 一致",
+  `模板库平台 workflow 不一致：${libraryWorkflowIssues.join("、")}`,
+)
+const libraryDocPaths = Object.values(library?.docs ?? {})
+check(
+  libraryDocPaths.length > 0 &&
+    libraryDocPaths.every((rel) => exists(rel)) &&
+    [
+      "templateLibrary",
+      "templateManual",
+      "platformDesign",
+      "promptSystem",
+    ].every((key) => libraryDocPaths.includes(manifest?.docs?.[key])),
+  "模板库文档索引全部可达并与 manifest.docs 对齐",
+  "模板库 docs 路径缺失或与 manifest.docs 不一致",
+)
+check(
+  JSON.stringify(library?.presets?.["full-multiplatform"]?.platforms) ===
+    JSON.stringify(["web", "pwa", "android", "ios", "desktop"]) &&
+    Array.isArray(library?.variables) &&
+    library.variables.length >= 5 &&
+    library?.commands?.info === "pnpm run template:info" &&
+    Boolean(pkg?.scripts?.["template:info"]),
+  "模板库预设/变量/命令完整（full-multiplatform + 5 参数 + template:info）",
+  "模板库预设、初始化变量或命令声明不完整",
 )
 
 // ── 6. 工程不变量与安全边界 ───────────────────────────────────────────────
@@ -564,7 +900,18 @@ const skipDirs = new Set([
   ".mimosa",
   ".v2c",
   ".video_agent",
+  "target",
+  "DerivedData",
 ])
+const skipPathPrefixes = [
+  join("android", "app", "build"),
+  join("android", ".gradle"),
+  join("ios", "build"),
+  join("ios", "App", "App", "public"),
+  join("ios", "capacitor-cordova-ios-plugins"),
+  join("src-tauri", "target"),
+  join("src-tauri", "gen"),
+]
 const secretFiles = []
 const scanSecretFiles = (dir) => {
   if (!existsSync(dir)) return
@@ -572,12 +919,16 @@ const scanSecretFiles = (dir) => {
     const full = join(dir, entry)
     if (statSync(full).isDirectory()) {
       if (skipDirs.has(entry)) continue
-      if (relative(root, full).startsWith(join("android", "app", "build")))
+      const relDir = relative(root, full)
+      if (
+        skipPathPrefixes.some(
+          (prefix) => relDir === prefix || relDir.startsWith(prefix + "/"),
+        )
+      )
         continue
-      if (relative(root, full).startsWith(join("android", ".gradle"))) continue
       scanSecretFiles(full)
     } else if (
-      /\.(jks|keystore)$/.test(entry) ||
+      /\.(jks|keystore|p12|mobileprovision|ipa)$/.test(entry) ||
       entry === "keystore.properties"
     ) {
       secretFiles.push(relative(root, full))
@@ -587,8 +938,16 @@ const scanSecretFiles = (dir) => {
 scanSecretFiles(root)
 check(
   secretFiles.length === 0,
-  "工作区无签名/密钥文件（*.jks / *.keystore / keystore.properties）",
+  "工作区无签名/密钥文件（*.jks / *.keystore / *.p12 / *.mobileprovision / *.ipa / keystore.properties）",
   `发现敏感签名材料：${secretFiles.join("、")}`,
+)
+check(
+  /ios\/build\//.test(gitignore) &&
+    /src-tauri\/target\//.test(gitignore) &&
+    /\*\.p12/.test(gitignore) &&
+    /\*\.mobileprovision/.test(gitignore),
+  ".gitignore 拦截 iOS/桌面构建产物与 Apple 签名材料",
+  ".gitignore 缺少 iOS/桌面构建目录或 Apple 签名材料规则",
 )
 
 // ── 7. 文档链接完整性（新增文档集） ───────────────────────────────────────

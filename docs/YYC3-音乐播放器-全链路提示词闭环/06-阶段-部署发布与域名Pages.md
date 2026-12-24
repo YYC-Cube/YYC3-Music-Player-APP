@@ -29,7 +29,7 @@ complexity: intermediate
 | 阶段 | 06 部署发布与域名 Pages |
 | 闭环 | CL4 证据 → CL5 裁决（发布前检查 + 线上验证） |
 | 指令头 | `[ENV:R][MODE:release][DEPTH:T3][SKILL:yyc3-ai-family-coding][GATE:on][BUDGET:2]` |
-| 输入 | 远程拓扑（origin=Gitea 主源；github=GitHub 镜像）、`public/CNAME`、workflows（`ci.yml`/`deploy-pages.yml`/`android-apk.yml`）、`VERSION_ANCHOR.yaml` |
+| 输入 | 远程拓扑（origin=Gitea 主源；github=GitHub 镜像）、`public/CNAME`、workflows（`ci.yml`/`deploy-pages.yml`/`android-apk.yml`/`ios-build.yml`/`desktop-build.yml`）、`VERSION_ANCHOR.yaml`、`templates/library.json` |
 | 输出 | 双远程推送、Pages 部署成功、健康检查 200 证据、标签发布与版本台账 |
 
 ## 可直接复制提示词
@@ -53,7 +53,7 @@ complexity: intermediate
    - gh api repos/YYC-Cube/YYC3-Music-Player-APP/pages 核对 cname=my-music.yyc3.cn / build_type=workflow / https_enforced
    - curl 探测：/ 200、/CNAME 200、/manifest.webmanifest 200、/offline.html 200、/pwa-192.png 200、/yyc3-icons/favicon/favicon-32x32.png 200、/yyc3-icons/android/playstore-icon.png 200；PNG 魔数=89504e47（非 LFS 指针）；首页含 MoYu
    - 注意：/public/CNAME 为 404 属预期（源码路径不对外）；/CNAME 为正确路径；线上图片若返回 LFS 指针文本，检查 workflow checkout 是否启用 lfs: true。
-3. 如发行安装包：打 vX.Y.Z 标签 → Android APK workflow 产出 debug+release APK 与版本台账；核对 run 成功与 artifact。
+3. 如发行安装包/桌面端：打 vX.Y.Z 标签 → Android APK workflow（debug+release APK）、iOS Build workflow（SPM 模拟器 + 无签名设备 App）、Desktop Build workflow（macOS/Ubuntu/Windows Tauri bundle）产出产物与版本台账；核对 run 成功与 artifact。
 4. 失败处置：Deploy Pages 失败看 job 日志（首检 CNAME/PWA 产物、Pages Source=GitHub Actions、自定义域名）；用户可见 404 先确认部署完成时延（首次部署有延迟）。
 
 # 输出格式

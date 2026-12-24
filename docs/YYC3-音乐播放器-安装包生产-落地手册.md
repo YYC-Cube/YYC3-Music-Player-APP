@@ -41,7 +41,7 @@ complexity: intermediate
 
 | 标规组件 | 本仓落点 |
 | ------- | -------- |
-| `apps/app-capacitor/` 壳工程 | 仓库根 `android/`（iOS Phase 3 接入）＋ [`capacitor.config.ts`](../capacitor.config.ts) |
+| `apps/app-capacitor/` 壳工程 | 仓库根 `android/` + `ios/`（Capacitor 8 SPM）＋ `src-tauri/`（Tauri 2 桌面壳）＋ [`capacitor.config.ts`](../capacitor.config.ts) |
 | `packages/shared-native-bridge` | `src/native/bridge.ts`（接口单一事实源；本仓无多端消费方，单文件承担） |
 | `apps/mobile` 构建产物源 | 根 `dist/`（`webDir: "dist"`） |
 | `shared-theme` 安全区扩展 | `src/index.css` `--safe-area-*` 四向变量（非安装包端回退 0px） |
@@ -136,7 +136,8 @@ keyPassword=***
 | 网络检测联动（`@capacitor/network`） | §5.6 | 联动离线提示与补传 |
 | 推送（FCM/APNs，经 NativeBridge.registerPush） | §5.6 | 需服务端；同意前置（§7.1 R3） |
 | 热更新评估（`@capgo/capacitor-updater`） | §5.8 / §11 | 仅国内渠道；GP 渠道禁用 |
-| iOS 端（Xcode 26+，4.2 规避三板斧） | §8.2 / §12 Phase 3 | `npx cap add ios` |
+| iOS 端（Xcode 26+，4.2 规避三板斧） | §8.2 / §12 Phase 3 | **已落地**：`ios/App/App.xcodeproj`（Capacitor 8.7 SPM，iOS 15.0+，无 CocoaPods）；`pnpm ios:debug` / `ios:release` 在 Xcode 27.3 模拟器+无签名设备双构建通过；签名 IPA 需 Apple 证书 + Provisioning Profile（仅 Secrets）；模拟器 Runtime 运行验收待安装 Runtime/真机 |
+| 桌面端（Tauri 2） | §4.6 多端适配 | **已落地**：`src-tauri/`（复用 `dist`，`core:default` 最小权限，无网络/fs/shell 插件，严格 CSP+IPC）；`pnpm desktop:debug/build`；CI `desktop-build.yml` 三平台矩阵 |
 | 埋点回流（原生崩溃 + 版本台账入库） | §7 | 对接 PostgreSQL 监控体系（经网关，禁直连） |
 
 ## 7. 验收对照（标规 §13.2 Phase 1 项）
@@ -148,7 +149,9 @@ keyPassword=***
 - [x] 签名凭据零入库（`.gitignore` 拦截 jks/keystore.properties；CI 走 Secrets）
 - [x] 版本锚点绑定（`VERSION_ANCHOR.yaml` ↔ `build.gradle` ↔ `package.json`）
 - [x] 模拟器运行时验证通过（2026-12-24，Pixel 7 / API 36 arm64）：安装启动零崩溃、中文界面全量渲染、返回键路由回退与根节点退出均正确、三个原生插件调用打穿原生侧（App/SplashScreen/StatusBar，logcat 实证）
-- [ ] §6.1 能力矩阵真机逐项验证（Android 10+ ≥ 3 档机型）→ Phase 2
+- [x] iOS 构建验证通过（2026-12-24，Xcode 27.3）：Capacitor 8 SPM 模拟器 Debug 与无签名设备 Release 双 `BUILD SUCCEEDED`；AppIcon 1024 不透明 RGB、Splash 2732、Info.plist 品牌/版本/zh_CN 核验
+- [x] 桌面端构建/冒烟通过（2026-12-24，Tauri 2.13.1）：`desktop:debug` 产出 `MoYu.app` 31.89 MiB，启动渲染桌面 UI 截图通过；CSP/capability/无网络插件核验
+- [ ] §6.1 能力矩阵真机逐项验证（Android 10+ / iOS 15+ ≥ 3 档机型）→ Phase 2
 - [ ] 断网首启核心功能真机验证 → Phase 2（构建产物断网加载已具备，见 CI）
 
 ## 变更历史
@@ -156,6 +159,7 @@ keyPassword=***
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：Phase 1 落地映射（Capacitor 8 模式 B、桥接层、SW 换轨、版本锚点、CI、签名纪律） | YYC³ Team |
+| v1.0.1 | 2026-12-24 | iOS（Capacitor 8 SPM）与桌面端（Tauri 2）落地状态、验收勾选与证据回填 | YYC³ Team |
 
 ---
 

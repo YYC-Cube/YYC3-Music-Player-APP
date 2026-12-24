@@ -183,6 +183,16 @@ const oldBrand = {
   repository: manifest?.brand?.repository ?? "YYC3-Music-Player-APP",
 }
 const oldDomain = manifest?.deployment?.web?.domain ?? oldBrand.domain
+const currentVersion = (() => {
+  try {
+    return (
+      JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version ??
+      "1.0.0"
+    )
+  } catch {
+    return "1.0.0"
+  }
+})()
 
 /** @type {{rel:string,label:string,before:string,after:string}[]} */
 const edits = []
@@ -260,16 +270,81 @@ collect(
   },
 )
 
+// 3.5) iOS 工程（Capacitor 8 SPM）
+collect(
+  "ios/App/App.xcodeproj/project.pbxproj",
+  "iOS project.pbxproj 更新 PRODUCT_BUNDLE_IDENTIFIER",
+  (text) => text.split(oldBrand.appId).join(appId),
+)
+collect(
+  "ios/App/App/Info.plist",
+  "iOS Info.plist 更新 CFBundleDisplayName / Bundle ID 引用",
+  (text) => {
+    let next = text.replace(
+      /(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/,
+      (_m, a, b) => `${a}${appName}${b}`,
+    )
+    next = next.split(oldBrand.appId).join(appId)
+    return next
+  },
+)
+
+// 3.6) 桌面端工程（Tauri 2）
+const cargoName =
+  `${packageName.replace(/^@[^/]+\//, "")}-desktop`
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "") || "app-desktop"
+collect(
+  "src-tauri/tauri.conf.json",
+  "tauri.conf.json 更新 productName / identifier / version / 窗口标题",
+  (text) => {
+    const cfg = JSON.parse(text)
+    cfg.productName = appName
+    cfg.identifier = appId
+    cfg.version = currentVersion
+    if (cfg.app?.windows?.length) {
+      cfg.app.windows = cfg.app.windows.map((win) => ({
+        ...win,
+        title: win.title ? rebrandText(String(win.title)) : appName,
+      }))
+    }
+    if (cfg.bundle) {
+      for (const key of ["shortDescription", "longDescription"]) {
+        if (typeof cfg.bundle[key] === "string")
+          cfg.bundle[key] = rebrandText(cfg.bundle[key])
+      }
+    }
+    return `${JSON.stringify(cfg, null, 2)}\n`
+  },
+)
+collect(
+  "src-tauri/Cargo.toml",
+  "Cargo.toml 更新桌面 crate 包名/描述",
+  (text) => {
+    let next = text.replace(/^name = "[^"]*"$/m, `name = "${cargoName}"`)
+    next = rebrandText(next).replace(
+      /^version = "[^"]*"$/m,
+      `version = "${currentVersion}"`,
+    )
+    return next
+  },
+)
+collect("src-tauri/src/main.rs", "桌面 main.rs 注释同步品牌显示名", (text) =>
+  rebrandText(text),
+)
+
 // 4) 版本锚点
 collect(
   "VERSION_ANCHOR.yaml",
-  "VERSION_ANCHOR.yaml 更新 project/日期",
+  "VERSION_ANCHOR.yaml 更新 project/日期 / 全端标识",
   (text) => {
     let next = text.replace(
       /^(\s*project:\s*).*$/m,
       (_m, a) => `${a}${packageName}`,
     )
     next = next.replace(/^(\s*updated:\s*).*$/m, (_m, a) => `${a}${today}`)
+    next = next.split(oldBrand.appId).join(appId)
     return next
   },
 )

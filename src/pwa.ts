@@ -1,7 +1,7 @@
 /** Install and service-worker update state for the production PWA. */
 import { useSyncExternalStore } from "react"
 import { registerSW } from "virtual:pwa-register"
-import { isNativeApp } from "./native/bridge"
+import { isEmbeddedShell } from "./native/bridge"
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>
@@ -26,9 +26,9 @@ const patch = (next: Partial<PwaState>) => {
   state = { ...state, ...next }
   listeners.forEach((listener) => listener())
 }
-// YYC³ 安装生产标规 §6.1 R3：安装包端离线主责为本地静态打包，Service Worker
-// 仅作 Web 端资源缓存增强 —— Capacitor 环境下跳过注册（自定义 scheme 下可用性受限）。
-const updateSW = isNativeApp()
+// YYC³ 安装生产标规 §6.1 R3：安装包/桌面端离线主责为本地静态打包，Service Worker
+// 仅作 Web 端资源缓存增强 —— Capacitor（Android/iOS）与 Tauri 桌面壳跳过注册。
+const updateSW = isEmbeddedShell()
   ? undefined
   : registerSW({
       immediate: true,

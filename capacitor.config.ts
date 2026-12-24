@@ -9,6 +9,12 @@ const config: CapacitorConfig = {
   android: {
     webContentsDebuggingEnabled: false,
   },
+  ios: {
+    scheme: "App",
+    backgroundColor: "#0c1017",
+    contentInset: "never",
+    zoomEnabled: false,
+  },
   plugins: {
     SplashScreen: {
       launchShowDuration: 1000,

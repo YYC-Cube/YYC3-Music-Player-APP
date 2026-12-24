@@ -1,0 +1,70 @@
+# ============================================================
+# YYC³（YanYuCloudCube™ · 注册商标）
+# 桌面端生产：Tauri 2 构建 macOS / Linux / Windows 安装包（复用同一份 Vite dist）
+# 无网络插件、最小 capability；代码签名/公证凭据仅在发布阶段经 Secrets 注入。
+# ============================================================
+name: Desktop Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Tauri 2 · ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Linux build dependencies (WebKitGTK 4.1)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify template and desktop configuration
+        run: pnpm run template:verify
+
+      - name: Build Tauri desktop bundles
+        run: pnpm run desktop:build
+
+      - name: Archive desktop bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: moyu-desktop-${{ matrix.os }}
+          path: src-tauri/target/release/bundle/
+          retention-days: 7
+          if-no-files-found: error

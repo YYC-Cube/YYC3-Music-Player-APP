@@ -42,6 +42,24 @@ android/keystore.properties
 *.aab.sig
 *.apk.sig
 
+# iOS 安装包生产（Capacitor 8 SPM）：仅排除构建/生成产物与签名材料，ios/ 原生工程入库
+ios/build/
+ios/DerivedData/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/capacitor-cordova-ios-plugins/
+ios/xcuserdata/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+*.ipa
+*.mobileprovision
+*.p12
+
+# 桌面壳（Tauri 2）：Rust 编译产物与生成 schema 不入库
+src-tauri/target/
+src-tauri/gen/
+
 # 第三方工具本地状态（Mimosa 扫描 / video2code / video-agent 插件），与项目源码无关
 .mimosa/
 .v2c/

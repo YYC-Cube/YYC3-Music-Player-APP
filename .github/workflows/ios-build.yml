@@ -1,0 +1,70 @@
+# ============================================================
+# YYC³（YanYuCloudCube™ · 注册商标）
+# iOS 安装包生产：Capacitor 8 (SPM) → Web 构建 → cap sync → xcodebuild（模拟器 + 无签名设备包）
+# 签名证书 / Provisioning Profile 仅在发布阶段通过 CI Secrets 注入，禁止入库。
+# ============================================================
+name: iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Capacitor iOS · SPM · 模拟器与设备构建
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Show Xcode toolchain (Capacitor 8 需 Xcode 26+)
+        run: xcodebuild -version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify template and iOS configuration
+        run: pnpm run template:verify
+
+      - name: Build iOS Simulator app (unsigned)
+        run: pnpm run ios:debug
+
+      - name: Build iOS device app (unsigned)
+        run: pnpm run ios:release
+
+      - name: Archive unsigned iOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-apps
+          path: |
+            ios/build/Build/Products/Debug-iphonesimulator/App.app
+            ios/build/Build/Products/Release-iphoneos/App.app
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Version ledger (版本台账)
+        run: |
+          {
+            echo "## iOS 版本台账"
+            echo "- 标签/引用: ${GITHUB_REF}"
+            echo "- 前端 commit: ${{ github.sha }}"
+            echo "- 版本锚点: $(grep -E 'versionName|build:|bundleId' VERSION_ANCHOR.yaml | tr '\n' ' ')"
+            echo "- 构建方式: Capacitor 8 SPM · 无签名模拟器 + 设备构建（签名发布走 Apple 证书 Secrets）"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -70,8 +70,8 @@ complexity: intermediate
 | 安全不变量 | 零上传/零追踪；严格 CSP；备份/主题全量校验；密钥不入库 |
 | 工作流 | `ci.yml`（质量门禁 + Chromium 浏览器测试）、`deploy-pages.yml`（Pages + PNG 魔数探测）、`android-apk.yml`（APK，`v*` 标签）；全部 checkout `lfs: true` |
 | Git LFS | 图标/启动图/gradle-wrapper.jar 由 Git LFS 跟踪；本地 `git lfs pull`，CI 必须 `lfs: true`（否则线上 PNG 变 130B 指针）；`template:verify` 校验真实内容与 PNG 魔数 |
-| 模板仓状态 | Gitea 主源 `template: true`；GitHub 镜像含 LFS 受 GitHub 限制不可设为 Template repository；本仓 `template:verify` 113 项 |
-| 端能力边界 | Web/PWA + Android 已落地；iOS/桌面（macOS/Windows）预留扩展 |
+| 模板仓状态 | Gitea 主源 `template: true`；GitHub 镜像含 LFS 受 GitHub 限制不可设为 Template repository；本仓为五端模板库（`templates/library.json` + `template:info/init/verify`） |
+| 端能力边界 | **五端全部 ready**：Web / PWA / Android（Capacitor 8）/ iOS（Capacitor 8 SPM，iOS 15+）/ Desktop（Tauri 2，macOS/Windows/Linux） |
 
 ## 5. 压缩检索摘要（可直接注入 AI 会话上下文）
 
@@ -80,10 +80,11 @@ complexity: intermediate
 标识：包 yyc3-music-player-app；appId com.yyc3.music；版本 1.0.0 / Android 1.0.0(10000)（VERSION_ANCHOR.yaml）。
 域名：https://my-music.yyc3.cn（public/CNAME；Pages Actions 部署；站点根 /CNAME 200，/public/CNAME 404 属预期）。
 远程：origin=Gitea 主源；github=GitHub 镜像；推送双推 origin + github main。
-命令：pnpm run format:check · pnpm exec tsc --noEmit · pnpm test · pnpm test:coverage · node scripts/update-coverage-badge.mjs --check · pnpm build · pnpm build:lib · pnpm test:browser · pnpm cap:sync · pnpm android:debug / android:release · pnpm template:verify。
+命令：pnpm run format:check · pnpm exec tsc --noEmit · pnpm test · pnpm test:coverage · node scripts/update-coverage-badge.mjs --check · pnpm build · pnpm build:lib · pnpm test:browser · pnpm cap:sync · pnpm android:debug / android:release · pnpm ios:sync / ios:debug / ios:release · pnpm desktop:dev / desktop:debug / desktop:build · pnpm template:info / init / verify。
 铁律：本地优先零上传；IndexedDB 库名 aura 不改；CSP 严格；密钥不入库；模式 B 上架；LFS 资源 checkout/构建必须 lfs: true；文档改一次带标头标尾/变更历史；事实以实测为准。
-文档：docs/README.md（索引）· 全链路提示词闭环 · 项目记录压缩总结 · 品牌全端Logo规范 · 运维手册 · 安装包落地手册 · 模板仓手册。
-模板：Gitea 主源 template=true；GitHub 镜像因 LFS 不支持 Template repository；新项目克隆/模板派生后运行 scripts/init-template.mjs。
+文档：docs/README.md（索引）· 全链路提示词闭环 · 项目记录压缩总结 · 模板库多端矩阵 · iOS/桌面端设计规范 · 品牌全端Logo规范 · 运维手册 · 安装包落地手册 · 模板仓手册。
+模板：模板库 templates/library.json（五端 ready）；Gitea 主源 template=true；GitHub 镜像因 LFS 不支持 Template repository；新项目克隆/模板派生后运行 scripts/init-template.mjs。
+原生端：iOS = Capacitor 8.7 SPM（iOS 15.0+，无 CocoaPods，xcodebuild 模拟器+无签名设备验证）；Desktop = Tauri 2（复用 dist，core:default 最小权限，无网络/fs/shell 插件，desktop:debug 构建并冒烟）。
 ```
 
 ## 6. 资产地图
@@ -95,12 +96,14 @@ complexity: intermediate
 | 多端适配 | `src/native/bridge.ts`、`android/`、`capacitor.config.ts` |
 | 品牌图资 | `public/yyc3-icons/`、`public/pwa-192.png`、`public/pwa-512.png`、`public/pwa-maskable-512.png`、`public/thumbnail.png` |
 | 工作流 | `.github/workflows/ci.yml`、`deploy-pages.yml`、`android-apk.yml` |
-| 模板化 | `TEMPLATE.md`、`template.manifest.json`、`scripts/init-template.mjs`、`scripts/verify-template.mjs` |
+| 模板化/模板库 | `TEMPLATE.md`、`template.manifest.json`、`templates/library.json`、`scripts/template-info.mjs`、`scripts/init-template.mjs`、`scripts/verify-template.mjs` |
+| 原生工程（iOS/Desktop） | `ios/`（App.xcodeproj + CapApp-SPM + Assets.xcassets）、`src-tauri/`（Cargo.toml + tauri.conf.json + capabilities + icons） |
 
 ## 7. 遗留与边界
 
-- 真机三档机型能力矩阵（Android 10+）与系统文件选择器导入/播放需人工验收；
-- iOS（`npx cap add ios`，Xcode 26+）与桌面端（Tauri/Electron）为模板预留扩展，当前未生成工程；
+- 真机三档机型能力矩阵（Android 10+ / iOS 15+）与系统文件选择器导入/播放需人工验收；
+- iOS 本机已通过 Xcode 27.3 模拟器与无签名设备双构建；本机未安装 iOS Simulator Runtime，未做模拟器界面运行截图验收（真机/模拟器运行环境需安装 Runtime）；
+- 桌面端 Tauri 2 已在本机 macOS 完成 debug bundle 构建与窗口冒烟（截图确认 UI 渲染）；Windows/Linux bundle 由 CI 矩阵验证，macOS 公证 / Windows 代码签名凭据为发布阶段预留；
 - 覆盖率为 67% 区间（stmts 66.37%），持续提升计划见测试阶段提示词；
 - Hub 中本项目条目已按 2026-12-24 状态更新（模版库新增 `YYC3-Template-MultiPlatform`），最新状态以本仓文档与远程为准。
 

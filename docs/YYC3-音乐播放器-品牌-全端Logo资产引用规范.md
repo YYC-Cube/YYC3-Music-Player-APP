@@ -31,8 +31,8 @@ complexity: intermediate
 | `favicon/` | `favicon-16x16.png`、`favicon-32x32.png`、`favicon-48x48.png`、`favicon-96x96.png`、`favicon.ico`（内嵌 16/32/48 三档） | **Web 浏览器唯一 favicon 源** |
 | `ios/AppIcon.appiconset/` | 20×20 → 1024×1024 全套 + `Contents.json` | iOS 主屏 / AppIcon 源 |
 | `android/mipmap-*/` | ldpi/mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi `ic_launcher.png` + `playstore-icon.png`（512×512） | Android 启动器 / Play 商店源 |
-| `windows/windows/` | `icon-16.png` … `icon-128.png` 等 | Windows 应用包预留 |
-| `macos/AppIcon.iconset/` | 16×16 @1x@2x → 512×512@2x | macOS 应用包预留 |
+| `windows/windows/` | `icon-16.png` … `icon-128.png` 等 | Windows 应用包/桌面图标源 |
+| `macos/AppIcon.iconset/` | 16×16 @1x@2x → 512×512@2x | macOS 应用包/桌面图标源 |
 | `tvos/`、`watchos/` | AppIcon / TopShelf / watch 全套 | tvOS / watchOS 预留 |
 
 > 派生资产（非源，由 `yyc3-icons` 按规范生成）：
@@ -56,7 +56,10 @@ complexity: intermediate
 | Android 商店图标 | `public/yyc3-icons/android/playstore-icon.png` | 512×512 | 上架素材 | ✅ |
 | 分享/OG 图 | `vite.config.ts` siteConfiguration + `public/thumbnail.png` | `/thumbnail.png` | 1200×630 | ✅ |
 | README 顶图/音乐中图 | `README.md` | `public/yyc3-family.png`（1800×450）、`public/yyc3-dong-music.png`（1804×452） | 原尺寸 | ✅ |
-| 桌面端（Windows/macOS）/ tvOS/watchOS | 预留 | `public/yyc3-icons/{windows,macos,tvos,watchos}/` | 全套 | 📦 扩展预留 |
+| iOS App 图标 | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` | 由 `ios/Icon-App-1024x1024@1x` 合成（`#0c1017` 不透明底） | 1024×1024 RGB 无 alpha | ✅ 已生成（App Store 合规） |
+| iOS 启动图 | `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732*.png` | 深色画布 + 居中品牌标 | 2732×2732 RGB | ✅ 3 档 |
+| 桌面端图标（macOS/Windows/Linux） | `src-tauri/icons/` | 由 `ios/Icon-App-1024x1024@1x` 经 `tauri icon` 生成 | 32/64/128/128@2x PNG + `icon.icns` + `icon.ico` + Square* | ✅ 已生成 |
+| tvOS / watchOS | 预留 | `public/yyc3-icons/{tvos,watchos}/` | 全套 | 📦 扩展预留 |
 
 ## 3. 校验证据与命令
 
@@ -80,7 +83,8 @@ pnpm run template:verify
 - maskable 必须不透明底 + 安全区（由 `yyc3-icons` 派生，禁止直接拿透明方图充当）；
 - CSP `img-src 'self' blob: data:` 下只允许同源/内联资源，新增图标不得引入外链；
 - 替换图标后必须运行 `pnpm run template:verify` 与 `pnpm build` 复核产物；
-- Android 图标变更时，同步 `public/yyc3-icons/android/` 与 `android/app/src/main/res/mipmap-*/` 两处并验证哈希。
+- Android 图标变更时，同步 `public/yyc3-icons/android/` 与 `android/app/src/main/res/mipmap-*/` 两处并验证哈希；
+- iOS 图标必须保持 1024×1024 不透明 RGB（App Store 不允许 alpha），启动图 2732×2732；桌面图标由 1024 源图经 `pnpm exec tauri icon ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --output src-tauri/icons` 重生。
 
 ---
 
@@ -89,6 +93,7 @@ pnpm run template:verify
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：全端 Logo 引用矩阵校准与审计证据 | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 补齐 iOS AppIcon/启动图与桌面端 `src-tauri/icons` 引用矩阵 | YYC³ Team |
 
 ---
 

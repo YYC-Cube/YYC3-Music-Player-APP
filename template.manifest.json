@@ -3,7 +3,7 @@
   "templateId": "yyc3-multiplatform-production-template",
   "templateVersion": "1.0.0",
   "sourceProject": "YYC3-Music-Player-APP",
-  "description": "YYC³ 多端生产包项目模板仓 — React + Vite + PWA + Capacitor Android，含全链路提示词闭环、模板初始化与校验脚本、CI/CD 与 Pages 自动部署。",
+  "description": "YYC³ 多端生产包项目模板仓（模板库）— 一套 React + Vite 源码产出 Web / PWA / Android / iOS / Desktop（Tauri 2），含模板初始化/体检/目录脚本、全链路提示词闭环、CI/CD 与 Pages 自动部署。",
   "brand": {
     "name": "MoYu",
     "packageName": "yyc3-music-player-app",
@@ -11,6 +11,7 @@
     "domain": "my-music.yyc3.cn",
     "repository": "YYC3-Music-Player-APP"
   },
+  "templateLibrary": "templates/library.json",
   "templateHost": {
     "primary": "gitea",
     "giteaFullName": "yyc3/YYC3-Music-Player-APP",
@@ -25,8 +26,10 @@
     "strictCsp": true,
     "indexedDbDatabaseName": "aura",
     "capacitorBridgeOnly": "src/native/bridge.ts",
+    "desktopBridgeDetection": "src/native/bridge.ts（__TAURI_INTERNALS__ → desktop，不加载 Capacitor 插件）",
     "installerMode": "B-local-static-bundle",
-    "secretsPolicy": "keystore/keystore.properties 禁止入库，仅 GitHub Secrets 或本地 gitignore 文件"
+    "desktopNetworkPlugins": "disabled（仅 core:default capability；无 fs/http/shell 权限）",
+    "secretsPolicy": "keystore/keystore.properties/Apple 证书与描述文件 禁止入库，仅 GitHub Secrets 或本地 gitignore 文件"
   },
   "targets": {
     "web": {
@@ -39,7 +42,8 @@
       "status": "ready",
       "manifest": "dist/manifest.webmanifest",
       "serviceWorker": "dist/sw.js",
-      "offlineShell": "public/offline.html"
+      "offlineShell": "public/offline.html",
+      "workflow": ".github/workflows/deploy-pages.yml"
     },
     "android": {
       "status": "ready",
@@ -51,12 +55,33 @@
       "targetSdk": 36
     },
     "ios": {
-      "status": "reserved",
-      "planned": "Phase 3（Capacitor iOS，需 macOS + Xcode + Apple 签名）"
+      "status": "ready",
+      "framework": "Capacitor 8.7 (Swift Package Manager)",
+      "nativeProject": "ios/App/App.xcodeproj",
+      "minOS": "15.0",
+      "build": "pnpm run ios:debug",
+      "release": "pnpm run ios:release",
+      "outputs": [
+        "ios/build/Build/Products/Debug-iphonesimulator/App.app",
+        "ios/build/Build/Products/Release-iphoneos/App.app"
+      ],
+      "workflow": ".github/workflows/ios-build.yml",
+      "iconSource": "public/yyc3-icons/ios/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "signing": "unsigned CI simulator/device build；签名发布需 Apple 证书 + Provisioning Profile（仅 Secrets）"
     },
     "desktop": {
-      "status": "reserved",
-      "planned": "Tauri / Electron 封装（复用 dist 静态包）"
+      "status": "ready",
+      "framework": "Tauri 2",
+      "nativeProject": "src-tauri/",
+      "targets": ["macos", "windows", "linux"],
+      "minWindow": "960x640",
+      "defaultWindow": "1280x860",
+      "build": "pnpm run desktop:build",
+      "debug": "pnpm run desktop:debug",
+      "dev": "pnpm run desktop:dev",
+      "output": "src-tauri/target/release/bundle",
+      "workflow": ".github/workflows/desktop-build.yml",
+      "iconSource": "src-tauri/icons/（由 yyc3-icons 1024 源图派生）"
     }
   },
   "deployment": {
@@ -86,16 +111,20 @@
     "pnpm run test:browser"
   ],
   "scripts": {
+    "info": "scripts/template-info.mjs",
     "init": "scripts/init-template.mjs",
     "verify": "scripts/verify-template.mjs",
     "pnpm": {
+      "info": "template:info",
       "init": "template:init",
       "verify": "template:verify"
     }
   },
   "docs": {
     "index": "docs/README.md",
+    "templateLibrary": "docs/YYC3-音乐播放器-模板库-多端模板矩阵.md",
     "templateManual": "docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md",
+    "platformDesign": "docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md",
     "recordSummary": "docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md",
     "logoSpec": "docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md",
     "promptSystem": "docs/YYC3-音乐播放器-全链路提示词闭环/README.md",
@@ -108,6 +137,9 @@
     "pwaAny192": "public/yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png",
     "pwaAny512": "public/yyc3-icons/android/playstore-icon.png",
     "pwaMaskable": "public/pwa-maskable-512.png",
-    "androidNative": "android/app/src/main/res/mipmap-*/ic_launcher.png"
+    "androidNative": "android/app/src/main/res/mipmap-*/ic_launcher.png",
+    "iosNative": "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+    "iosSplash": "ios/App/App/Assets.xcassets/Splash.imageset/",
+    "desktopNative": "src-tauri/icons/"
   }
 }

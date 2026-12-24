@@ -1,0 +1,285 @@
+/** 模板库与 iOS/桌面端契约测试 — 配置、版本锚点、品牌资产、权限与工作流门禁。 */
+import { existsSync, readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { describe, expect, it } from "vitest"
+
+const root = process.cwd()
+const read = (rel: string) => readFileSync(resolve(root, rel), "utf8")
+const readJson = <T = unknown>(rel: string): T => JSON.parse(read(rel)) as T
+const pngInfo = (rel: string) => {
+  const buf = readFileSync(resolve(root, rel))
+  const signature = buf.subarray(0, 8).toString("hex")
+  return {
+    signature,
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+    colorType: buf[25],
+  }
+}
+
+type Manifest = {
+  brand: { name: string; packageName: string; appId: string; domain: string }
+  templateLibrary: string
+  targets: Record<string, { status: string; workflow?: string }>
+  docs: Record<string, string>
+  scripts: Record<string, unknown>
+}
+type Library = {
+  schemaVersion: number
+  platforms: Record<
+    string,
+    {
+      status: string
+      buildCommand?: string
+      workflow?: string
+      capabilities: string[]
+    }
+  >
+  presets: Record<string, { platforms: string[] }>
+  docs: Record<string, string>
+  commands: Record<string, string>
+  variables: Array<{ cli: string; required: boolean }>
+}
+
+const manifest = readJson<Manifest>("template.manifest.json")
+const library = readJson<Library>("templates/library.json")
+const pkg = readJson<{
+  version: string
+  scripts: Record<string, string>
+  devDependencies: Record<string, string>
+}>("package.json")
+
+describe("模板库目录（templates/library.json）", () => {
+  it("声明五端 ready 且与 template.manifest.json 一致", () => {
+    expect(library.schemaVersion).toBe(1)
+    expect(manifest.templateLibrary).toBe("templates/library.json")
+    const platforms = Object.keys(library.platforms).sort()
+    expect(platforms).toEqual(["android", "desktop", "ios", "pwa", "web"])
+    for (const key of platforms) {
+      const platform = library.platforms[key]
+      expect(platform.status).toBe("ready")
+      expect(manifest.targets[key]?.status).toBe("ready")
+      expect(platform.capabilities.length).toBeGreaterThan(0)
+      expect(platform.workflow).toBe(manifest.targets[key]?.workflow)
+      expect(existsSync(resolve(root, platform.workflow!))).toBe(true)
+    }
+  })
+
+  it("预设、变量、命令与文档索引完整可解析", () => {
+    expect(Object.keys(library.presets)).toContain("full-multiplatform")
+    expect(library.presets["full-multiplatform"].platforms).toEqual([
+      "web",
+      "pwa",
+      "android",
+      "ios",
+      "desktop",
+    ])
+    expect(pkg.scripts["template:info"]).toBe("node scripts/template-info.mjs")
+    expect(pkg.scripts["template:init"]).toBe("node scripts/init-template.mjs")
+    expect(pkg.scripts["template:verify"]).toBe(
+      "node scripts/verify-template.mjs",
+    )
+    const libraryDocPaths = Object.values(library.docs)
+    for (const rel of libraryDocPaths) {
+      expect(existsSync(resolve(root, rel)), rel).toBe(true)
+    }
+    for (const key of [
+      "templateLibrary",
+      "templateManual",
+      "platformDesign",
+      "promptSystem",
+      "logoSpec",
+      "opsManual",
+      "installerManual",
+    ]) {
+      expect(libraryDocPaths).toContain(manifest.docs[key])
+    }
+  })
+})
+
+describe("iOS 原生工程（Capacitor 8 · SPM）", () => {
+  const anchor = read("VERSION_ANCHOR.yaml")
+  const iosBlock = anchor.match(/ios:\s*([\s\S]*?)(?:\ndesktop:|$)/)?.[1] ?? ""
+  const build = Number(iosBlock.match(/build:\s*(\d+)/)?.[1] ?? 0)
+  const pbx = read("ios/App/App.xcodeproj/project.pbxproj")
+  const plist = read("ios/App/App/Info.plist")
+  const config = read("capacitor.config.ts")
+
+  it("版本锚点、Bundle ID、显示名与工程配置一致", () => {
+    expect(iosBlock).toContain(`bundleId: ${manifest.brand.appId}`)
+    expect(iosBlock).toContain(`versionName: ${pkg.version}`)
+    expect(build).toBeGreaterThan(0)
+    expect(pbx).toContain(
+      `PRODUCT_BUNDLE_IDENTIFIER = ${manifest.brand.appId};`,
+    )
+    expect(pbx).toContain(`MARKETING_VERSION = ${pkg.version};`)
+    expect(pbx).toContain(`CURRENT_PROJECT_VERSION = ${build};`)
+    expect(pbx).toContain("IPHONEOS_DEPLOYMENT_TARGET = 15.0;")
+    expect(plist).toContain("<key>CFBundleDisplayName</key>")
+    expect(plist).toContain(`<string>${manifest.brand.name}</string>`)
+    expect(plist).toContain("<key>ITSAppUsesNonExemptEncryption</key>")
+    expect(config).toContain(`appId: "${manifest.brand.appId}"`)
+    expect(config).toContain(`appName: "${manifest.brand.name}"`)
+    expect(config).toMatch(/ios:\s*\{/)
+    expect(config).not.toMatch(/server\s*:\s*\{[^}]*url\s*:/)
+  })
+
+  it("SPM 包声明与 Capacitor 插件依赖完整（不依赖 CocoaPods）", () => {
+    const packageSwift = read("ios/App/CapApp-SPM/Package.swift")
+    expect(packageSwift).toContain("capacitor-swift-pm.git")
+    for (const plugin of [
+      "@capacitor/app",
+      "@capacitor/splash-screen",
+      "@capacitor/status-bar",
+    ]) {
+      expect(packageSwift).toContain(plugin)
+    }
+    expect(existsSync(resolve(root, "ios/App/App/AppDelegate.swift"))).toBe(
+      true,
+    )
+    expect(existsSync(resolve(root, "ios/App/App/SceneDelegate.swift"))).toBe(
+      true,
+    )
+  })
+
+  it("图标不透明 1024、启动图 2732、LaunchScreen 深色首帧均为真实资产", () => {
+    const icon = pngInfo(
+      "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+    )
+    expect(icon.signature).toBe("89504e470d0a1a0a")
+    expect(icon.width).toBe(1024)
+    expect(icon.height).toBe(1024)
+    expect(icon.colorType).toBe(2) // RGB 无 alpha（App Store 要求）
+    for (const name of [
+      "splash-2732x2732.png",
+      "splash-2732x2732-1.png",
+      "splash-2732x2732-2.png",
+    ]) {
+      const splash = pngInfo(
+        `ios/App/App/Assets.xcassets/Splash.imageset/${name}`,
+      )
+      expect(splash.signature).toBe("89504e470d0a1a0a")
+      expect(splash.width).toBe(2732)
+      expect(splash.height).toBe(2732)
+      expect(splash.colorType).toBe(2)
+    }
+    const storyboard = read("ios/App/App/Base.lproj/LaunchScreen.storyboard")
+    expect(storyboard).toContain('image="Splash"')
+    expect(storyboard).toContain('red="0.047" green="0.063" blue="0.090"')
+  })
+})
+
+describe("桌面端（Tauri 2）", () => {
+  const anchor = read("VERSION_ANCHOR.yaml")
+  const desktopBlock = anchor.match(/desktop:\s*([\s\S]*?)$/)?.[1] ?? ""
+  const tauri = readJson<{
+    productName: string
+    version: string
+    identifier: string
+    build: {
+      frontendDist: string
+      beforeBuildCommand: string
+      devUrl: string
+    }
+    app: {
+      windows: Array<{
+        label: string
+        title: string
+        minWidth: number
+        minHeight: number
+      }>
+      security: { csp: string }
+    }
+    bundle: { active: boolean; icon: string[]; targets: string }
+  }>("src-tauri/tauri.conf.json")
+  const cargo = read("src-tauri/Cargo.toml")
+  const capability = readJson<{
+    windows: string[]
+    permissions: string[]
+  }>("src-tauri/capabilities/default.json")
+
+  it("产品名、版本、标识、窗口与版本锚点一致", () => {
+    expect(desktopBlock).toContain(`identifier: ${manifest.brand.appId}`)
+    expect(desktopBlock).toContain(`versionName: ${pkg.version}`)
+    expect(tauri.productName).toBe(manifest.brand.name)
+    expect(tauri.version).toBe(pkg.version)
+    expect(tauri.identifier).toBe(manifest.brand.appId)
+    expect(tauri.build.frontendDist).toBe("../dist")
+    expect(tauri.build.beforeBuildCommand).toContain("pnpm build")
+    const window = tauri.app.windows.find((w) => w.label === "main")
+    expect(window).toBeTruthy()
+    expect(window!.title).toContain(manifest.brand.name)
+    expect(window!.minWidth).toBeGreaterThanOrEqual(960)
+    expect(window!.minHeight).toBeGreaterThanOrEqual(640)
+    expect(cargo).toMatch(/^version = "1\.0\.0"$/m)
+    expect(cargo).toContain("tauri-build")
+    expect(cargo).toContain("tauri =")
+    expect(cargo).not.toMatch(/tauri-plugin-(?:http|fs|shell|process)/)
+  })
+
+  it("CSP 严格同源 + 最小 IPC，capabilities 仅 core:default", () => {
+    const csp = tauri.app.security.csp
+    expect(csp).toContain("default-src 'self'")
+    expect(csp).toContain("script-src 'self'")
+    expect(csp).toContain("connect-src 'self' ipc: http://ipc.localhost")
+    expect(csp).not.toContain("connect-src *")
+    expect(capability.windows).toEqual(["main"])
+    expect(capability.permissions).toEqual(["core:default"])
+    expect(capability.permissions.every((p) => p.startsWith("core:"))).toBe(
+      true,
+    )
+    expect(read("src/native/bridge.ts")).toContain("__TAURI_INTERNALS__")
+    expect(read("src/native/bridge.ts")).toContain("isDesktopApp")
+    expect(read("src/pwa.ts")).toContain("isEmbeddedShell")
+  })
+
+  it("桌面图标集为真实 PNG / ICNS / ICO 资产", () => {
+    for (const rel of ["32x32.png", "128x128.png", "128x128@2x.png"]) {
+      const png = pngInfo(`src-tauri/icons/${rel}`)
+      expect(png.signature).toBe("89504e470d0a1a0a")
+    }
+    expect(
+      readFileSync(resolve(root, "src-tauri/icons/icon.icns"))
+        .subarray(0, 4)
+        .toString("ascii"),
+    ).toBe("icns")
+    expect(
+      readFileSync(resolve(root, "src-tauri/icons/icon.ico"))
+        .subarray(0, 4)
+        .toString("hex"),
+    ).toBe("00000100")
+    for (const icon of tauri.bundle.icon) {
+      expect(existsSync(resolve(root, "src-tauri", icon))).toBe(true)
+    }
+    expect(tauri.bundle.active).toBe(true)
+  })
+})
+
+describe("iOS / Desktop 工作流与模板门禁", () => {
+  const workflows = [
+    ".github/workflows/ios-build.yml",
+    ".github/workflows/desktop-build.yml",
+  ]
+
+  it("工作流启用 LFS、最小权限、超时与标签触发", () => {
+    for (const rel of workflows) {
+      const content = read(rel)
+      expect(content).toContain("actions/checkout@v4")
+      expect(content).toContain("lfs: true")
+      expect(content).toContain("permissions:")
+      expect(content).toContain("contents: read")
+      expect(content).toContain("timeout-minutes:")
+      expect(content).toContain('tags: ["v*"]')
+      expect(content).toContain("workflow_dispatch:")
+      expect(content).not.toMatch(/^\s*if:.*secrets\./m)
+    }
+    const ios = read(workflows[0])
+    expect(ios).toContain("pnpm run ios:debug")
+    expect(ios).toContain("pnpm run ios:release")
+    const desktop = read(workflows[1])
+    expect(desktop).toContain("pnpm run desktop:build")
+    expect(desktop).toContain("macos-latest")
+    expect(desktop).toContain("ubuntu-22.04")
+    expect(desktop).toContain("windows-latest")
+  })
+})

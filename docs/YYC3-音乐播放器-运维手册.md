@@ -57,15 +57,17 @@ complexity: intermediate
 ```bash
 pnpm install          # 依赖安装（frozen-lockfile）
 pnpm dev              # Vite dev server（端口取 $PORT，默认 8443）
-pnpm test             # Vitest 单测（29 例）
+pnpm test             # Vitest 单测（41 例：含 bridge/platform/模板库契约）
 pnpm test:coverage    # 覆盖率 + 阈值门禁（stmts 63 / branch 52 / funcs 56 / lines 65）
 node scripts/update-coverage-badge.mjs --check   # 徽章漂移校验（±2% 容差）
 pnpm exec tsc --noEmit
 pnpm run format:check # oxfmt 格式只读校验（CI / Pages 已接入）
 pnpm build            # 生产构建（PWA precache）
 pnpm build:lib        # UI 套件库构建 + 类型声明
-pnpm template:verify  # 模板仓体检（版本/品牌/Logo/工作流/安全边界/文档链接）
+pnpm template:info    # 模板库五端矩阵/预设/变量
+pnpm template:verify  # 模板仓/模板库体检（含 iOS/Desktop/工作流/安全边界/文档链接）
 pnpm test:browser     # Playwright（默认 3000 端口，MOYU_TEST_URL 覆盖；MOYU_PWA_TEST=1 跑生产 PWA 门禁）
+# 原生端（按需）：pnpm ios:debug / ios:release（macOS+Xcode 26+）；pnpm desktop:debug / desktop:build（Tauri 2）
 ```
 
 **浏览器测试双轮（Chromium）**：dev 套件 23 passed / 2 skipped（PWA 门禁跳过）；生产构建预览
@@ -101,6 +103,7 @@ pnpm android:release  # 需 android/keystore.properties；缺失时出 unsigned 
 **推送纪律**：`git push origin main && git push github main` 双推，主源为准。
 Web 发布 = push github main → `deploy-pages.yml` 自动部署至 GitHub Pages（自定义域名 `my-music.yyc3.cn`，`public/CNAME` 随构建进入 `dist/CNAME`；Pages 设置须为 Source: GitHub Actions + Custom domain: `my-music.yyc3.cn`）。
 APK 发布 = 打 `v*` 标签 → `android-apk.yml` 出 debug+release APK 与版本台账（签名走 Secrets）。
+iOS/桌面发布 = 打 `v*` 标签 → `ios-build.yml`（macOS：SPM 模拟器 + 无签名设备 `.app`）与 `desktop-build.yml`（macOS/Ubuntu/Windows Tauri bundle）。
 
 ## 6. CI 说明
 
@@ -109,9 +112,12 @@ APK 发布 = 打 `v*` 标签 → `android-apk.yml` 出 debug+release APK 与版�
 | `ci.yml` | push/PR main | format:check · tsc · 覆盖率门禁 + 徽章校验 · PWA 构建（含 CNAME 校验）· build:lib · `template:verify` · Playwright（Chromium：dev 3000 + 生产 preview 3001 `MOYU_PWA_TEST=1` 全量 25 例） |
 | `deploy-pages.yml` | push main / 手动 | 质量门禁 → 构建 → manifest 驱动校验 CNAME/PWA/品牌 → GitHub Pages 自动部署 → `https://my-music.yyc3.cn` 健康检查 |
 | `android-apk.yml` | `v*` 标签 / 手动 | cap sync → debug APK →（配置 Secrets 时）签名 release APK → 产物归档 + 版本台账 |
+| `ios-build.yml` | `v*` 标签 / 手动 | macOS runner：`template:verify` → `ios:debug`（模拟器）→ `ios:release`（无签名设备）→ 归档 `App.app` + 版本台账 |
+| `desktop-build.yml` | `v*` 标签 / 手动 | matrix `macos-latest` / `ubuntu-22.04` / `windows-latest`：`template:verify` → `desktop:build` → 归档 `src-tauri/target/release/bundle/` |
 
-Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /
-`ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`。
+Secrets 清单（GitHub，仅签名/发布阶段需要）：Android `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /
+`ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`；iOS 证书与 Provisioning Profile（按发布流水线命名）；桌面代码签名/公证凭据（可选）。
+全部凭据禁止入库（`.gitignore` 已拦截 `*.jks` / `*.keystore` / `*.p12` / `*.mobileprovision` / `*.ipa`）。
 
 > **Git LFS**：仓库图片/启动图/gradle-wrapper.jar 走 Git LFS。所有 workflow 的 `actions/checkout` 已启用 `lfs: true`；本地构建前确认 `git lfs pull`。若遗漏，`public/` 中 PNG 会变成 130 字节 LFS 指针，线上返回 200 但图片损坏。`template:verify` 与 `deploy-pages.yml` 线上探测（PNG 魔数 `89504e47`）会拦截。
 
@@ -132,10 +138,13 @@ Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSW
 | `docs/YYC3-团队通用-标规文档/` | 团队标规（多端适配 · 安装生产） |
 | `docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md` | 记录压缩、需求台账、关键不变量 |
 | `docs/YYC3-音乐播放器-全链路提示词闭环/` | 01–08 阶段提示词闭环（DoD/证据包/回灌） |
-| `docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md` | `yyc3-icons` 全端引用矩阵与证据 |
+| `docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md` | `yyc3-icons` 全端引用矩阵与证据（含 iOS/桌面图标） |
+| `docs/YYC3-音乐播放器-模板库-多端模板矩阵.md` | 模板库五端矩阵、能力、预设、变量与验收（`templates/library.json`） |
 | `docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md` | 模板初始化、体检、发布与升级 |
+| `docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md` | iOS（Capacitor 8 SPM）与桌面端（Tauri 2）设计/资产/安全/测试 |
 | `docs/reports/2026-12-24-全维度扫描覆盖报告.md` | 9 维度扫描覆盖与整改证据 |
 | `docs/reports/2026-12-24-生产闭环收尾报告.md` | 5 项残余边界关闭证据（CSP/Android/oxfmt/Template/Mimosa） |
+| `docs/reports/2026-12-24-多端生产落地-iOS与桌面端及模板库报告.md` | iOS/Desktop 落地、构建实测、模板库完成度证据 |
 | `docs/YYC3-音乐播放器-安装包生产-落地手册.md` | Capacitor 生产线操作规程 |
 | `docs/YYC3-音乐播放器-设计指导/` | UI 套件指导（接入/令牌/组件/视觉） |
 | `docs/YYC3-音乐播放器-FigmaMake-移除归档.md` | 平台目录移除归档 |
@@ -192,6 +201,24 @@ adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
 > `pnpm android:debug` 会经 `cap sync` 生成 gitignored 副本 `android/app/src/main/assets/public/`；
 > 本地提交前可 `rm -rf android/app/src/main/assets/public` 消除 Mimosa 对生成压缩包的误报（APK 不受影响，`pnpm cap:sync` 可再生）。
 
+### 9.6 iOS 与桌面端本地构建
+
+```bash
+# iOS（macOS + Xcode 26+；Capacitor 8 SPM，无需 CocoaPods）
+pnpm run ios:sync       # vite build → cap sync ios（生成 ios/App/App/public 与 Package.swift）
+pnpm run ios:debug      # 模拟器通用构建 → ios/build/Build/Products/Debug-iphonesimulator/App.app
+pnpm run ios:release    # 设备无签名构建 → ios/build/Build/Products/Release-iphoneos/App.app
+# 如需本机运行模拟器：安装 iOS Simulator Runtime 后 xcrun simctl install booted ...App.app && xcrun simctl launch booted com.yyc3.music
+
+# 桌面端（Tauri 2 + Rust 1.77+）
+pnpm run desktop:dev    # Vite dev + Tauri 窗口
+pnpm run desktop:debug  # 调试 bundle → src-tauri/target/debug/bundle/macos/MoYu.app
+pnpm run desktop:build  # 发布 bundle → src-tauri/target/release/bundle/
+```
+
+> 生成目录 `ios/App/App/public/`、`ios/build/`、`ios/DerivedData/`、`src-tauri/target/`、`src-tauri/gen/` 均已 gitignore；
+> 本地提交前可清理生成副本以避免 Mimosa 扫描噪声（`pnpm ios:sync` / `desktop:debug` 可再生）。
+
 ## 10. 度量与值班
 
 - 发版后观察：GitHub Actions 两 workflow 全绿；Pages 站点 `my-music.yyc3.cn` 可达且版本正确；
@@ -204,6 +231,7 @@ adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：环境/回路/安装包/拓扑/CI/兼容/故障处理全量规程 | YYC³ Team |
 | v1.0.1 | 2026-12-24 | 生产闭环收尾：oxfmt 0.84 + format:check 门禁、移除链接导入说明、Android 离线复测与生成副本清理 | YYC³ Team |
+| v1.0.2 | 2026-12-24 | 五端落地：补充 iOS（Capacitor 8 SPM）与桌面端（Tauri 2）构建/测试/CI 运维说明与模板库文档入口 | YYC³ Team |
 
 ---
 
