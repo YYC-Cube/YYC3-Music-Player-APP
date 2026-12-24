@@ -68,7 +68,9 @@ complexity: intermediate
 | 安装包加载模式 | **模式 B**：`vite build → cap sync → android/` 本地静态打包 |
 | 持久化 | IndexedDB 库名 **`aura`**（保留兼容，禁止改名） |
 | 安全不变量 | 零上传/零追踪；严格 CSP；备份/主题全量校验；密钥不入库 |
-| 工作流 | `ci.yml`（质量门禁 + Chromium 浏览器测试）、`deploy-pages.yml`（Pages）、`android-apk.yml`（APK，`v*` 标签） |
+| 工作流 | `ci.yml`（质量门禁 + Chromium 浏览器测试）、`deploy-pages.yml`（Pages + PNG 魔数探测）、`android-apk.yml`（APK，`v*` 标签）；全部 checkout `lfs: true` |
+| Git LFS | 图标/启动图/gradle-wrapper.jar 由 Git LFS 跟踪；本地 `git lfs pull`，CI 必须 `lfs: true`（否则线上 PNG 变 130B 指针）；`template:verify` 校验真实内容与 PNG 魔数 |
+| 模板仓状态 | Gitea 主源 `template: true`；GitHub 镜像含 LFS 受 GitHub 限制不可设为 Template repository；本仓 `template:verify` 113 项 |
 | 端能力边界 | Web/PWA + Android 已落地；iOS/桌面（macOS/Windows）预留扩展 |
 
 ## 5. 压缩检索摘要（可直接注入 AI 会话上下文）
@@ -79,8 +81,9 @@ complexity: intermediate
 域名：https://my-music.yyc3.cn（public/CNAME；Pages Actions 部署；站点根 /CNAME 200，/public/CNAME 404 属预期）。
 远程：origin=Gitea 主源；github=GitHub 镜像；推送双推 origin + github main。
 命令：pnpm exec tsc --noEmit · pnpm test · pnpm test:coverage · node scripts/update-coverage-badge.mjs --check · pnpm build · pnpm build:lib · pnpm test:browser · pnpm cap:sync · pnpm android:debug / android:release · pnpm template:verify。
-铁律：本地优先零上传；IndexedDB 库名 aura 不改；CSP 严格；密钥不入库；模式 B 上架；文档改一次带标头标尾/变更历史；事实以实测为准。
+铁律：本地优先零上传；IndexedDB 库名 aura 不改；CSP 严格；密钥不入库；模式 B 上架；LFS 资源 checkout/构建必须 lfs: true；文档改一次带标头标尾/变更历史；事实以实测为准。
 文档：docs/README.md（索引）· 全链路提示词闭环 · 项目记录压缩总结 · 品牌全端Logo规范 · 运维手册 · 安装包落地手册 · 模板仓手册。
+模板：Gitea 主源 template=true；GitHub 镜像因 LFS 不支持 Template repository；新项目克隆/模板派生后运行 scripts/init-template.mjs。
 ```
 
 ## 6. 资产地图
@@ -99,7 +102,7 @@ complexity: intermediate
 - 真机三档机型能力矩阵（Android 10+）与系统文件选择器导入/播放需人工验收；
 - iOS（`npx cap add ios`，Xcode 26+）与桌面端（Tauri/Electron）为模板预留扩展，当前未生成工程；
 - 覆盖率为 67% 区间（stmts 66.37%），持续提升计划见测试阶段提示词；
-- Hub 中本项目条目为 2026-12-23 扫描快照，最新状态以本仓文档与远程为准。
+- Hub 中本项目条目已按 2026-12-24 状态更新（模版库新增 `YYC3-Template-MultiPlatform`），最新状态以本仓文档与远程为准。
 
 ---
 
