@@ -133,6 +133,7 @@ pnpm run template:verify
 - **安装包模式 B**：上架/分发安装包使用本地静态打包，禁止切换远程 URL 加载；
 - **原生桥接边界**：业务代码禁止直接 import `@capacitor/*`，仅 `src/native/bridge.ts` 可使用；
 - **Logo 唯一源**：全端图标引用 `public/yyc3-icons/`（或 `pwa-maskable-512.png` 派生安全区图），不得从外部 URL 引用；
+- **Git LFS 完整拉取**：图标/启动图/gradle wrapper jar 等由 Git LFS 跟踪，所有 workflow 的 `actions/checkout` 必须启用 `lfs: true`（并执行 `git lfs pull`），否则 PNG 会变成 130 字节 LFS 指针文件；`template:verify` 与 Pages 线上探测均会拦截；
 - **签名凭据零入库**：`*.jks`、`*.keystore`、`android/keystore.properties` 已被 `.gitignore` 拦截，仅走 Secrets 或本地未跟踪文件；
 - **前后端版本绑定**：发版前同步 `package.json`、`VERSION_ANCHOR.yaml`、`android/app/build.gradle`。
 

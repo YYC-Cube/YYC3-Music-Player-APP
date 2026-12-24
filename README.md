@@ -67,7 +67,8 @@ pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 
 - 模板总说明：[`TEMPLATE.md`](TEMPLATE.md)；机器可读清单：[`template.manifest.json`](template.manifest.json)；深度手册：[`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)；
 - 新项目初始化：`node scripts/init-template.mjs --app-name "新应用" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`（或 `pnpm run template:init -- ...`）；
-- 模板体检：`pnpm run template:verify`（CI 已接入，校验版本/品牌/Logo/工作流/安全边界/文档链接）；
+- 模板体检：`pnpm run template:verify`（CI 已接入，校验版本/品牌/Logo 真实内容与 PNG 魔数/工作流 `lfs: true`/安全边界/文档链接）；
+- **Git LFS**：图标/启动图/gradle wrapper 由 LFS 跟踪，本地构建前执行 `git lfs pull`，CI checkout 已启用 `lfs: true`（否则 PNG 会变成 LFS 指针导致线上图片损坏）；
 - 模板仓库状态：Gitea 主源已启用模板（`template: true`）可直接派生；GitHub 镜像因包含 Git LFS 对象（图标/启动图/gradle wrapper jar 等）不支持设为 Template repository（GitHub 限制：422 `template LFS content is not supported`），请克隆本仓或从 Gitea 主源模板派生后运行初始化脚本。
 
 ### 架构要点
@@ -199,7 +200,8 @@ This repository doubles as a YYC³ multi-platform production-package template (W
 
 - Template guide: [`TEMPLATE.md`](TEMPLATE.md) · machine-readable manifest: [`template.manifest.json`](template.manifest.json) · detailed manual: [`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)
 - Initialize a new project: `node scripts/init-template.mjs --app-name "NewApp" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`
-- Verify template integrity: `pnpm run template:verify` (wired into CI)
+- Verify template integrity: `pnpm run template:verify` (wired into CI; also checks real PNG content / LFS pointers and workflow `lfs: true`)
+- **Git LFS**: icons, splash images and the gradle wrapper jar are LFS-tracked — run `git lfs pull` before local builds; all CI checkouts enable `lfs: true`
 - Template repository status: the Gitea primary remote has `template: true` enabled for direct template generation; the GitHub mirror contains Git LFS objects (icons/splash/gradle wrapper jar), which GitHub does not allow in template repositories (422 `template LFS content is not supported`), so clone this repo or derive from the Gitea primary and run the init script.
 
 ## Architecture / 架构

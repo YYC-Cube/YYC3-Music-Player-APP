@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -98,6 +100,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Health probe (https://my-music.yyc3.cn)
         run: |
@@ -120,6 +124,22 @@ jobs:
           probe "/manifest.webmanifest" "200"
           probe "/offline.html" "200"
           probe "/pwa-192.png" "200"
+          probe "/yyc3-icons/favicon/favicon-32x32.png" "200"
+          probe "/yyc3-icons/android/playstore-icon.png" "200"
+          # 校验线上 PNG 为真实图片而非 Git LFS 指针（checkout 必须启用 lfs: true）
+          probe_png() {
+            local path="$1"
+            local magic
+            magic=$(curl -s -L --max-time 30 "${BASE}${path}" | head -c 4 | od -An -tx1 | tr -d ' \n')
+            if [ "$magic" != "89504e47" ]; then
+              echo "[probe] ✗ ${path} PNG 魔数无效（${magic}）— 疑似 Git LFS 指针文件"
+              exit 1
+            fi
+            echo "[probe] ✓ ${path} PNG 魔数有效（89504e47）"
+          }
+          probe_png "/pwa-192.png"
+          probe_png "/yyc3-icons/favicon/favicon-32x32.png"
+          probe_png "/yyc3-icons/android/playstore-icon.png"
           if curl -s -L --max-time 30 "${BASE}/" | grep -qF "$EXPECTED_BRAND"; then
             echo "[probe] ✓ 首页品牌标题包含 ${EXPECTED_BRAND}"
           else

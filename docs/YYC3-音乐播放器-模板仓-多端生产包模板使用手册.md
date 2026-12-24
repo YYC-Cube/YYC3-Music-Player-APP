@@ -153,6 +153,8 @@ pnpm run build:lib
 | `deploy-pages.yml` | push `main`、手动 | 同质量门禁 → 构建 → 读取 manifest 校验 CNAME/PWA/品牌 → configure-pages → upload-pages-artifact → deploy-pages → verify-online（探测 `/`、`/CNAME`、`/manifest.webmanifest`、`/offline.html`、`/pwa-192.png` 200 且首页含品牌名） |
 | `android-apk.yml` | `v*` 标签、手动 | 构建 debug + release APK；签名从 Secrets 注入 job `env`，产物与版本台账上传 artifact |
 
+> **Git LFS 必读**：本仓图标、启动图、gradle wrapper jar 由 Git LFS 跟踪。所有 workflow 的 `actions/checkout` 必须启用 `lfs: true`；本地首次克隆/构建需 `git lfs pull`。否则 `public/` 与 `android/` 中的 PNG 会落成 130 字节的 LFS 指针文本，线上状态码仍为 200 但图片实际损坏。`template:verify` 会校验图标真实内容与 PNG 魔数，`deploy-pages.yml` 线上探测会校验 `89504e47` PNG 魔数。
+
 新仓库启用必做设置：
 
 1. **GitHub Pages**：Settings → Pages → Source = **GitHub Actions**，Custom domain = 新域名（DNS 将域名 CNAME 指向 `<org>.github.io`）；
@@ -189,6 +191,7 @@ pnpm run build:lib
 | `pnpm format` 后 TypeScript 报错 | oxfmt 0.2.0 存在破坏内联对象类型分号的问题：回滚该文件并按需手工格式化，随后 `pnpm exec tsc --noEmit` 复验 |
 | Android workflow 报 `Unrecognized named-value: 'secrets'` | Actions 不允许在 step `if:` 使用 `secrets` 上下文；将凭据放到 job 级 `env`，在 `if` 中判断 `env.XXX != ''` |
 | Pages 部署成功但页面 404 | 首次部署有 1–2 分钟延迟；核对 Pages Source=GitHub Actions、Custom domain、DNS；`/public/CNAME` 为 404 属预期，正确路径是 `/CNAME` |
+| 线上图片/图标 200 但显示破损，内容为 `version https://git-lfs.github.com/spec/v1` | checkout 未拉取 LFS：给所有 workflow checkout 加 `lfs: true`，本地执行 `git lfs pull`，重新构建部署；`template:verify` 会检测 PNG 魔数与 LFS 指针 |
 | 模板初始化后旧文档仍出现 MoYu/旧域名 | 属预期（脚本不改历史文档/记录）；按 §六 手动重命名/归档/检索替换 |
 
 ## 九、模板版本与升级

@@ -207,7 +207,20 @@ const iconFiles = [
   "public/pwa-512.png",
   "public/pwa-maskable-512.png",
 ]
-for (const rel of iconFiles) check(exists(rel) && statSync(join(root, rel)).size > 0, `Logo 资产存在：${rel}`, `Logo 资产缺失或为空：${rel}`)
+for (const rel of iconFiles) {
+  const full = join(root, rel)
+  if (!existsSync(full) || statSync(full).size === 0) {
+    fail(`Logo 资产缺失或为空：${rel}`)
+    continue
+  }
+  const buf = readFileSync(full)
+  const isLfsPointer = buf.subarray(0, 44).toString("utf8").startsWith("version https://git-lfs.github.com/spec/v1")
+  check(!isLfsPointer, `Logo 资产为真实内容（非 Git LFS 指针）：${rel}`, `Logo 资产是 Git LFS 指针 — checkout 必须启用 lfs: true 或执行 git lfs pull：${rel}`)
+  if (rel.endsWith(".png")) {
+    const pngMagic = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47
+    check(pngMagic, `PNG 魔数有效：${rel}`, `PNG 魔数无效（疑似 LFS 指针）：${rel}`)
+  }
+}
 
 if (exists("public/pwa-192.png") && exists("public/yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png")) {
   check(sha256("public/pwa-192.png") === sha256("public/yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png"), "pwa-192.png 与 yyc3-icons/android 192 源图哈希一致")
@@ -234,6 +247,17 @@ for (const density of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) {
 const ci = read(".github/workflows/ci.yml")
 const deploy = read(".github/workflows/deploy-pages.yml")
 const androidWf = read(".github/workflows/android-apk.yml")
+const checkoutLfs = (text) => {
+  const checkouts = (text.match(/actions\/checkout@v4/g) ?? []).length
+  const lfs = (text.match(/^\s+lfs:\s*true\s*$/gm) ?? []).length
+  return checkouts > 0 && checkouts === lfs
+}
+check(
+  checkoutLfs(ci) && checkoutLfs(deploy) && checkoutLfs(androidWf),
+  "全部 workflow 的 actions/checkout 启用 lfs: true（Git LFS 图片不落成指针）",
+  "存在未启用 lfs: true 的 actions/checkout — 会导致 LFS 跟踪的 PNG 变成指针文件（线上/APK 图片损坏）",
+)
+check(deploy.includes("89504e47"), "deploy-pages.yml 线上健康探测校验 PNG 魔数（拦截 LFS 指针）")
 check(ci.includes("pnpm run template:verify"), "ci.yml 接入 template:verify 门禁")
 check(ci.includes("pnpm run test:coverage") && ci.includes("update-coverage-badge.mjs --check"), "ci.yml 含覆盖率与徽章校验")
 check(ci.includes("dist/CNAME") && ci.includes(domain), `ci.yml 校验 CNAME 域名 ${domain}`)

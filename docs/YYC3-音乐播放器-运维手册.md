@@ -105,6 +105,8 @@ APK 发布 = 打 `v*` 标签 → `android-apk.yml` 出 debug+release APK 与版�
 Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /
 `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`。
 
+> **Git LFS**：仓库图片/启动图/gradle-wrapper.jar 走 Git LFS。所有 workflow 的 `actions/checkout` 已启用 `lfs: true`；本地构建前确认 `git lfs pull`。若遗漏，`public/` 中 PNG 会变成 130 字节 LFS 指针，线上返回 200 但图片损坏。`template:verify` 与 `deploy-pages.yml` 线上探测（PNG 魔数 `89504e47`）会拦截。
+
 ## 7. 数据与品牌兼容（重要）
 
 | 兼容项 | 处理 | 原因 |
