@@ -60,16 +60,19 @@ export default defineConfig(({ mode }) => {
           theme_color: "#0c1017",
           background_color: "#0c1017",
           lang: "zh-CN",
+          // YYC³ 全端 Logo：PWA any 直引 yyc3-icons/android 源图（192/512 与 pwa-192/512 同哈希），maskable 为派生安全区图
           icons: [
             {
-              src: "pwa-192.png",
+              src: "yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png",
               sizes: "192x192",
               type: "image/png",
+              purpose: "any",
             },
             {
-              src: "pwa-512.png",
+              src: "yyc3-icons/android/playstore-icon.png",
               sizes: "512x512",
               type: "image/png",
+              purpose: "any",
             },
             {
               src: "pwa-maskable-512.png",

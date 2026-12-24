@@ -52,6 +52,9 @@ jobs:
       - name: Library build + type declarations
         run: pnpm run build:lib
 
+      - name: Template repository check
+        run: pnpm run template:verify
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:

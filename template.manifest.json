@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "templateId": "yyc3-multiplatform-production-template",
+  "templateVersion": "1.0.0",
+  "sourceProject": "YYC3-Music-Player-APP",
+  "description": "YYC³ 多端生产包项目模板仓 — React + Vite + PWA + Capacitor Android，含全链路提示词闭环、模板初始化与校验脚本、CI/CD 与 Pages 自动部署。",
+  "brand": {
+    "name": "MoYu",
+    "packageName": "yyc3-music-player-app",
+    "appId": "com.yyc3.music",
+    "domain": "my-music.yyc3.cn",
+    "repository": "YYC3-Music-Player-APP"
+  },
+  "invariants": {
+    "localFirst": true,
+    "zeroUpload": true,
+    "strictCsp": true,
+    "indexedDbDatabaseName": "aura",
+    "capacitorBridgeOnly": "src/native/bridge.ts",
+    "installerMode": "B-local-static-bundle",
+    "secretsPolicy": "keystore/keystore.properties 禁止入库，仅 GitHub Secrets 或本地 gitignore 文件"
+  },
+  "targets": {
+    "web": {
+      "status": "ready",
+      "build": "pnpm run build",
+      "output": "dist",
+      "workflow": ".github/workflows/deploy-pages.yml"
+    },
+    "pwa": {
+      "status": "ready",
+      "manifest": "dist/manifest.webmanifest",
+      "serviceWorker": "dist/sw.js",
+      "offlineShell": "public/offline.html"
+    },
+    "android": {
+      "status": "ready",
+      "build": "pnpm run android:debug",
+      "release": "pnpm run android:release",
+      "output": "android/app/build/outputs/apk/debug/app-debug.apk",
+      "workflow": ".github/workflows/android-apk.yml",
+      "minSdk": 24,
+      "targetSdk": 36
+    },
+    "ios": {
+      "status": "reserved",
+      "planned": "Phase 3（Capacitor iOS，需 macOS + Xcode + Apple 签名）"
+    },
+    "desktop": {
+      "status": "reserved",
+      "planned": "Tauri / Electron 封装（复用 dist 静态包）"
+    }
+  },
+  "deployment": {
+    "web": {
+      "provider": "GitHub Pages",
+      "source": "GitHub Actions",
+      "workflow": ".github/workflows/deploy-pages.yml",
+      "domain": "my-music.yyc3.cn",
+      "cnameFile": "public/CNAME",
+      "pagesPaths": ["/", "/CNAME", "/manifest.webmanifest", "/offline.html", "/pwa-192.png"]
+    }
+  },
+  "qualityGates": [
+    "pnpm exec tsc --noEmit",
+    "pnpm run test:coverage",
+    "node scripts/update-coverage-badge.mjs --check",
+    "pnpm run build",
+    "pnpm run build:lib",
+    "pnpm run template:verify",
+    "pnpm run test:browser"
+  ],
+  "scripts": {
+    "init": "scripts/init-template.mjs",
+    "verify": "scripts/verify-template.mjs",
+    "pnpm": {
+      "init": "template:init",
+      "verify": "template:verify"
+    }
+  },
+  "docs": {
+    "index": "docs/README.md",
+    "templateManual": "docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md",
+    "recordSummary": "docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md",
+    "logoSpec": "docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md",
+    "promptSystem": "docs/YYC3-音乐播放器-全链路提示词闭环/README.md",
+    "opsManual": "docs/YYC3-音乐播放器-运维手册.md",
+    "installerManual": "docs/YYC3-音乐播放器-安装包生产-落地手册.md"
+  },
+  "iconSources": {
+    "webFavicon": "public/yyc3-icons/favicon",
+    "appleTouch": "public/yyc3-icons/ios/AppIcon.appiconset/Icon-App-60x60@3x.png",
+    "pwaAny192": "public/yyc3-icons/android/mipmap-xxxhdpi/ic_launcher.png",
+    "pwaAny512": "public/yyc3-icons/android/playstore-icon.png",
+    "pwaMaskable": "public/pwa-maskable-512.png",
+    "androidNative": "android/app/src/main/res/mipmap-*/ic_launcher.png"
+  }
+}

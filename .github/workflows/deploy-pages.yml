@@ -60,14 +60,16 @@ jobs:
 
       - name: Verify Pages domain and artifacts
         run: |
+          EXPECTED_DOMAIN=$(node -p "require('./template.manifest.json').deployment.web.domain")
+          EXPECTED_BRAND=$(node -p "require('./template.manifest.json').brand.name")
           test -f public/CNAME
-          test "$(cat public/CNAME)" = "my-music.yyc3.cn"
+          test "$(cat public/CNAME)" = "$EXPECTED_DOMAIN"
           test -f dist/CNAME
-          test "$(cat dist/CNAME)" = "my-music.yyc3.cn"
+          test "$(cat dist/CNAME)" = "$EXPECTED_DOMAIN"
           test -f dist/index.html
           test -f dist/manifest.webmanifest
-          grep -q "MoYu" dist/index.html
-          echo "[pages] CNAME=my-music.yyc3.cn · PWA 产物校验通过"
+          grep -qF "$EXPECTED_BRAND" dist/index.html
+          echo "[pages] CNAME=${EXPECTED_DOMAIN} · PWA 产物校验通过（brand=${EXPECTED_BRAND}）"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -94,10 +96,15 @@ jobs:
     needs: deploy
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Health probe (https://my-music.yyc3.cn)
         run: |
           sleep 10
-          BASE="https://my-music.yyc3.cn"
+          EXPECTED_DOMAIN=$(node -p "require('./template.manifest.json').deployment.web.domain")
+          EXPECTED_BRAND=$(node -p "require('./template.manifest.json').brand.name")
+          BASE="https://${EXPECTED_DOMAIN}"
           probe() {
             local path="$1" expect="$2"
             local code
@@ -109,13 +116,14 @@ jobs:
             echo "[probe] ✓ ${path} → ${code}"
           }
           probe "/" "200"
+          probe "/CNAME" "200"
           probe "/manifest.webmanifest" "200"
           probe "/offline.html" "200"
           probe "/pwa-192.png" "200"
-          if curl -s -L --max-time 30 "${BASE}/" | grep -q "MoYu"; then
-            echo "[probe] ✓ 首页品牌标题包含 MoYu"
+          if curl -s -L --max-time 30 "${BASE}/" | grep -qF "$EXPECTED_BRAND"; then
+            echo "[probe] ✓ 首页品牌标题包含 ${EXPECTED_BRAND}"
           else
-            echo "[probe] ✗ 首页未包含 MoYu 品牌标题"
+            echo "[probe] ✗ 首页未包含 ${EXPECTED_BRAND} 品牌标题"
             exit 1
           fi
           echo "[probe] 自定义域名健康检查全部通过"

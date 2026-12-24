@@ -36,9 +36,14 @@ function isExternal(id: string): boolean {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // 库模式不复制 public/（站点资产只属于应用产物 dist/）
+  publicDir: false,
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
   assetsInclude: ["**/*.svg", "**/*.csv"],
   build: {
+    // 库产物独立目录，避免覆盖应用生产包 dist（Pages / APK 静态包）
+    outDir: "dist-lib",
+    emptyOutDir: true,
     lib: {
       entry: ["./src/index.ts"],
       formats: ["es"],

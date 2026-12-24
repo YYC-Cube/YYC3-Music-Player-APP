@@ -16,6 +16,8 @@
     "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
     "coverage:badge": "node scripts/update-coverage-badge.mjs",
+    "template:init": "node scripts/init-template.mjs",
+    "template:verify": "node scripts/verify-template.mjs",
     "cap:sync": "vite build && cap sync android",
     "android:debug": "pnpm cap:sync && cd android && ./gradlew assembleDebug",
     "android:release": "pnpm cap:sync && cd android && ./gradlew assembleRelease"

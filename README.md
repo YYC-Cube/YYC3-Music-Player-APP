@@ -56,10 +56,19 @@ pnpm run dev          # 启动开发服务器
 pnpm run test         # Vitest 单元测试
 pnpm run test:browser # Playwright 浏览器测试（默认端口 3000）
 pnpm run build        # 生产构建（含 PWA Service Worker）
-pnpm run build:lib    # UI 套件构建 + 类型声明
+pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 ```
 
 首次运行浏览器测试前需安装：`pnpm exec playwright install chromium`。
+
+### 作为多端生产包项目模板仓使用
+
+本仓同时是 YYC³ 多端生产包项目模板仓（Web / PWA / Android APK + CI/CD + 全链路提示词闭环）：
+
+- 模板总说明：[`TEMPLATE.md`](TEMPLATE.md)；机器可读清单：[`template.manifest.json`](template.manifest.json)；深度手册：[`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)；
+- 新项目初始化：`node scripts/init-template.mjs --app-name "新应用" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`（或 `pnpm run template:init -- ...`）；
+- 模板体检：`pnpm run template:verify`（CI 已接入，校验版本/品牌/Logo/工作流/安全边界/文档链接）；
+- GitHub 侧可在仓库 Settings 勾选 **Template repository**，通过「Use this template」一键派生。
 
 ### 架构要点
 
@@ -179,10 +188,19 @@ pnpm exec tsc --noEmit           # type check
 pnpm run test                    # Vitest unit tests
 pnpm run test:browser            # Playwright browser tests (port 3000)
 pnpm run build                   # production build (PWA)
-pnpm run build:lib               # reusable UI kit build + type declarations
+pnpm run build:lib               # reusable UI kit build + type declarations (dist-lib/)
 ```
 
 Install the test browser once: `pnpm exec playwright install chromium`.
+
+### Multi-platform production template
+
+This repository doubles as a YYC³ multi-platform production-package template (Web / PWA / Android APK + CI/CD + phase prompt closed loop):
+
+- Template guide: [`TEMPLATE.md`](TEMPLATE.md) · machine-readable manifest: [`template.manifest.json`](template.manifest.json) · detailed manual: [`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)
+- Initialize a new project: `node scripts/init-template.mjs --app-name "NewApp" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`
+- Verify template integrity: `pnpm run template:verify` (wired into CI)
+- On GitHub, enable **Template repository** in Settings to derive new repos via「Use this template」.
 
 ## Architecture / 架构
 
@@ -341,6 +359,12 @@ YYC3-Music-Player-APP/
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community code of conduct |
 | [SECURITY.md](SECURITY.md) | Security policy & reporting |
+| [docs/README.md](docs/README.md) | 文档总索引（记录压缩 / 提示词闭环 / 品牌 / 模板仓 / 设计 / 运维） |
+| [TEMPLATE.md](TEMPLATE.md) | 多端生产包模板仓使用说明（初始化、门禁、多端构建矩阵） |
+| [docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md](docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md) | 项目记录压缩、需求台账与关键不变量 |
+| [docs/YYC3-音乐播放器-全链路提示词闭环/README.md](docs/YYC3-音乐播放器-全链路提示词闭环/README.md) | 全链路阶段提示词闭环（总纲 + 00–08 阶段） |
+| [docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md](docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md) | 全端 Logo（yyc3-icons）引用矩阵与审计证据 |
+| [docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md) | 模板仓初始化、体检、发布与升级手册 |
 | [docs/YYC3-音乐播放器-设计指导/01-套件接入.md](docs/YYC3-音乐播放器-设计指导/01-套件接入.md) | UI kit setup |
 | [docs/YYC3-音乐播放器-设计指导/03-组件规范.md](docs/YYC3-音乐播放器-设计指导/03-组件规范.md) | Component usage |
 | [docs/YYC3-音乐播放器-设计指导/02-设计令牌.md](docs/YYC3-音乐播放器-设计指导/02-设计令牌.md) | Design tokens |

@@ -29,7 +29,7 @@ complexity: intermediate
 | **文档状态** | 生效 |
 | **适用工程** | `yyc3-music-player-app`（**MoYu** 本地优先音乐播放器，2026-12-24 品牌由 AURA 切换） |
 | **上游标规** | 《YYC³ 团队通用-多端适配》v2.1.0 ·《YYC³ 团队通用-安装生产》v1.0.0 |
-| **姊妹文档** | [安装包生产落地手册](YYC3-音乐播放器-安装包生产-落地手册.md) · [设计指导](YYC3-音乐播放器-设计指导/README.md) · [FigmaMake 移除归档](YYC3-音乐播放器-FigmaMake-移除归档.md) |
+| **姊妹文档** | [安装包生产落地手册](YYC3-音乐播放器-安装包生产-落地手册.md) · [设计指导](YYC3-音乐播放器-设计指导/README.md) · [模板仓使用手册](YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md) · [全链路提示词闭环](YYC3-音乐播放器-全链路提示词闭环/README.md) · [FigmaMake 移除归档](YYC3-音乐播放器-FigmaMake-移除归档.md) |
 | **读者** | 本仓开发者、发版管理员、值班运维 |
 
 ---
@@ -63,6 +63,7 @@ node scripts/update-coverage-badge.mjs --check   # 徽章漂移校验（±2% 容
 pnpm exec tsc --noEmit
 pnpm build            # 生产构建（PWA precache）
 pnpm build:lib        # UI 套件库构建 + 类型声明
+pnpm template:verify  # 模板仓体检（版本/品牌/Logo/工作流/安全边界/文档链接）
 pnpm test:browser     # Playwright（默认 3000 端口，MOYU_TEST_URL 覆盖；MOYU_PWA_TEST=1 跑离线门禁）
 ```
 
@@ -97,8 +98,8 @@ APK 发布 = 打 `v*` 标签 → `android-apk.yml` 出 debug+release APK 与版�
 
 | Workflow | 触发 | 内容 |
 | -------- | ---- | ---- |
-| `ci.yml` | push/PR main | tsc · 覆盖率门禁 + 徽章校验 · PWA 构建（含 CNAME 校验）· build:lib · Playwright（Chromium，3000 端口） |
-| `deploy-pages.yml` | push main / 手动 | 质量门禁 → 构建 → CNAME/PWA 产物校验 → GitHub Pages 自动部署 → `https://my-music.yyc3.cn` 健康检查 |
+| `ci.yml` | push/PR main | tsc · 覆盖率门禁 + 徽章校验 · PWA 构建（含 CNAME 校验）· build:lib · `template:verify` · Playwright（Chromium，3000 端口） |
+| `deploy-pages.yml` | push main / 手动 | 质量门禁 → 构建 → manifest 驱动校验 CNAME/PWA/品牌 → GitHub Pages 自动部署 → `https://my-music.yyc3.cn` 健康检查 |
 | `android-apk.yml` | `v*` 标签 / 手动 | cap sync → debug APK →（配置 Secrets 时）签名 release APK → 产物归档 + 版本台账 |
 
 Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /
@@ -117,7 +118,12 @@ Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSW
 
 | 文档 | 用途 |
 | ---- | ---- |
+| `docs/README.md` | 文档总索引 |
 | `docs/YYC3-团队通用-标规文档/` | 团队标规（多端适配 · 安装生产） |
+| `docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md` | 记录压缩、需求台账、关键不变量 |
+| `docs/YYC3-音乐播放器-全链路提示词闭环/` | 01–08 阶段提示词闭环（DoD/证据包/回灌） |
+| `docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md` | `yyc3-icons` 全端引用矩阵与证据 |
+| `docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md` | 模板初始化、体检、发布与升级 |
 | `docs/YYC3-音乐播放器-安装包生产-落地手册.md` | Capacitor 生产线操作规程 |
 | `docs/YYC3-音乐播放器-设计指导/` | UI 套件指导（接入/令牌/组件/视觉） |
 | `docs/YYC3-音乐播放器-FigmaMake-移除归档.md` | 平台目录移除归档 |

@@ -9,7 +9,7 @@
       "@/*": ["src/*"]
     },
     "rootDir": "src",
-    "outDir": "dist",
+    "outDir": "dist-lib",
     "jsx": "react-jsx",
     "module": "esnext",
     "moduleResolution": "bundler",
