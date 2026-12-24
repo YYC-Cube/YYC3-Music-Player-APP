@@ -33,149 +33,21 @@
 
 由 **Develofer2** 开发 · YYC³（YanYuCloudCube™）。版权所有 (c) 2026 Develofer2，基于 MIT 许可证发布（见 [`LICENSE`](LICENSE)）。
 
-### 免费使用
+## 🌍 设计语言 · Design Language
 
-MoYu 完全免费：没有账号、没有付费、没有追踪。你可以自由使用、修改、复制、分享或在它之上构建——就像你自己写的一样。许可证唯一的要求是在源代码副本中保留版权声明。
+**双语全局全维度覆盖 / Bilingual global coverage in all dimensions**
 
-### 核心特性
-
-- **本地优先**：音频以副本形式导入浏览器 IndexedDB，永不上传；离线可用（PWA）。
-- **完整播放引擎**：单曲持久 audio 元素，队列、随机、循环、进度、键盘与 Media Session 控制。
-- **导入与管理**：本地元数据与封面提取、文件夹导入、重复检测、缺失源恢复与重新关联。
-- **播放列表与统计**：收藏、播放列表增删改复制排序、真实收听时长累计、排行与本地日活动。
-- **主题系统**：九套材质驱动预设、对比度校验的自定义主题实时预览、主题 JSON 导入导出。
-- **可视化**：旋转黑胶/CD、Web Audio 频带丝带可视化、沉浸式聆听画布与浮动音频坞。
-- **安全加固**：严格 CSP、导入尺寸与类型白名单、控制/双向字符清洗、备份全量校验。
-- **UI 套件**：Button/Field/Select/Modal/Artwork 等公开原语与 `KitPreview` 交互演示。
-
-### 快速开始
+- 当前语种 / Current language：**中文 / Chinese**（默认显示 / default display）
+- 副语种 / Secondary language：English
+- 可安装 YYC³ 自研语言包 / Installable YYC³ self-developed i18n package：
 
 ```bash
-pnpm install          # 安装依赖
-pnpm run dev          # 启动开发服务器
-pnpm run test         # Vitest 单元测试
-pnpm run test:browser # Playwright 浏览器测试（默认端口 3000）
-pnpm run build        # 生产构建（含 PWA Service Worker）
-pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
+npm i @yyc3/i18n-core
 ```
 
-首次运行浏览器测试前需安装：`pnpm exec playwright install chromium`。
-
-### 作为多端生产包项目模板仓使用
-
-本仓同时是 YYC³ 多端生产包项目模板库（Template Library）：一套源码五端交付 **Web / PWA / Android / iOS / Desktop（Tauri 2）** + CI/CD + 全链路提示词闭环：
-
-- 模板库目录：[`templates/library.json`](templates/library.json)（`pnpm run template:info` 查看五端矩阵/预设/变量）；模板总说明：[`TEMPLATE.md`](TEMPLATE.md)；机器可读清单：[`template.manifest.json`](template.manifest.json)；深度手册：[`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)；模板库矩阵：[`docs/YYC3-音乐播放器-模板库-多端模板矩阵.md`](docs/YYC3-音乐播放器-模板库-多端模板矩阵.md)；iOS/桌面端设计规范：[`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md)；
-- 新项目初始化：`node scripts/init-template.mjs --app-name "新应用" --app-id com.yyc3.newapp --package-name yyc3-newapp --domain new.yyc3.cn [--repository YYC3-NewApp] [--dry-run]`（或 `pnpm run template:init -- ...`，同步改写 Android/iOS/Desktop 标识）；
-- 模板体检：`pnpm run template:verify`（CI 已接入，校验模板库五端 ready、四端版本锚点、品牌/Logo 真实内容与 PNG 魔数、iOS/Desktop 配置与权限、工作流 `lfs: true`、安全边界、全量文档）；
-- **Git LFS**：图标/启动图/gradle wrapper 由 LFS 跟踪，本地构建前执行 `git lfs pull`，CI checkout 已启用 `lfs: true`（否则 PNG 会变成 LFS 指针导致线上图片损坏）；
-- 模板仓库状态：Gitea 主源已启用模板（`template: true`）可直接派生；GitHub 镜像因包含 Git LFS 对象（图标/启动图/gradle wrapper jar 等）不支持设为 Template repository（GitHub 限制：422 `template LFS content is not supported`），请克隆本仓或从 Gitea 主源模板派生后运行初始化脚本。
-
-### 架构要点
-
-| 模块 | 职责 |
-| --- | --- |
-| `src/main.tsx` → `src/App.tsx` | 应用挂载、导航外壳与弹窗编排 |
-| `src/state.tsx` + `src/storage.ts` | 媒体库唯一状态源，IndexedDB 读写 |
-| `src/playback.ts` | 单例播放引擎（队列/随机/循环/分析器/收听统计） |
-| `src/importer.ts` / `src/backup.ts` | 音频导入与版本化备份，均经 `src/security.ts` 校验 |
-| `src/pages/` / `src/components/` | 路由级页面与共享 UI |
-| `src/themes.ts` | 预设映射为 CSS 变量，供 `src/index.css` 使用 |
-| `src/index.ts` | 公开 UI 套件 API（不含播放与私有存储） |
-
-### 安全与隐私
-
-- 生产构建强制严格 CSP：仅同源脚本、无插件、无外部连接、`no-referrer`。
-- 导入音频有大小限制；封面仅接受小型 PNG/JPEG/WebP/GIF/AVIF（拒绝 SVG）。
-- 标签、编辑与备份文本去除控制字符与双向字符并限制长度；备份恢复仅复制已知字段。
-- 音频、元数据与历史记录全部留在本浏览器中，不上传任何数据。
-- 漏洞报告请见 [`SECURITY.md`](SECURITY.md)。
-
-### 存储与平台边界
-
-音乐永不上传：每次导入都会在本浏览器（当前源）中保存一份永久音频副本。存储可能被清除或驱逐（包括隐私浏览模式）；申请持久化存储可降低风险但并非永久备份保证，请保留原始文件。元数据备份不包含音频、封面与文件权限，恢复新曲目需要重新关联。文件引用与文件夹选择器需要浏览器支持；编解码支持因浏览器而异；移动端后台播放取决于浏览器/OS。大文件去重指纹采样首尾 1MB 加文件大小，用于识别疑似重复，并非逐字节一致性证明。
-
-### 多端适配
-
-依据《YYC³ 团队通用-多端适配》标规落地，以 PC Web 为基准端，覆盖 PWA 与移动 H5 响应式版本：
-
-**端矩阵**（对标规第 7 章功能裁剪清单）
-
-| 功能 | PC Web（基准端） | PWA | 移动 H5 |
-| --- | --- | --- | --- |
-| 完整播放引擎 / 导入 / 播放列表 / 统计 | ✅ | ✅ | ✅ |
-| 沉浸式聆听画布 / 音效工作室 | ✅ | ✅ | ✅ |
-| 离线外壳（Service Worker + offline.html） | ❌ | ✅ | ❌ |
-| 安装引导（beforeinstallprompt + standalone 检测） | 桌面手动 | ✅ | ✅ |
-| 底部导航 + 滑出抽屉 | ❌ | ❌ | ✅ |
-| 主题系统（CSS Variables 全端共享） | ✅ | ✅ | ✅ |
-| 桌面客户端（Tauri 2 · macOS/Windows/Linux） | ✅ `desktop:debug/build` | — | — |
-| 小程序 / 跨端 App | 路线图（Taro / RN·Flutter 桥） | — | — |
-
-**响应式断点**（对齐标规 md 边界 768px，内部设更细分档）
-
-| 档位 | 范围 | 布局 |
-| --- | --- | --- |
-| 移动 H5（xs/sm） | ≤ 767px（内部分档 520/420/360/300） | 底部导航、抽屉导航、精简播放坞 |
-| 平板/折叠屏（md） | 768–1023px（内部分档 850/1000） | 收窄图标侧栏 |
-| 桌面小屏（lg） | 1024–1279px（内部 1150 档） | 完整侧栏 + 双列网格 |
-| 桌面大屏（xl） | ≥ 1280px（1600 放大档） | 宽幅页面容器 |
-
-**端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；favicon 引用 `yyc3-icons/favicon` 源，apple-touch 与 PWA 192/512/maskable 使用由 `scripts/generate-brand-icons.py` 派生的 v2 不透明品牌图标（深色画布 + 光环，避免透明白标在浅底不可见）；构建期 `scripts/runtime-public.mjs` 仅将运行期正确 Logo 复制进 `dist`/安装包（全端源库保留于 `public/yyc3-icons/`）。
-
-**多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`MOYU_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
-
-### 安装包（Android APK · Capacitor 模式 B）
-
-依据《YYC³ 团队通用-安装生产》标规落地（落地手册见 [`docs/YYC3-音乐播放器-安装包生产-落地手册.md`](docs/YYC3-音乐播放器-安装包生产-落地手册.md)）：
-
-- **加载模式 B（本地静态打包）**：`vite build` 产物经 `cap sync` 全量打入 APK（`com.yyc3.music`），断网首启可用；上架版本禁止切换远程 URL 模式；
-- **原生桥接层**：`src/native/bridge.ts` 为唯一原生能力入口（业务层零处直接 import Capacitor API），Web/PWA 端自动降级 no-op；Android 返回键映射为路由回退，状态栏图标随明暗主题切换；
-- **SW 换轨**：安装包端跳过 Service Worker 注册，离线主责由本地静态包承担（标规 §6.1 R3）；
-- **版本锚点**：`VERSION_ANCHOR.yaml` 统一管理 web `1.0.0` ↔ Android `1.0.0(10000)` 绑定关系；
-- **签名纪律**：keystore 与 `keystore.properties` 禁止入库（`.gitignore` 已拦截），CI 凭据仅从 GitHub Secrets 读取；
-- **构建**：`pnpm android:debug` / `pnpm android:release`；产物品牌命名 `MoYu-v1.0.0-debug.apk` / `MoYu-v1.0.0-release-unsigned.apk`（`{artifactSlug}-v{version}-{buildType}[-unsigned].apk`），并采用四层自适应图标（legacy/round/adaptive/monochrome）与品牌深色启动图；CI 见 [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)（打 `v*` 标签自动出 debug + release APK 与版本台账，artifact `MoYu-*-apk`）。
-
-### iOS 与桌面端（Capacitor 8 SPM · Tauri 2 模式 B）
-
-- **iOS**：`ios/App/App.xcodeproj`（Capacitor 8.7 + Swift Package Manager，iOS 15.0+，无需 CocoaPods）；`pnpm run ios:debug`（模拟器）与 `pnpm run ios:release`（无签名设备）由 Xcode 26+ 构建；1024 不透明 RGB AppIcon + 2732 深色启动图；CI 见 [`.github/workflows/ios-build.yml`](.github/workflows/ios-build.yml)；详细设计见 [`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md)。
-- **桌面端**：`src-tauri/`（Tauri 2，Rust + 系统 WebView，复用同一份 `dist`；窗口 1280×860 / 最小 960×640；CSP 严格同源 + IPC；capabilities 仅 `core:default`，无 fs/http/shell 网络插件）；`pnpm run desktop:dev` / `desktop:debug` / `desktop:build`；CI 见 [`.github/workflows/desktop-build.yml`](.github/workflows/desktop-build.yml)（macOS/Ubuntu/Windows 矩阵）。
-- **原生桥接**：`src/native/bridge.ts` 探测 Tauri `__TAURI_INTERNALS__` → `desktop`；桌面端不加载 Capacitor 插件、跳过 Service Worker；iOS/Android 走 Capacitor 插件且离线由本地静态包承担。
-
-### Web 部署（GitHub Pages · my-music.yyc3.cn）
-
-- 自定义域名 `my-music.yyc3.cn` 由 `public/CNAME` 声明，随 `vite build` 复制到 `dist/CNAME`（`base: "/"`）；
-- 推送到 GitHub `main` 后由 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) 自动执行：质量门禁（tsc/覆盖率/徽章/build）→ CNAME 与 PWA 产物校验 → `actions/configure-pages` → `actions/upload-pages-artifact` → `actions/deploy-pages` → `https://my-music.yyc3.cn` 线上健康检查；
-- GitHub 仓库 Pages 设置：Source = **GitHub Actions**，Custom domain = `my-music.yyc3.cn`；`ci.yml` 同步校验 `dist/CNAME` 域名。
-
-### 验证
-
-```bash
-pnpm run format
-pnpm exec tsc --noEmit
-pnpm run test
-pnpm run test:browser         # dev：23 passed / 2 skipped（离线 PWA 门禁跳过）
-pnpm run build
-pnpm run build:lib
-# 生产 PWA 全量 25 例：先 PORT=3001 pnpm exec vite preview --host 127.0.0.1 --port 3001 --strictPort
-# MOYU_PWA_TEST=1 MOYU_TEST_URL=http://127.0.0.1:3001 pnpm run test:browser
-```
-
-浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `MOYU_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标（dev + 生产构建 PWA 双轮均已接入 CI）；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
-
-### 社区与贡献
-
-- 欢迎贡献，请先阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-- 请遵守 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)。
-- 安全问题请参照 [`SECURITY.md`](SECURITY.md) 私下报告，请勿公开提 issue。
-
-### 许可证
-
-MIT — 见 [`LICENSE`](LICENSE)。
-
----
-
----
+> @yyc3/i18n-core 是 YYC³（YanYuCloudCube）智能应用链中的国际化基础设施层，为整个生态提供多语言、AI翻译、MCP协议集成能力。它不仅是一个独立的 i18n 框架，更是 YYC³ 生态「五高五标五化五维」核心理念在国际化领域的具体落地。
+>
+> @yyc3/i18n-core is the i18n infrastructure layer of the YYC³ (YanYuCloudCube) intelligent application chain, providing multilingual support, AI translation and MCP protocol integration. It is not only an independent i18n framework, but also a concrete implementation of the YYC³ "Five-High, Five-Standard, Five-Transformation, Five-Dimension" core philosophy in the internationalization domain.
 
 ## English
 
@@ -368,6 +240,10 @@ YYC3-Music-Player-APP/
 ```
 
 ## Documentation / 文档导航
+
+<!-- yyc3:dev-docs -->
+> 📘 开发者文档：[目录索引](./docs/yyc3-music-player-app/README.md) · [架构说明](./docs/yyc3-music-player-app/yyc3-music-player-app-架构说明.md) · [快速开始与构建测试](./docs/yyc3-music-player-app/yyc3-music-player-app-快速开始-构建测试.md) · [发布运维与 FAQ](./docs/yyc3-music-player-app/yyc3-music-player-app-发布运维-FAQ.md) · [文档总索引](./docs/README.md)
+
 
 | Document | Description |
 | --- | --- |

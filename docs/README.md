@@ -80,6 +80,15 @@ complexity: basic
 | v1.0.2 | 2026-12-24 | 新增多端内测交付 v1.0.0 版本产物与实测指南索引 | YYC³ Team |
 | v1.0.3 | 2026-12-24 | 新增 APK 优化演进（R8/资源裁剪/Logo 过滤）报告索引；同步内测指南优化版产物 | YYC³ Team |
 
+
+<!-- yyc3:dev-docs-index -->
+## 开发者文档（统一入口）
+
+- [开发者文档目录索引](./yyc3-music-player-app/README.md)
+- [架构说明](./yyc3-music-player-app/yyc3-music-player-app-架构说明.md)
+- [快速开始与构建测试](./yyc3-music-player-app/yyc3-music-player-app-快速开始-构建测试.md)
+- [发布运维与 FAQ](./yyc3-music-player-app/yyc3-music-player-app-发布运维-FAQ.md)
+
 ---
 
 <p align="center">

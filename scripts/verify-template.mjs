@@ -1295,9 +1295,11 @@ for (const full of allDocs) {
     docIssues.push(`${rel}：文件名不得包含上标 YYC³（应使用 ASCII YYC3）`)
   } else if (
     docName !== "README.md" &&
-    !/^(?:YYC3-|\d{2}-|\d{4}-\d{2}-\d{2}-)/.test(docName)
+    !/^(?:YYC3-|\d{2}-|\d{4}-\d{2}-\d{2}-|yyc3-[a-z0-9-]+-)/.test(docName)
   ) {
-    docIssues.push(`${rel}：文档命名不符合 YYC3- / 序号 / 日期前缀规范`)
+    docIssues.push(
+      `${rel}：文档命名不符合 YYC3- / 序号 / 日期 / 小写项目名前缀规范`,
+    )
   }
   const content = readFileSync(full, "utf8").replace(/\r\n/g, "\n")
   const fm = content.match(/^---\n([\s\S]*?)\n---\n/)
