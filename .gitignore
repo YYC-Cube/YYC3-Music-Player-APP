@@ -43,6 +43,6 @@ android/keystore.properties
 *.apk.sig
 
 # 第三方工具本地状态（Mimosa 扫描 / video2code / video-agent 插件），与项目源码无关
-/.mimosa/
-/.v2c/
-/.video_agent/
+.mimosa/
+.v2c/
+.video_agent/

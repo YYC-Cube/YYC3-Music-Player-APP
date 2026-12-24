@@ -1,6 +1,7 @@
 /** Install and service-worker update state for the production PWA. */
 import { useSyncExternalStore } from "react"
 import { registerSW } from "virtual:pwa-register"
+import { isNativeApp } from "./native/bridge"
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>
@@ -25,15 +26,19 @@ const patch = (next: Partial<PwaState>) => {
   state = { ...state, ...next }
   listeners.forEach((listener) => listener())
 }
-const updateSW = registerSW({
-  immediate: true,
-  onOfflineReady: () => patch({ offlineReady: true }),
-  onNeedRefresh: () => patch({ updateReady: true }),
-  onRegisterError: (error) =>
-    patch({
-      error: error instanceof Error ? error.message : "无法注册离线支持。",
-    }),
-})
+// YYC³ 安装生产标规 §6.1 R3：安装包端离线主责为本地静态打包，Service Worker
+// 仅作 Web 端资源缓存增强 —— Capacitor 环境下跳过注册（自定义 scheme 下可用性受限）。
+const updateSW = isNativeApp()
+  ? undefined
+  : registerSW({
+      immediate: true,
+      onOfflineReady: () => patch({ offlineReady: true }),
+      onNeedRefresh: () => patch({ updateReady: true }),
+      onRegisterError: (error) =>
+        patch({
+          error: error instanceof Error ? error.message : "无法注册离线支持。",
+        }),
+    })
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault()
@@ -62,6 +67,6 @@ export function usePwa() {
         patch({ installed: true, installPrompt: undefined })
       return choice.outcome === "accepted"
     },
-    applyUpdate: () => updateSW(true),
+    applyUpdate: () => updateSW?.(true),
   }
 }

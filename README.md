@@ -15,7 +15,7 @@
 [![CI](https://github.com/YYC-Cube/YYC3-Music-Player-APP/actions/workflows/ci.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-Music-Player-APP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](package.json)
-[![Coverage](https://img.shields.io/badge/coverage-65%25_lines-yellowgreen)](vitest.config.ts)
+[![Coverage](https://img.shields.io/badge/coverage-67%25-green)](vitest.config.ts)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -26,7 +26,7 @@
 [![Code of Conduct](https://img.shields.io/badge/code_of_conduct-required-red)](CODE_OF_CONDUCT.md)
 [![Security Policy](https://img.shields.io/badge/security-policy-blueviolet)](SECURITY.md)
 [![PWA](https://img.shields.io/badge/PWA-ready-5a0fc8?logo=pwa&logoColor=white)](public/)
-[![Coverage](https://img.shields.io/badge/coverage-65%25-green)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
+[![Coverage](https://img.shields.io/badge/coverage-67%25-green)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
 
 
 **AURA** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
@@ -113,6 +113,17 @@ pnpm run build:lib    # UI 套件构建 + 类型声明
 **端侧细节**：`viewport-fit=cover` + `env(safe-area-inset-*)` 四向安全区（刘海屏/Home 条）；底部导航触控目标 ≥ 44px；`<html lang="zh-CN">` 默认简体中文，语言经 `@yyc3/i18n-core/browser` 引擎持久化；品牌图标（192/512/maskable）与 favicon/apple-touch 全端点引用 `yyc3-icons` 资产（言语云 YanYu Cloud logo）。
 
 **多端验证**：`tests/browser/multi-platform.spec.ts` 断言 767/768 档位切换、语言与安全区、品牌端点可达；`tests/browser/offline-pwa.spec.ts`（`AURA_PWA_TEST=1` 门禁）断言生产 manifest（zh-CN + 品牌图标）与离线外壳。
+
+### 安装包（Android APK · Capacitor 模式 B）
+
+依据《YYC³ 团队通用-安装生产》标规落地（落地手册见 [`docs/YYC3-音乐播放器-安装包生产-落地手册.md`](docs/YYC3-音乐播放器-安装包生产-落地手册.md)）：
+
+- **加载模式 B（本地静态打包）**：`vite build` 产物经 `cap sync` 全量打入 APK（`com.yyc3.music`），断网首启可用；上架版本禁止切换远程 URL 模式；
+- **原生桥接层**：`src/native/bridge.ts` 为唯一原生能力入口（业务层零处直接 import Capacitor API），Web/PWA 端自动降级 no-op；Android 返回键映射为路由回退，状态栏图标随明暗主题切换；
+- **SW 换轨**：安装包端跳过 Service Worker 注册，离线主责由本地静态包承担（标规 §6.1 R3）；
+- **版本锚点**：`VERSION_ANCHOR.yaml` 统一管理 web `1.0.0` ↔ Android `1.0.0(10000)` 绑定关系；
+- **签名纪律**：keystore 与 `keystore.properties` 禁止入库（`.gitignore` 已拦截），CI 凭据仅从 GitHub Secrets 读取；
+- **构建**：`pnpm android:debug` / `pnpm android:release`；CI 见 [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)（打 `v*` 标签自动出 debug + release APK 与版本台账）。
 
 ### 验证
 
@@ -259,6 +270,16 @@ Responsive tiers align with the standard's 768px md boundary (with finer interna
 
 Verification: `tests/browser/multi-platform.spec.ts` asserts the 767/768 tier switch, language, safe-area viewport and brand endpoints; `tests/browser/offline-pwa.spec.ts` (gated by `AURA_PWA_TEST=1`) asserts the production manifest (zh-CN + brand icons) and the offline shell.
 
+## Installer builds / 安装包（Android APK）
+
+Implemented per the YYC³ installer-production standard (Capacitor 8, loading mode B — local static packaging):
+
+- The Vite `dist` build ships inside the APK (`com.yyc3.music`) via `cap sync`, so first launch works fully offline; store submissions must stay on mode B.
+- `src/native/bridge.ts` is the single native-capability entry (no direct Capacitor imports in business code) with automatic no-op fallbacks on web/PWA; the Android back button maps to route history and status-bar icons follow the light/dark theme.
+- Service-worker registration is skipped inside the installer — offline duty belongs to the packaged static bundle (standard §6.1 R3).
+- Version binding lives in `VERSION_ANCHOR.yaml` (web `1.0.0` ↔ Android `1.0.0(10000)`); signing credentials never enter the repo (`keystore.properties`/`*.jks` git-ignored, CI reads GitHub Secrets only).
+- Build locally with `pnpm android:debug` / `pnpm android:release`; CI in [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) produces debug + release APKs and a version ledger on `v*` tags. See the handbook（[`docs/YYC3-音乐播放器-安装包生产-落地手册.md`](docs/YYC3-音乐播放器-安装包生产-落地手册.md)）.
+
 ## Verification / 验证
 
 Use the supervised development server, not a second Vite process.
@@ -288,6 +309,7 @@ YYC3-Music-Player-APP/
 │   ├── state.tsx / storage.ts # library state + IndexedDB
 │   ├── playback.ts / audioFx.ts
 │   ├── importer.ts / backup.ts / security.ts
+│   ├── native/bridge.ts       # 原生桥接层（安装生产 §5.5 单一事实源）
 │   ├── pages/                 # route-level views (7)
 │   ├── components/            # shared UI
 │   ├── themes.ts / models.ts
@@ -296,7 +318,8 @@ YYC3-Music-Player-APP/
 ├── tests/                     # Vitest unit tests
 ├── tests/browser/             # Playwright browser tests
 ├── guidelines/                # UI kit usage guides
-├── plans/                     # design plans
+├── android/ + capacitor.config.ts  # Capacitor 安装包壳工程（模式 B）
+├── VERSION_ANCHOR.yaml        # web ↔ 安装包版本锚点
 └── public/                    # PWA assets + banner images
 ```
 

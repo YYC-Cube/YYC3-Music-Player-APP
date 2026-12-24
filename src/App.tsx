@@ -1,5 +1,5 @@
 /** Application shell: navigation, routing between pages, global dialogs and theme application. Copyright (c) 2026 Develofer2. MIT License. */
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   AudioLines,
   Home as HomeIcon,
@@ -44,6 +44,7 @@ import { player } from "./playback"
 import type { Theme, Track } from "./models"
 import { useConnectivity } from "./connectivity"
 import { usePwa } from "./pwa"
+import { initNativeShell, syncNativeChrome } from "./native/bridge"
 const links = [
   { id: "home", name: "首页", icon: HomeIcon },
   { id: "library", name: "你的媒体库", short: "媒体库", icon: LibraryIcon },
@@ -89,7 +90,13 @@ function Shell() {
     if (aura.prefs.offlineIntroDismissed) setOfflineIntro(false)
   }, [aura.prefs.offlineIntroDismissed])
   function navigate(id: string) {
-    location.hash = id
+    // Track the route-history depth so the Android back button can map to
+    // history.back() and only exit at the route root (安装生产标规 §5.7).
+    if (location.hash !== `#${id}`) {
+      routeDepth.current += 1
+      pushingRoute.current = true
+      location.hash = id
+    }
     setPage(id)
     setMobileMenu(false)
     setDrawer(false)
@@ -124,11 +131,24 @@ function Shell() {
       document.removeEventListener("keydown", keyboard, true)
     }
   }, [])
+  const routeDepth = useRef(0),
+    pushingRoute = useRef(false)
   useEffect(() => {
-    const changed = () => setPage(location.hash.slice(1) || "home")
+    const changed = () => {
+      if (pushingRoute.current) pushingRoute.current = false
+      else routeDepth.current = Math.max(0, routeDepth.current - 1)
+      setPage(location.hash.slice(1) || "home")
+    }
     window.addEventListener("hashchange", changed)
     return () => window.removeEventListener("hashchange", changed)
   }, [])
+  useEffect(
+    () =>
+      initNativeShell({
+        canGoBack: () => routeDepth.current > 0,
+      }),
+    [],
+  )
   useEffect(() => {
     const viewport = window.matchMedia("(max-width: 650px)")
     const closeOnDesktop = () => {
@@ -199,6 +219,7 @@ function Shell() {
       "reduced-motion",
       aura.prefs.reducedMotion || activeTheme.motion === "none",
     )
+    syncNativeChrome(activeTheme)
   }, [activeTheme, aura.prefs.reducedMotion])
   if (aura.error)
     return (

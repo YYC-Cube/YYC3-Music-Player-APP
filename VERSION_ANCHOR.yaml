@@ -1,0 +1,15 @@
+# YYC³ 版本锚点 — 前端资源版本与安装包版本强绑定（《YYC³ 团队通用-安装生产》§5.8）
+# 纪律：任何一端发版前先更新本文件；发布时生成完整台账
+# （前端 commit hash / 资源版本 / 原生工程版本 / 构建号 / 签名指纹 / 分发渠道 / 回滚方案）。
+meta:
+  project: yyc3-music-player-app
+  standard: YYC3-团队通用-安装生产@v1.0.0
+  updated: 2026-12-24
+web:
+  version: 1.0.0 # 与 package.json version 保持一致
+android:
+  versionName: 1.0.0 # 与 web.version 一一对应
+  versionCode: 10000 # major*10000 + minor*100 + patch
+  channel: internal # internal | store（GP 渠道禁热更新，见标规 §11）
+ios:
+  status: reserved # Phase 3 接入（安装生产标规 §12 路线图）

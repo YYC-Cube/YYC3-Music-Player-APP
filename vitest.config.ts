@@ -14,6 +14,7 @@ export default defineConfig({
         "src/security.ts",
         "src/statistics.ts",
         "src/themes.ts",
+        "src/native/bridge.ts",
       ],
       thresholds: {
         statements: 63,
