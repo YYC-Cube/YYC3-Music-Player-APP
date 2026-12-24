@@ -436,5 +436,10 @@ describe("Android APK 命名与图标设计升级", () => {
         ),
       ),
     ).toBe(true)
+    const styles = read("android/app/src/main/res/values/styles.xml")
+    expect(styles).toContain("windowSplashScreenBackground")
+    expect(styles).toContain("@color/ic_launcher_background")
+    expect(styles).toContain("postSplashScreenTheme")
+    expect(styles).toContain("@drawable/splash")
   })
 })

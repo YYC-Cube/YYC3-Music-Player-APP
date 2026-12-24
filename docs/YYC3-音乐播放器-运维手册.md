@@ -200,6 +200,14 @@ adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
 再 `am start -W -n com.yyc3.music/.MainActivity`，截图/日志确认首页正常渲染且 0 `FATAL EXCEPTION`；
 测完 `cmd connectivity airplane-mode disable` 并 `adb emu kill`。
 
+系统启动屏：Android 12+ 由 `android/app/src/main/res/values/styles.xml` 的 `windowSplashScreenBackground`
+（`@color/ic_launcher_background` = `#0C1017`）与 `postSplashScreenTheme` 控制，修改后需重建并用
+`adb exec-out screencap -p > /tmp/splash.png` 在启动约 0.5s 抓取核验深色底与 v2 图标。
+
+Release 签名：本地临时验证可将 gitignored `android/keystore.properties` 指向仓库外 keystore，
+构建产出 `MoYu-v1.0.0-release.apk` 并用 `apksigner verify --verbose --print-certs` 校验；验证后删除临时密钥与配置，
+正式发布仅通过 GitHub Secrets 注入（`ANDROID_KEYSTORE_BASE64` 等）。
+
 > `pnpm android:debug` 会经 `cap sync` 生成 gitignored 副本 `android/app/src/main/assets/public/`；
 > 本地提交前可 `rm -rf android/app/src/main/assets/public` 消除 Mimosa 对生成压缩包的误报（APK 不受影响，`pnpm cap:sync` 可再生）。
 
@@ -210,7 +218,9 @@ adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
 pnpm run ios:sync       # vite build → cap sync ios（生成 ios/App/App/public 与 Package.swift）
 pnpm run ios:debug      # 模拟器通用构建 → ios/build/Build/Products/Debug-iphonesimulator/App.app
 pnpm run ios:release    # 设备无签名构建 → ios/build/Build/Products/Release-iphoneos/App.app
-# 如需本机运行模拟器：安装 iOS Simulator Runtime 后 xcrun simctl install booted ...App.app && xcrun simctl launch booted com.yyc3.music
+# 本机已安装 iOS 27.3 Simulator Runtime：xcrun simctl boot "iPhone 18 Pro" && xcrun simctl bootstatus booted -b
+# xcrun simctl install booted ios/build/Build/Products/Debug-iphonesimulator/App.app
+# xcrun simctl launch booted com.yyc3.music && xcrun simctl io booted screenshot /tmp/moyu-ios.png
 
 # 桌面端（Tauri 2 + Rust 1.77+）
 pnpm run desktop:dev    # Vite dev + Tauri 窗口
@@ -235,6 +245,7 @@ pnpm run desktop:build  # 发布 bundle → src-tauri/target/release/bundle/
 | v1.0.1 | 2026-12-24 | 生产闭环收尾：oxfmt 0.84 + format:check 门禁、移除链接导入说明、Android 离线复测与生成副本清理 | YYC³ Team |
 | v1.0.2 | 2026-12-24 | 五端落地：补充 iOS（Capacitor 8 SPM）与桌面端（Tauri 2）构建/测试/CI 运维说明与模板库文档入口 | YYC³ Team |
 | v1.0.3 | 2026-12-24 | MoYu（沫语）更正；APK 品牌命名路径与图标/启动图 v2 更新 | YYC³ Team |
+| v1.0.4 | 2026-12-24 | 回填 iOS 27.3 Simulator Runtime 安装与模拟器运行/截图命令；Android 深色启动主题与签名验证说明 | YYC³ Team |
 
 ---
 

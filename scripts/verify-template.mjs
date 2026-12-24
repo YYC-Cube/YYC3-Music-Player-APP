@@ -693,6 +693,7 @@ const adaptiveV33 = read(
 const adaptiveRoundV33 = read(
   "android/app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml",
 )
+const launchStyles = read("android/app/src/main/res/values/styles.xml")
 check(
   adaptiveV26.includes("@color/ic_launcher_background") &&
     adaptiveV26.includes("@mipmap/ic_launcher_foreground") &&
@@ -704,9 +705,13 @@ check(
     ) &&
     read("android/app/src/main/res/values/ic_launcher_background.xml").includes(
       "#0C1017",
-    ),
-  "Android adaptive icon（v26 foreground + v33 monochrome）与 #0C1017 背景配置完整",
-  "Android adaptive icon XML / monochrome / 背景色配置缺失",
+    ) &&
+    launchStyles.includes("windowSplashScreenBackground") &&
+    launchStyles.includes("@color/ic_launcher_background") &&
+    launchStyles.includes("postSplashScreenTheme") &&
+    launchStyles.includes("@drawable/splash"),
+  "Android adaptive icon（v26 foreground + v33 monochrome）与 #0C1017 深色启动主题配置完整",
+  "Android adaptive icon XML / monochrome / 背景色 / 深色启动主题配置缺失",
 )
 const splashFiles = []
 const collectSplashes = (dir) => {

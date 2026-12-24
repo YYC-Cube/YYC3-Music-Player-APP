@@ -75,7 +75,7 @@ pnpm run ios:release   # xcodebuild device（generic/platform=iOS，CODE_SIGNING
 
 CI：`.github/workflows/ios-build.yml`（`v*` 标签 / 手动触发；macOS runner；checkout `lfs: true`；运行 `template:verify` + 双构建并归档未签名 `.app` 与版本台账）。
 
-说明：本机 Xcode 27.3 已验证模拟器与设备双构建 `BUILD SUCCEEDED`；当前本机未安装 iOS Simulator Runtime，因此未进行模拟器运行截图验收（需真机/模拟器运行环境时安装 Runtime 后执行 `xcrun simctl install/launch`）。
+说明：本机 Xcode 27.3 已验证模拟器与设备双构建 `BUILD SUCCEEDED`；2026-12-24 通过 `xcodebuild -downloadPlatform iOS` 安装 `iOS 27.3 (24C64)` Simulator Runtime（8.99 GB 下载，磁盘镜像 8.3G），在 `iPhone 18 Pro` 模拟器完成 `simctl install/launch` 运行验收：深色启动屏（v2 光环品牌标）、首页 UI、SpringBoard 应用图标均渲染正常，无崩溃。
 
 ## 三、桌面端设计（Tauri 2）
 
@@ -123,12 +123,13 @@ CI：`.github/workflows/desktop-build.yml`（`v*` / 手动；matrix `macos-lates
 
 | 测试层 | 范围 | 执行方式 | 本地证据（2026-12-24） |
 | ---- | ---- | -------- | --------------------- |
-| 模板库静态体检 | 五端配置/版本锚点/图标/SDK/CSP/工作流/文档 | `pnpm run template:verify` | 待本轮扩展后 PASS（见收尾报告） |
+| 模板库静态体检 | 五端配置/版本锚点/图标/SDK/CSP/工作流/文档 | `pnpm run template:verify` | **193/193 PASS**（2026-12-24 含命名/文化/四层图标/深色启动主题） |
 | 单元/契约测试 | 原生桥接（Android/iOS/Desktop 探测与 no-op）、模板库矩阵、iOS/Desktop 配置与图标 | `pnpm run test` | Vitest 覆盖新增用例 |
 | Web 浏览器测试 | UI/离线/PWA/多端适配 | dev + 生产 preview `MOYU_PWA_TEST=1` | 23 passed / 25 passed |
 | iOS 构建测试 | SPM 依赖解析 + 模拟器 Debug + 设备 Release（无签名） | `pnpm run ios:debug` + `ios:release` | `BUILD SUCCEEDED` ×2（Xcode 27.3） |
-| Desktop 构建测试 | Rust/Tauri 编译 + `.app` bundle | `pnpm run desktop:debug` | 见收尾报告 |
-| CI 远端 | workflow 语法/门禁/标签构建 | GitHub Actions | ios-build / desktop-build 手动验证 |
+| iOS 模拟器运行 | iOS 27.3 Simulator Runtime + iPhone 18 Pro 安装/启动/截图 | `xcrun simctl install/launch/io screenshot` | 深色启动屏 + 首页 UI + SpringBoard v2 图标，无崩溃 |
+| Desktop 构建测试 | Rust/Tauri 编译 + `.app` bundle | `pnpm run desktop:debug` | `MoYu.app` 31.88 MiB 构建成功 |
+| CI 远端 | workflow 语法/门禁/标签/手动构建 | GitHub Actions | iOS run `51563280471` success；Desktop run `51563287219` 三平台 success |
 
 ## 五、模板库协同
 
@@ -144,6 +145,7 @@ CI：`.github/workflows/desktop-build.yml`（`v*` / 手动；matrix `macos-lates
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：iOS（Capacitor 8 SPM）与桌面端（Tauri 2）设计、资产、安全、构建与测试规范 | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 回填 iOS 27.3 Simulator Runtime 安装与 iPhone 18 Pro 运行截图验收、iOS/Desktop 远端手动构建 success、模板体检 193/193 | YYC³ Team |
 
 ---
 

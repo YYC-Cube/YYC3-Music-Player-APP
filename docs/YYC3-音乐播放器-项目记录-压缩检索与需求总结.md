@@ -102,9 +102,9 @@ complexity: intermediate
 ## 7. 遗留与边界
 
 - 真机三档机型能力矩阵（Android 10+ / iOS 15+）与系统文件选择器导入/播放需人工验收；
-- iOS 本机已通过 Xcode 27.3 模拟器与无签名设备双构建；本机未安装 iOS Simulator Runtime，未做模拟器界面运行截图验收（真机/模拟器运行环境需安装 Runtime）；
-- 桌面端 Tauri 2 已在本机 macOS 完成 debug bundle 构建与窗口冒烟（截图确认 UI 渲染）；Windows/Linux bundle 由 CI 矩阵验证，macOS 公证 / Windows 代码签名凭据为发布阶段预留；
-- 覆盖率为 67% 区间（stmts 66.37%），持续提升计划见测试阶段提示词；
+- iOS 本机已通过 Xcode 27.3 模拟器与无签名设备双构建；2026-12-24 安装 `iOS 27.3 (24C64)` Simulator Runtime 后在 `iPhone 18 Pro` 完成模拟器运行截图验收（深色启动屏、首页 UI、SpringBoard v2 图标，无崩溃）；`ios-build.yml` 远端手动构建 success；
+- 桌面端 Tauri 2 已在本机 macOS 完成 debug bundle 构建与窗口冒烟（截图确认 UI 渲染）；`desktop-build.yml` 远端 macOS/Ubuntu/Windows 三平台构建 success；macOS 公证 / Windows 代码签名凭据为发布阶段预留；
+- 覆盖率为 67.08% stmts（Branch 55.02% / Lines 68.05%），持续提升计划见测试阶段提示词；
 - Hub 中本项目条目已按 2026-12-24 状态更新（模版库新增 `YYC3-Template-MultiPlatform`），最新状态以本仓文档与远程为准。
 
 ---
@@ -114,6 +114,7 @@ complexity: intermediate
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：基于记录与标规体系压缩检索形成需求总结 | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 回填 iOS 模拟器运行验收、远端 iOS/Desktop 三端构建、沫语/APK/图标 v2 与最新覆盖率 | YYC³ Team |
 
 ---
 

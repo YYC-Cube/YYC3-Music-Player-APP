@@ -54,6 +54,7 @@ complexity: intermediate
 | 应用内导航品牌标（rail/全宽） | `src/components/Navigation.tsx` | `/yyc3-icons/favicon/favicon-48x48.png` | 48（CSS 22/24） | ✅ |
 | Android 原生启动器图标（四层 v2） | `android/app/src/main/res/mipmap-*/ic_launcher.png`（legacy 不透明 RGB）、`ic_launcher_round.png`、`ic_launcher_foreground.png`（adaptive 108dp 安全区）、`ic_launcher_monochrome.png` + `mipmap-anydpi-v26/v33` XML | 由 `ios/Icon-App-1024x1024@1x` 品牌标派生：`#0C1017` 深色画布 + `#78E3FF` 声波光环 + 居中品牌标（沫语“声波之沫”视觉）；背景色 `#0C1017` | 48–192 legacy / 108–432 adaptive | ✅ 规格与真实 PNG 校验通过（不再与源图逐字节相等） |
 | Android 品牌启动图 | `android/app/src/main/res/drawable*/splash.png`（11 个尺寸） | 全部替换默认蓝色 Capacitor 启动图 | 保持原尺寸、不透明 RGB | ✅ 11/11 派生深色启动图 |
+| Android 12+ 系统启动屏主题 | `android/app/src/main/res/values/styles.xml` | `windowSplashScreenBackground=@color/ic_launcher_background`（`#0C1017`）+ `postSplashScreenTheme=@style/AppTheme.NoActionBar` | 与深色启动图一致，避免系统默认浅底 | ✅ 模拟器截图验收通过 |
 | Android 商店图标 | `public/yyc3-icons/android/playstore-icon.png` | 512×512 | 上架素材 | ✅ |
 | 分享/OG 图 | `vite.config.ts` siteConfiguration + `public/thumbnail.png` | `/thumbnail.png` | 1200×630 | ✅ |
 | README 顶图/音乐中图 | `README.md` | `public/yyc3-family.png`（1800×450）、`public/yyc3-dong-music.png`（1804×452） | 原尺寸 | ✅ |
@@ -91,9 +92,9 @@ pnpm run template:verify
 - maskable 必须不透明底 + 安全区（由 `yyc3-icons` 派生，禁止直接拿透明方图充当）；
 - CSP `img-src 'self' blob: data:` 下只允许同源/内联资源，新增图标不得引入外链；
 - 替换图标后必须运行 `pnpm run template:verify` 与 `pnpm build` 复核产物；
-- Android 图标变更时，同步 `public/yyc3-icons/android/` 与 `android/app/src/main/res/mipmap-*/` 两处并验证哈希；
+- Android 图标变更时由 `python3 scripts/generate-brand-icons.py` 从 `yyc3-icons/ios` 1024 源图重派（PWA 图标仍与 `yyc3-icons/android` 源图一致，Android v2 派生图标不要求与源图逐字节相等）；
 - iOS 图标必须保持 1024×1024 不透明 RGB（App Store 不允许 alpha），启动图 2732×2732；桌面图标由 1024 源图经 `pnpm exec tauri icon ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --output src-tauri/icons` 重生；
-- Android 图标为四层派生（legacy 不透明 RGB / round RGBA / adaptive foreground 安全区 RGBA / monochrome RGBA）+ 11 张深色启动图，统一由 `python3 scripts/generate-brand-icons.py` 从 `yyc3-icons/ios` 1024 源图生成；修改源图后须重生 Android/iOS/Desktop 三端资产并跑 `pnpm run template:verify`。
+- Android 图标为四层派生（legacy 不透明 RGB / round RGBA / adaptive foreground 安全区 RGBA / monochrome RGBA）+ 11 张深色启动图 + `values/styles.xml` 深色系统启动主题，统一由 `python3 scripts/generate-brand-icons.py` 从 `yyc3-icons/ios` 1024 源图生成；修改源图后须重生 Android/iOS/Desktop 三端资产并跑 `pnpm run template:verify`。
 
 ---
 
@@ -104,6 +105,7 @@ pnpm run template:verify
 | v1.0.0 | 2026-12-24 | 初版：全端 Logo 引用矩阵校准与审计证据 | YYC³ Team |
 | v1.0.1 | 2026-12-24 | 补齐 iOS AppIcon/启动图与桌面端 `src-tauri/icons` 引用矩阵 | YYC³ Team |
 | v1.0.2 | 2026-12-24 | 图标设计 v2 升级：Android 四层图标 + 11 张启动图 + iOS/Desktop 声波光环视觉；证据与重生命令更新 | YYC³ Team |
+| v1.0.3 | 2026-12-24 | 补充 Android 12+ 系统启动屏深色主题（`windowSplashScreenBackground`）与模拟器验收；修正 Android 派生图标哈希纪律 | YYC³ Team |
 
 ---
 
