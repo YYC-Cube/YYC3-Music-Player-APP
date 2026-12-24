@@ -60,7 +60,7 @@ complexity: intermediate
 
 | 项 | 值 |
 | -- | -- |
-| 产品品牌 | **MoYu**（展示层）；标识符 ASCII `YYC3` |
+| 产品品牌 | **MoYu（沫语）**（展示层）；标识符 ASCII `YYC3` |
 | 包名 / 应用 ID | `yyc3-music-player-app` / `com.yyc3.music` |
 | 版本锚点 | `VERSION_ANCHOR.yaml`：web `1.0.0` ↔ Android `1.0.0(10000)` |
 | 自定义域名 | `my-music.yyc3.cn`（`public/CNAME` → `dist/CNAME` → 站点 `/CNAME`） |

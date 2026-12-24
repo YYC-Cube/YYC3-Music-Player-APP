@@ -50,7 +50,7 @@
       "status": "ready",
       "build": "pnpm run android:debug",
       "release": "pnpm run android:release",
-      "output": "android/app/build/outputs/apk/debug/app-debug.apk",
+      "output": "android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk",
       "workflow": ".github/workflows/android-apk.yml",
       "minSdk": 24,
       "targetSdk": 36

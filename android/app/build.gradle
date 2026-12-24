@@ -8,6 +8,10 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
+// YYC³ 全端命名规范：APK 产物以产品品牌命名：
+// {artifactSlug}-v{versionName}-{buildType}[-unsigned].apk（如 MoYu-v1.0.0-debug.apk）
+def artifactSlug = "MoYu"
+
 android {
     namespace = "com.yyc3.music"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -41,6 +45,12 @@ android {
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
+        }
+    }
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def unsignedSuffix = (variant.buildType.name == "release" && !keystorePropertiesFile.exists()) ? "-unsigned" : ""
+            output.outputFileName = "${artifactSlug}-v${variant.versionName}-${variant.buildType.name}${unsignedSuffix}.apk"
         }
     }
 }

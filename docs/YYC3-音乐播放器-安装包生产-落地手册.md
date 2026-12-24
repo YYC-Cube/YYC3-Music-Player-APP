@@ -88,7 +88,7 @@ pnpm cap:sync
 
 # 打 Debug APK（内部联调）
 pnpm android:debug
-# 产物：android/app/build/outputs/apk/debug/app-debug.apk
+# 产物：android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk（品牌命名：{artifactSlug}-v{version}-{buildType}[-unsigned].apk）
 
 # 打 Release APK（需 keystore.properties，见 §4；缺失时出 unsigned 包，仅限本地验证）
 pnpm android:release
@@ -151,6 +151,8 @@ keyPassword=***
 - [x] 模拟器运行时验证通过（2026-12-24，Pixel 7 / API 36 arm64）：安装启动零崩溃、中文界面全量渲染、返回键路由回退与根节点退出均正确、三个原生插件调用打穿原生侧（App/SplashScreen/StatusBar，logcat 实证）
 - [x] iOS 构建验证通过（2026-12-24，Xcode 27.3）：Capacitor 8 SPM 模拟器 Debug 与无签名设备 Release 双 `BUILD SUCCEEDED`；AppIcon 1024 不透明 RGB、Splash 2732、Info.plist 品牌/版本/zh_CN 核验
 - [x] 桌面端构建/冒烟通过（2026-12-24，Tauri 2.13.1）：`desktop:debug` 产出 `MoYu.app` 31.89 MiB，启动渲染桌面 UI 截图通过；CSP/capability/无网络插件核验
+- [x] APK 品牌命名升级（2026-12-24）：debug `MoYu-v1.0.0-debug.apk`（11M）/ release 无签名 `MoYu-v1.0.0-release-unsigned.apk`（10M）；Gradle `artifactSlug` + CI artifact `MoYu-*-apk` 一致
+- [x] 图标设计 v2（2026-12-24，MoYu（沫语））：Android 四层图标（legacy/round/adaptive foreground/monochrome）+ 11 张深色启动图（替换默认蓝色模板图）；iOS/Desktop 图标同步声波光环视觉
 - [ ] §6.1 能力矩阵真机逐项验证（Android 10+ / iOS 15+ ≥ 3 档机型）→ Phase 2
 - [ ] 断网首启核心功能真机验证 → Phase 2（构建产物断网加载已具备，见 CI）
 
@@ -160,6 +162,7 @@ keyPassword=***
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：Phase 1 落地映射（Capacitor 8 模式 B、桥接层、SW 换轨、版本锚点、CI、签名纪律） | YYC³ Team |
 | v1.0.1 | 2026-12-24 | iOS（Capacitor 8 SPM）与桌面端（Tauri 2）落地状态、验收勾选与证据回填 | YYC³ Team |
+| v1.0.2 | 2026-12-24 | MoYu（沫语）更正；APK 品牌命名与图标设计 v2（Android 四层图标/启动图）回填 | YYC³ Team |
 
 ---
 

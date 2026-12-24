@@ -49,6 +49,7 @@ complexity: basic
 | [全维度扫描覆盖报告](./reports/2026-12-24-全维度扫描覆盖报告.md) | 9 维度扫描覆盖：仓库/密钥/品牌/Logo/文档/运行时/CI/依赖/Mimosa/线上证据与整改 |
 | [生产闭环收尾报告](./reports/2026-12-24-生产闭环收尾报告.md) | 5 项残余边界关闭：链接导入/CSP、Android 模拟器复测、oxfmt 0.84、GitHub Template、Mimosa 清洁重扫 |
 | [多端生产落地报告（iOS / 桌面端 / 模板库）](./reports/2026-12-24-多端生产落地-iOS与桌面端及模板库报告.md) | Capacitor 8 SPM iOS + Tauri 2 Desktop 落地、构建实测、模板库三层完成度 |
+| [MoYu（沫语）品牌修正与 APK/图标升级报告](./reports/2026-12-24-MoYu沫语品牌修正-APK命名与图标升级报告.md) | 墨语→沫语全仓更正、APK 品牌命名、Android 四层图标/11 启动图与全端图标 v2 |
 | [历史会话日志](./logs/2026-12-18-yyc3-music-player-app-试点审查-会话日志.md) | 2026-12-18 试点审查全记录 |
 | [历史审核报告](./reports/2026-12-18-yyc3-music-player-app-国际化与品牌化闭环审核报告.md) | 品牌化/中文化/i18n 闭环审核 |
 | [历史试点总结](./reports/2026-12-18-yyc3-music-player-app-试点总结报告与建议.md) | 试点总结与改进建议 |
@@ -73,6 +74,7 @@ complexity: basic
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：文档总索引建立 | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 新增 MoYu（沫语）品牌修正、APK 命名与图标升级报告索引 | YYC³ Team |
 
 ---
 

@@ -22,7 +22,10 @@ type Manifest = {
   brand: { name: string; packageName: string; appId: string; domain: string }
   templateLibrary: string
   cultureKit: string
-  targets: Record<string, { status: string; workflow?: string }>
+  targets: Record<
+    string,
+    { status: string; workflow?: string; output?: string }
+  >
   docs: Record<string, string>
   scripts: Record<string, unknown>
 }
@@ -115,6 +118,7 @@ describe("命名规范与文化包", () => {
     coreMechanisms: Record<string, string[]>
     product: {
       brand: string
+      brandEtymology: string
       tagline: string
       engineeringNamespace: string
     }
@@ -142,10 +146,13 @@ describe("命名规范与文化包", () => {
       expect(culture.coreMechanisms[key]).toHaveLength(5)
     }
     expect(culture.product.brand).toBe(manifest.brand.name)
+    expect(culture.product.brandEtymology).toContain("沫语")
+    expect(culture.product.brandEtymology).not.toContain("墨语")
     expect(culture.product.engineeringNamespace).toBe("yyc3")
     expect(culture.product.tagline).toBeTruthy()
     for (const rel of Object.values(culture.docs)) {
       expect(existsSync(resolve(root, rel)), rel).toBe(true)
+      expect(read(rel)).not.toContain("墨语")
     }
   })
 
@@ -360,5 +367,74 @@ describe("iOS / Desktop 工作流与模板门禁", () => {
     expect(desktop).toContain("macos-latest")
     expect(desktop).toContain("ubuntu-22.04")
     expect(desktop).toContain("windows-latest")
+  })
+})
+
+describe("Android APK 命名与图标设计升级", () => {
+  const gradle = read("android/app/build.gradle")
+  const slug = gradle.match(/def artifactSlug = "([^"]+)"/)?.[1] ?? ""
+
+  it("APK 产物按 {artifactSlug}-v{version}-{buildType}[-unsigned].apk 命名", () => {
+    expect(slug).toMatch(/^[A-Za-z0-9._-]+$/)
+    expect(gradle).toContain("applicationVariants.all")
+    expect(gradle).toContain(
+      "${artifactSlug}-v${variant.versionName}-${variant.buildType.name}${unsignedSuffix}.apk",
+    )
+    expect(gradle).toContain("-unsigned")
+    expect(manifest.targets.android?.output).toBe(
+      `android/app/build/outputs/apk/debug/${slug}-v${pkg.version}-debug.apk`,
+    )
+    const workflow = read(".github/workflows/android-apk.yml")
+    expect(workflow).toContain("MoYu-debug-apk")
+    expect(workflow).toContain("MoYu-release-apk")
+  })
+
+  it("Android 四层图标（legacy / round / adaptive foreground / monochrome）规格正确", () => {
+    const legacy: Record<string, number> = {
+      mdpi: 48,
+      hdpi: 72,
+      xhdpi: 96,
+      xxhdpi: 144,
+      xxxhdpi: 192,
+    }
+    const adaptive: Record<string, number> = {
+      mdpi: 108,
+      hdpi: 162,
+      xhdpi: 216,
+      xxhdpi: 324,
+      xxxhdpi: 432,
+    }
+    for (const density of Object.keys(legacy)) {
+      const base = `android/app/src/main/res/mipmap-${density}`
+      const icon = pngInfo(`${base}/ic_launcher.png`)
+      expect(icon.width, `${density} legacy`).toBe(legacy[density])
+      expect(icon.colorType).toBe(2)
+      const round = pngInfo(`${base}/ic_launcher_round.png`)
+      expect(round.width).toBe(legacy[density])
+      expect(round.colorType).toBe(6)
+      const foreground = pngInfo(`${base}/ic_launcher_foreground.png`)
+      expect(foreground.width).toBe(adaptive[density])
+      expect(foreground.height).toBe(adaptive[density])
+      expect(foreground.colorType).toBe(6)
+      const mono = pngInfo(`${base}/ic_launcher_monochrome.png`)
+      expect(mono.width).toBe(adaptive[density])
+      expect(mono.colorType).toBe(6)
+    }
+    expect(
+      read("android/app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml"),
+    ).toContain(
+      '<monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>',
+    )
+    expect(
+      read("android/app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml"),
+    ).toContain("ic_launcher_monochrome")
+    expect(
+      existsSync(
+        resolve(
+          root,
+          "android/app/src/main/res/drawable-port-xxhdpi/splash.png",
+        ),
+      ),
+    ).toBe(true)
   })
 })

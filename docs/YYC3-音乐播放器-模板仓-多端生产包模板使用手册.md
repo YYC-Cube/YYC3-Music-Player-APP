@@ -101,7 +101,7 @@ node scripts/init-template.mjs \
 
 | 参数 | 必填 | 校验规则 | 改写位置 |
 | ---- | ---- | -------- | -------- |
-| `--app-name` | 是 | ≤ 40 字符；不含控制字符、引号、反斜杠、`< > &` | `capacitor.config.ts`、`strings.xml`、`vite.config.ts`、`README.md`、`src/**/*.{ts,tsx,css}` 中独立 `MoYu` 字样、iOS `Info.plist`（`CFBundleDisplayName`）、`src-tauri/tauri.conf.json`（`productName`/窗口标题/描述）、`template.manifest.json` |
+| `--app-name` | 是 | ≤ 40 字符；不含控制字符、引号、反斜杠、`< > &` | `capacitor.config.ts`、`strings.xml`、`vite.config.ts`、`README.md`、`src/**/*.{ts,tsx,css}` 中独立 `MoYu` 字样、iOS `Info.plist`（`CFBundleDisplayName`）、`src-tauri/tauri.conf.json`（`productName`/窗口标题/描述）、Android APK `artifactSlug`（独立词替换 + ASCII 回退）、`template.manifest.json` |
 | `--app-id` | 是 | 小写反向域名（如 `com.yyc3.nebula`） | `capacitor.config.ts`、`android/app/build.gradle`、`strings.xml`、`MainActivity.java` 包声明与目录迁移、iOS `project.pbxproj`（`PRODUCT_BUNDLE_IDENTIFIER`）、`src-tauri/tauri.conf.json`（`identifier`）、`VERSION_ANCHOR.yaml`（android/ios/desktop）、`README.md`、`template.manifest.json` |
 | `--package-name` | 是 | `yyc3-` 前缀 kebab-case 包名（如 `yyc3-nebula`） | `package.json` 的 `name`、`VERSION_ANCHOR.yaml` 的 `project`、`src-tauri/Cargo.toml`（crate 包名派生前缀）、`template.manifest.json` |
 | `--domain` | 是 | 合法域名（转小写） | `public/CNAME`、`.github/workflows/ci.yml`、`.github/workflows/deploy-pages.yml`、`README.md`、`template.manifest.json` |
@@ -156,8 +156,8 @@ pnpm run build:lib
 | Web/PWA | `pnpm run build` | `dist/`；校验 `dist/CNAME`、`dist/manifest.webmanifest` 图标、`dist/index.html` favicon/品牌 |
 | 库模式 | `pnpm run build:lib` | `dist-lib/` + 类型声明 |
 | Android 同步 | `pnpm cap:sync` | `vite build` + `cap sync android`（模式 B 静态资源打入） |
-| Android Debug | `pnpm android:debug` | `android/app/build/outputs/apk/debug/app-debug.apk` |
-| Android Release | `pnpm android:release` | 签名凭据就绪时产出签名包；否则 unsigned 并如实标注 |
+| Android Debug | `pnpm android:debug` | `android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk`（`{artifactSlug}-v{version}-{buildType}[-unsigned].apk`） |
+| Android Release | `pnpm android:release` | 无签名时 `MoYu-v1.0.0-release-unsigned.apk`；签名后 `MoYu-v1.0.0-release.apk` |
 | iOS 同步/Debug/Release | `pnpm run ios:sync` / `ios:debug` / `ios:release` | `ios/build/Build/Products/{Debug-iphonesimulator,Release-iphoneos}/App.app`（SPM，无 CocoaPods；Xcode 26+ 必需） |
 | Desktop Debug | `pnpm run desktop:debug` | `src-tauri/target/debug/bundle/macos/MoYu.app`（Tauri 2；冒烟构建） |
 | Desktop Build | `pnpm run desktop:build` | `src-tauri/target/release/bundle/`（macOS/Linux/Windows bundle） |
@@ -234,6 +234,7 @@ iOS 基线：macOS + Xcode 26+（本机 Xcode 27.3 实测）；SPM 依赖 `capac
 | v1.0.0 | 2026-12-24 | 初版：模板仓多端生产包模板使用手册（初始化、体检、发布、收尾、升级） | YYC³ Team |
 | v1.0.1 | 2026-12-24 | 生产闭环：oxfmt 0.84 配置/format:check 门禁、FAQ 与自检命令更新 | YYC³ Team |
 | v1.0.2 | 2026-12-24 | 五端全 ready：iOS（Capacitor 8 SPM）与桌面端（Tauri 2）落地、模板库目录/预设/变量与门禁更新 | YYC³ Team |
+| v1.0.3 | 2026-12-24 | MoYu（沫语）更正；APK 品牌命名（`artifactSlug`）与图标设计 v2 规范、init 同步与模板门禁更新 | YYC³ Team |
 
 ---
 

@@ -87,6 +87,7 @@ const requiredPaths = [
   "templates/library.json",
   "templates/culture.json",
   "scripts/template-info.mjs",
+  "scripts/generate-brand-icons.py",
   "scripts/init-template.mjs",
   "scripts/verify-template.mjs",
   "scripts/update-coverage-badge.mjs",
@@ -623,23 +624,133 @@ if (
     "pwa-512.png 与 yyc3-icons/android 512 源图哈希一致",
   )
 }
-for (const density of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) {
-  const resIcon = `android/app/src/main/res/mipmap-${density}/ic_launcher.png`
-  const sourceIcon = `public/yyc3-icons/android/mipmap-${density}/ic_launcher.png`
-  if (exists(resIcon) && exists(sourceIcon)) {
-    check(
-      sha256(resIcon) === sha256(sourceIcon),
-      `Android ${density} ic_launcher 与 yyc3-icons 源图一致`,
-    )
-  } else {
-    fail(`Android ${density} 图标或 yyc3-icons 源图缺失`)
-  }
+const androidLegacySizes = {
+  mdpi: 48,
+  hdpi: 72,
+  xhdpi: 96,
+  xxhdpi: 144,
+  xxxhdpi: 192,
+}
+const androidAdaptiveSizes = {
+  mdpi: 108,
+  hdpi: 162,
+  xhdpi: 216,
+  xxhdpi: 324,
+  xxxhdpi: 432,
+}
+for (const density of Object.keys(androidLegacySizes)) {
+  const base = `android/app/src/main/res/mipmap-${density}`
+  const legacySize = androidLegacySizes[density]
+  const adaptiveSize = androidAdaptiveSizes[density]
+  const legacyIcon = pngInfo(`${base}/ic_launcher.png`)
+  const roundIcon = pngInfo(`${base}/ic_launcher_round.png`)
+  const foregroundIcon = pngInfo(`${base}/ic_launcher_foreground.png`)
+  const monochromeIcon = pngInfo(`${base}/ic_launcher_monochrome.png`)
+  const issues = []
+  if (
+    !legacyIcon.isPng ||
+    legacyIcon.isLfsPointer ||
+    legacyIcon.width !== legacySize ||
+    legacyIcon.height !== legacySize ||
+    legacyIcon.colorType !== 2
+  )
+    issues.push("legacy 图标应为不透明 RGB 正方形")
+  if (
+    !roundIcon.isPng ||
+    roundIcon.isLfsPointer ||
+    roundIcon.width !== legacySize ||
+    roundIcon.colorType !== 6
+  )
+    issues.push("round 图标应为 RGBA 圆形")
+  if (
+    !foregroundIcon.isPng ||
+    foregroundIcon.isLfsPointer ||
+    foregroundIcon.width !== adaptiveSize ||
+    foregroundIcon.height !== adaptiveSize ||
+    foregroundIcon.colorType !== 6
+  )
+    issues.push(`adaptive foreground 应为 ${adaptiveSize}px RGBA（安全区）`)
+  if (
+    !monochromeIcon.isPng ||
+    monochromeIcon.isLfsPointer ||
+    monochromeIcon.width !== adaptiveSize ||
+    monochromeIcon.height !== adaptiveSize ||
+    monochromeIcon.colorType !== 6
+  )
+    issues.push(`monochrome 应为 ${adaptiveSize}px RGBA`)
   check(
-    exists(`android/app/src/main/res/mipmap-${density}/ic_launcher_round.png`),
-    `Android ${density} ic_launcher_round.png 存在`,
-    `Android ${density} ic_launcher_round.png 缺失`,
+    issues.length === 0,
+    `Android ${density} 品牌图标四层就绪（legacy ${legacySize}px / round / adaptive ${adaptiveSize}px / monochrome）`,
+    `Android ${density} 图标规格异常：${issues.join("；")}`,
   )
 }
+const adaptiveV26 = read(
+  "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+)
+const adaptiveV33 = read(
+  "android/app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml",
+)
+const adaptiveRoundV33 = read(
+  "android/app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml",
+)
+check(
+  adaptiveV26.includes("@color/ic_launcher_background") &&
+    adaptiveV26.includes("@mipmap/ic_launcher_foreground") &&
+    adaptiveV33.includes(
+      '<monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>',
+    ) &&
+    adaptiveRoundV33.includes(
+      '<monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>',
+    ) &&
+    read("android/app/src/main/res/values/ic_launcher_background.xml").includes(
+      "#0C1017",
+    ),
+  "Android adaptive icon（v26 foreground + v33 monochrome）与 #0C1017 背景配置完整",
+  "Android adaptive icon XML / monochrome / 背景色配置缺失",
+)
+const splashFiles = []
+const collectSplashes = (dir) => {
+  if (!existsSync(dir)) return
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) collectSplashes(full)
+    else if (entry === "splash.png") splashFiles.push(relative(root, full))
+  }
+}
+collectSplashes(join(root, "android/app/src/main/res"))
+const splashIssues = splashFiles
+  .map((rel) => ({ rel, info: pngInfo(rel) }))
+  .filter(
+    ({ info }) =>
+      !info.isPng || info.isLfsPointer || info.colorType !== 2 || !info.width,
+  )
+  .map(({ rel }) => rel)
+check(
+  splashFiles.length >= 11 && splashIssues.length === 0,
+  `Android 品牌启动图全部就绪（${splashFiles.length} 个不透明 PNG，替换默认模板图）`,
+  `Android splash 异常：数量=${splashFiles.length} 异常=${splashIssues.join("、")}`,
+)
+const gradleSlug = gradle.match(/def artifactSlug = "([^"]+)"/)?.[1] ?? ""
+check(
+  /^[A-Za-z0-9._-]+$/.test(gradleSlug) &&
+    gradle.includes("applicationVariants.all") &&
+    gradle.includes(
+      "${artifactSlug}-v${variant.versionName}-${variant.buildType.name}${unsignedSuffix}.apk",
+    ) &&
+    gradle.includes("-unsigned") &&
+    manifest?.targets?.android?.output ===
+      `android/app/build/outputs/apk/debug/${gradleSlug}-v${pkgVersion}-debug.apk` &&
+    JSON.parse(read("templates/library.json")).platforms?.android?.artifact ===
+      "android/app/build/outputs/apk/debug/{artifactSlug}-v{versionName}-debug.apk",
+  `Android APK 品牌命名：${gradleSlug}-v${pkgVersion}-{debug|release}[-unsigned].apk（与 manifest/library 一致）`,
+  `Android APK 命名配置不一致：slug=${gradleSlug || "?"} output=${manifest?.targets?.android?.output || "?"}`,
+)
+check(
+  read(".github/workflows/android-apk.yml").includes("MoYu-debug-apk") &&
+    read(".github/workflows/android-apk.yml").includes("MoYu-release-apk"),
+  "android-apk.yml artifact 命名与产品品牌一致（MoYu-debug-apk / MoYu-release-apk）",
+  "android-apk.yml artifact 名称未同步品牌命名",
+)
 
 // ── 5. 部署与工作流关键门禁 ──────────────────────────────────────────────
 const ci = read(".github/workflows/ci.yml")
@@ -869,6 +980,15 @@ check(
     Boolean(culture?.product?.tagline),
   `文化包产品品牌/口号与 manifest 品牌一致（${appName} / yyc3）`,
   "文化包 product 字段与 manifest 品牌或工程命名空间不一致",
+)
+check(
+  (appName !== "MoYu" ||
+    String(culture?.product?.brandEtymology ?? "").includes("沫语")) &&
+    !String(culture?.product?.brandEtymology ?? "").includes("墨语") &&
+    !read("docs/YYC3-音乐播放器-全端命名指导规范.md").includes("墨语") &&
+    !read("docs/YYC3-音乐播放器-YYC3文化带入规划.md").includes("墨语"),
+  "品牌中文名统一为“MoYu（沫语）”（文化包/命名规范/文化规划无“墨语”残留）",
+  "品牌中文名仍残留“墨语”或未统一为“MoYu（沫语）”",
 )
 check(
   culture?.docs?.namingGuide === manifest?.docs?.namingGuide &&

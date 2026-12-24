@@ -195,6 +195,13 @@ const currentVersion = (() => {
     return "1.0.0"
   }
 })()
+// APK 产物命名前缀：ASCII 品牌名合法则直用，否则回退 packageName 去 yyc3- 前缀
+const artifactSlug = (() => {
+  const ascii =
+    /^[\x20-\x7E]+$/.test(appName) &&
+    appName.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "")
+  return ascii || packageName.replace(/^yyc3-/, "") || "app"
+})()
 
 /** @type {{rel:string,label:string,before:string,after:string}[]} */
 const edits = []
@@ -238,8 +245,15 @@ collect(
 // 3) Android 工程
 collect(
   "android/app/build.gradle",
-  "android/app/build.gradle 更新 namespace/applicationId",
-  (text) => text.split(oldBrand.appId).join(appId),
+  "android/app/build.gradle 更新 namespace/applicationId/APK 产物前缀",
+  (text) => {
+    let next = text.split(oldBrand.appId).join(appId)
+    next = next.replace(
+      /^(\s*def artifactSlug = ")[^"]*(")/m,
+      (_m, a, b) => `${a}${artifactSlug}${b}`,
+    )
+    return next
+  },
 )
 collect(
   "android/app/src/main/res/values/strings.xml",
@@ -366,6 +380,9 @@ collect(
       repository: repository || oldBrand.repository,
     }
     if (next.deployment?.web) next.deployment.web.domain = domain
+    if (next.targets?.android) {
+      next.targets.android.output = `android/app/build/outputs/apk/debug/${artifactSlug}-v${currentVersion}-debug.apk`
+    }
     next.initialized = {
       fromTemplate: `${next.templateId ?? "yyc3-multiplatform-production-template"}@${next.templateVersion ?? "1.0.0"}`,
       at: today,
@@ -373,6 +390,16 @@ collect(
     return `${JSON.stringify(next, null, 2)}\n`
   },
 )
+collect("templates/culture.json", "culture.json 更新产品品牌/释义", (text) => {
+  const next = JSON.parse(text)
+  if (next.product) {
+    next.product.brand = appName
+    if (appName !== oldBrand.name) {
+      next.product.brandEtymology = `${appName}：由 YYC³ 多端生产包模板库派生（请替换为新品牌释义）`
+    }
+  }
+  return `${JSON.stringify(next, null, 2)}\n`
+})
 
 // 6) 部署域名
 collect("public/CNAME", "public/CNAME 更新自定义域名", () => `${domain}\n`)

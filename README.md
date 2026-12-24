@@ -1,4 +1,4 @@
-# MoYu — YYC3-Music-Player-APP
+# MoYu（沫语）— YYC3-Music-Player-APP
 
 ![YYC³ Family Banner](public/yyc3-family.png)
 
@@ -29,7 +29,7 @@
 [![Coverage](https://img.shields.io/badge/coverage-68%25-green)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
 
 
-**MoYu** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
+**MoYu（沫语）** — 一个免费、本地优先的音乐播放器，同时是一套可复用的 React UI 组件套件。
 
 由 **Develofer2** 开发 · YYC³（YanYuCloudCube™）。版权所有 (c) 2026 Develofer2，基于 MIT 许可证发布（见 [`LICENSE`](LICENSE)）。
 
@@ -134,7 +134,7 @@ pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 - **SW 换轨**：安装包端跳过 Service Worker 注册，离线主责由本地静态包承担（标规 §6.1 R3）；
 - **版本锚点**：`VERSION_ANCHOR.yaml` 统一管理 web `1.0.0` ↔ Android `1.0.0(10000)` 绑定关系；
 - **签名纪律**：keystore 与 `keystore.properties` 禁止入库（`.gitignore` 已拦截），CI 凭据仅从 GitHub Secrets 读取；
-- **构建**：`pnpm android:debug` / `pnpm android:release`；CI 见 [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)（打 `v*` 标签自动出 debug + release APK 与版本台账）。
+- **构建**：`pnpm android:debug` / `pnpm android:release`；产物品牌命名 `MoYu-v1.0.0-debug.apk` / `MoYu-v1.0.0-release-unsigned.apk`（`{artifactSlug}-v{version}-{buildType}[-unsigned].apk`），并采用四层自适应图标（legacy/round/adaptive/monochrome）与品牌深色启动图；CI 见 [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)（打 `v*` 标签自动出 debug + release APK 与版本台账，artifact `MoYu-*-apk`）。
 
 ### iOS 与桌面端（Capacitor 8 SPM · Tauri 2 模式 B）
 

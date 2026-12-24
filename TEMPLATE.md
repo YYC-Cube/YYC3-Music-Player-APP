@@ -22,7 +22,7 @@ complexity: intermediate
 > _万象归元于云枢 | 深栈智启新纪元_
 > **_All things converge in cloud pivot; Deep stacks ignite a new era of intelligence_**
 
-本仓既是 **MoYu 本地音乐播放器** 的生产仓库，也是 YYC³ 的 **多端生产包项目模板库（Template Library）**：
+本仓既是 **MoYu（沫语）本地音乐播放器** 的生产仓库，也是 YYC³ 的 **多端生产包项目模板库（Template Library）**：
 从同一套 React + Vite 源码一次产出 **Web / PWA / Android APK / iOS App / Desktop（macOS/Windows/Linux）**，
 并内置模板库目录、质量门禁、GitHub Pages 自动部署、全端标签发布、全链路阶段提示词闭环与模板体检脚本。
 
@@ -77,10 +77,11 @@ node scripts/init-template.mjs \
 `init-template.mjs` 会参数化改写：
 
 - 包名与描述：`package.json`、`VERSION_ANCHOR.yaml`、`template.manifest.json`；
-- 应用名与包标识：`capacitor.config.ts`、`android/app/build.gradle`、`android/app/src/main/res/values/strings.xml`、
+- 应用名与包标识：`capacitor.config.ts`、`android/app/build.gradle`（含 APK `artifactSlug`）、`android/app/src/main/res/values/strings.xml`、
   `android/app/src/main/java/<package>/MainActivity.java`（含目录迁移）、`ios/App/App.xcodeproj/project.pbxproj`（Bundle ID）、
   `ios/App/App/Info.plist`（`CFBundleDisplayName`）、`src-tauri/tauri.conf.json`（`productName`/`identifier`/窗口标题）、`src-tauri/Cargo.toml`（crate 包名/描述）；
 - 域名与部署：`public/CNAME`、`.github/workflows/ci.yml`、`.github/workflows/deploy-pages.yml`；
+- 模板清单与文化包：`template.manifest.json` 的 `brand.*` 与 `targets.android.output`、`templates/culture.json` 的 `product.brand`（派生项目同步替换品牌释义占位）；
 - 源码品牌词：`src/**/*.{ts,tsx,css}`、`vite.config.ts`、`README.md` 中独立的 `MoYu` 字样（保留 `useMoYu`、`MoYuDB` 等内部标识符与 IndexedDB 库名 `aura`）。
 
 初始化后必须完成：
@@ -113,8 +114,8 @@ pnpm run build:lib
 | ---- | ---- | ---- | ---- |
 | Web / PWA | `pnpm run build` | `dist/`（含 `CNAME`、`manifest.webmanifest`、`sw.js`、`offline.html`） | 静态托管即可，Pages 自动部署 |
 | 库模式 | `pnpm run build:lib` | `dist-lib/` + 类型声明 | 公共 UI 套件导出 |
-| Android Debug APK | `pnpm run android:debug` | `android/app/build/outputs/apk/debug/app-debug.apk` | 需 JDK 21 + Android SDK 36 |
-| Android Release APK | `pnpm run android:release` | `android/app/build/outputs/apk/release/app-release*.apk` | 未配置签名时为 unsigned，签名凭据严禁入库 |
+| Android Debug APK | `pnpm run android:debug` | `android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk` | 需 JDK 21 + Android SDK 36；品牌命名 `{artifactSlug}-v{version}-{buildType}[-unsigned].apk` |
+| Android Release APK | `pnpm run android:release` | `android/app/build/outputs/apk/release/MoYu-v1.0.0-release-unsigned.apk`（签名后 `MoYu-v1.0.0-release.apk`） | 未配置签名时自动追加 `-unsigned`，签名凭据严禁入库 |
 | 模拟器/真机联调 | `pnpm cap:sync` 后 `adb install -r ...` | — | 模式 B 本地静态包，断网首启可用 |
 | iOS 同步 | `pnpm run ios:sync` | `ios/App/App/public` + `ios/App/CapApp-SPM/Package.swift` | `vite build → cap sync ios`（SPM） |
 | iOS Debug（模拟器） | `pnpm run ios:debug` | `ios/build/Build/Products/Debug-iphonesimulator/App.app` | 需 macOS + Xcode 26+；无签名 |

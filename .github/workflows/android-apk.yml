@@ -69,14 +69,14 @@ jobs:
       - name: Archive debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: moyu-debug-apk
+          name: MoYu-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
 
       - name: Archive release APK
         if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: moyu-release-apk
+          name: MoYu-release-apk
           path: android/app/build/outputs/apk/release/*.apk
 
       - name: Version ledger (版本台账)
@@ -89,4 +89,7 @@ jobs:
             echo "- versionCode/versionName: $(grep -E 'versionCode|versionName' android/app/build.gradle | tr -d ' ' | paste -sd, -)"
             echo "- 构建产物 SHA256:"
             (cd android/app/build/outputs/apk/debug && sha256sum *.apk) | sed 's/^/  - /'
+            if [ -d android/app/build/outputs/apk/release ]; then
+              (cd android/app/build/outputs/apk/release && sha256sum *.apk) | sed 's/^/  - /'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

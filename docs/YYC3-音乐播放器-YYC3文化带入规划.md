@@ -51,7 +51,7 @@ YYC³ 文化带入的原则是 **“内化于工程，外显于细节，不打�
 YYC³ 集团文化（YanYuCloudCube™ · 言启象限 | 语枢未来 · 五高五标五化五维）
         │  标头标尾 / 文档 / 模板库 / 发布台账 / 仓库 README / Hub
         ▼
-YYC³ 产品品牌：MoYu（墨语）
+YYC³ 产品品牌：MoYu（沫语）
         │  产品口号「声音开启。世界静音。」/ 副标语「你的音乐，由你做主。」
         │  承诺「本地优先 · 零上传 · 零追踪 · 无需账号」
         ▼
@@ -65,7 +65,7 @@ YYC³ 产品品牌：MoYu（墨语）
 
 | 维度 | 已有载体 | 证据 |
 | ---- | -------- | ---- |
-| 文档标头标尾 | `docs/` 31 篇全部含 YYC³ 标头（中英文双标语）、品牌标尾、变更历史 | `template:verify` 全量 docs 检查 ✅ |
+| 文档标头标尾 | 全量 `docs/` 文档（30+ 篇）全部含 YYC³ 标头（中英文双标语）、品牌标尾、变更历史 | `template:verify` 全量 docs 检查 ✅ |
 | README 品牌区 | 顶图 `public/yyc3-family.png`、完整品牌标头 + 中英文标语、底部品牌标尾 | `README.md` 顶部/底部 |
 | 项目描述 | README 副标语“MoYu — 一个免费、本地优先的音乐播放器”；产品承诺写进关于页/使用说明 | `README.md`、`src/about.ts` |
 | 应用内 | 产品口号“声音开启。世界静音。”、“你的音乐，由你做主。”；使用说明强调免费、无追踪、本地存储；i18n 键 `yyc3.i18n.locale` | `src/pages/Home.tsx`、`src/about.ts`、`src/main.tsx` |
@@ -92,6 +92,9 @@ YYC³ 产品品牌：MoYu（墨语）
 | 本规划文档（路线、渠道矩阵、文案库、KPI） | ✅ 本次落地 |
 | 文档标头标尾/README 品牌区/全端图标派生 | ✅ 既有 |
 | 模板库目录 `templates/library.json` 与 `template:info/init/verify` | ✅ 既有 |
+| **增量（2026-12-24）**：品牌中文名统一更正为 **MoYu（沫语）**（文化包/命名规范/文化规划全量替换） | ✅ 本次落地 |
+| **增量（2026-12-24）**：APK 品牌命名 `{artifactSlug}-v{version}-{buildType}[-unsigned].apk`（`MoYu-v1.0.0-debug.apk` / `MoYu-v1.0.0-release-unsigned.apk`）+ CI artifact `MoYu-*-apk` | ✅ 本次落地 |
+| **增量（2026-12-24）**：Android 图标设计升级（legacy/round/adaptive 安全区 foreground/monochrome + v33 XML）+ 11 张品牌深色启动图；iOS AppIcon/Splash 与 Tauri 图标同步 v2 声波光环视觉 | ✅ 本次落地 |
 
 ### Phase 1：工程与发布文化固化（0–2 周）
 
@@ -167,6 +170,7 @@ ASCII：YYC3
 
 | 位置 | 中文 | English |
 | ---- | ---- | ------- |
+| 产品中文名 | MoYu（沫语） | MoYu |
 | 产品口号 | 声音开启。世界静音。 | Sound on. World quiet. |
 | 副标语 | 你的音乐，由你做主。 | Your music, your rules. |
 | 承诺句 | 本地优先 · 零上传 · 零追踪 · 无需账号 | Local-first · no upload · no tracking · no account |
@@ -249,6 +253,9 @@ ASCII：YYC3
 - [x] `templates/library.json` 与 `template.manifest.json` 文档索引登记命名/文化文档
 - [x] `template:verify` 固化命名与文化检查和 `docs/README.md` 索引
 - [x] Hub 模板库/项目条目同步引用
+- [x] 品牌中文名更正为 MoYu（沫语），模板库/文档/README/Hub 全链路同步
+- [x] APK 产物品牌命名与审计（debug 11M / release-unsigned 10M 实测）+ Android 四层图标/11 张启动图 + iOS/Desktop 图标 v2
+- [x] `scripts/init-template.mjs` 同步改写 Android `artifactSlug` 与 manifest 输出路径；Gradle/CI/verify/test 门禁固化
 
 ## 十一、风险与回退
 
@@ -271,6 +278,7 @@ ASCII：YYC3
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：YYC³ 文化带入规划（基线/现状/缺口/Phase 0–3/全端矩阵/文案库/红线/KPI） | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 品牌中文名更正为 MoYu（沫语）；落地 APK 品牌命名与 Android/iOS/Desktop 图标 v2（声波光环视觉）并回填验收 | YYC³ Team |
 
 ---
 

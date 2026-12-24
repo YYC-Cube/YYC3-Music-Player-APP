@@ -52,27 +52,35 @@ complexity: intermediate
 | PWA manifest any 512 | `vite.config.ts` manifest | `yyc3-icons/android/playstore-icon.png` | 512×512 | ✅ |
 | PWA manifest maskable | `vite.config.ts` manifest | `pwa-maskable-512.png`（yyc3-icons 派生） | 512×512 安全区 | ✅ |
 | 应用内导航品牌标（rail/全宽） | `src/components/Navigation.tsx` | `/yyc3-icons/favicon/favicon-48x48.png` | 48（CSS 22/24） | ✅ |
-| Android 原生启动器图标 | `android/app/src/main/res/mipmap-*/ic_launcher*.png` | 由 `public/yyc3-icons/android/mipmap-*/` 同步 | ldpi–xxxhdpi | ✅ 5 档哈希一致 |
+| Android 原生启动器图标（四层 v2） | `android/app/src/main/res/mipmap-*/ic_launcher.png`（legacy 不透明 RGB）、`ic_launcher_round.png`、`ic_launcher_foreground.png`（adaptive 108dp 安全区）、`ic_launcher_monochrome.png` + `mipmap-anydpi-v26/v33` XML | 由 `ios/Icon-App-1024x1024@1x` 品牌标派生：`#0C1017` 深色画布 + `#78E3FF` 声波光环 + 居中品牌标（沫语“声波之沫”视觉）；背景色 `#0C1017` | 48–192 legacy / 108–432 adaptive | ✅ 规格与真实 PNG 校验通过（不再与源图逐字节相等） |
+| Android 品牌启动图 | `android/app/src/main/res/drawable*/splash.png`（11 个尺寸） | 全部替换默认蓝色 Capacitor 启动图 | 保持原尺寸、不透明 RGB | ✅ 11/11 派生深色启动图 |
 | Android 商店图标 | `public/yyc3-icons/android/playstore-icon.png` | 512×512 | 上架素材 | ✅ |
 | 分享/OG 图 | `vite.config.ts` siteConfiguration + `public/thumbnail.png` | `/thumbnail.png` | 1200×630 | ✅ |
 | README 顶图/音乐中图 | `README.md` | `public/yyc3-family.png`（1800×450）、`public/yyc3-dong-music.png`（1804×452） | 原尺寸 | ✅ |
-| iOS App 图标 | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` | 由 `ios/Icon-App-1024x1024@1x` 合成（`#0c1017` 不透明底） | 1024×1024 RGB 无 alpha | ✅ 已生成（App Store 合规） |
-| iOS 启动图 | `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732*.png` | 深色画布 + 居中品牌标 | 2732×2732 RGB | ✅ 3 档 |
-| 桌面端图标（macOS/Windows/Linux） | `src-tauri/icons/` | 由 `ios/Icon-App-1024x1024@1x` 经 `tauri icon` 生成 | 32/64/128/128@2x PNG + `icon.icns` + `icon.ico` + Square* | ✅ 已生成 |
+| iOS App 图标（v2） | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` | 由 `ios/Icon-App-1024x1024@1x` 派生：`#0C1017` 深色画布 + 声波光环 + 居中品牌标（与 Android legacy 同视觉） | 1024×1024 RGB 无 alpha | ✅ 已生成（App Store 合规） |
+| iOS 启动图（v2） | `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732*.png` | 深色画布 + 声波光环 + 居中品牌标 | 2732×2732 RGB | ✅ 3 档 |
+| 桌面端图标（macOS/Windows/Linux，v2） | `src-tauri/icons/` | 由 v2 iOS AppIcon 经 `tauri icon` 生成（已移除多余移动端子目录） | 32/64/128/128@2x PNG + `icon.icns` + `icon.ico` + Square* | ✅ 已生成 |
 | tvOS / watchOS | 预留 | `public/yyc3-icons/{tvos,watchos}/` | 全套 | 📦 扩展预留 |
 
 ## 3. 校验证据与命令
 
 ```bash
-# 图标哈希对应（实测）
+# PWA 图标哈希对应（实测；PWA 仍与 yyc3-icons/android 源图一致）
 md5 -q public/pwa-192.png    # 8397b3ee1b81dbbfad62fad46a068027  = android/mipmap-xxxhdpi/ic_launcher.png
 md5 -q public/pwa-512.png    # 4165783749d41f52bb25c250fb379ebb  = android/playstore-icon.png
-# Android res 与 yyc3-icons 5 档哈希一致（mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi）
+# Android / iOS 派生图标规格核验（v2：不透明/透明 + 安全区）
+sips -g pixelWidth -g pixelHeight -g hasAlpha android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png          # 192 RGB
+sips -g pixelWidth -g pixelHeight -g hasAlpha android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png  # 432 RGBA
+sips -g pixelWidth -g pixelHeight -g hasAlpha android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png  # 432 RGBA
+sips -g pixelWidth -g pixelHeight -g hasAlpha ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png    # 1024 RGB
+# 重新派生（需 Pillow；iOS/Android 图标与启动图；Tauri 图标用 tauri icon）
+python3 scripts/generate-brand-icons.py
+pnpm exec tauri icon ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --output src-tauri/icons
 # 构建产物核验
 pnpm build
 grep -o 'href="/yyc3-icons/[^"]*"' dist/index.html
 cat dist/manifest.webmanifest
-# 自动化守护（模板仓校验）
+# 自动化守护（模板仓校验，含 Android 四层图标/11 张启动图/APK 命名）
 pnpm run template:verify
 ```
 
@@ -84,7 +92,8 @@ pnpm run template:verify
 - CSP `img-src 'self' blob: data:` 下只允许同源/内联资源，新增图标不得引入外链；
 - 替换图标后必须运行 `pnpm run template:verify` 与 `pnpm build` 复核产物；
 - Android 图标变更时，同步 `public/yyc3-icons/android/` 与 `android/app/src/main/res/mipmap-*/` 两处并验证哈希；
-- iOS 图标必须保持 1024×1024 不透明 RGB（App Store 不允许 alpha），启动图 2732×2732；桌面图标由 1024 源图经 `pnpm exec tauri icon ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --output src-tauri/icons` 重生。
+- iOS 图标必须保持 1024×1024 不透明 RGB（App Store 不允许 alpha），启动图 2732×2732；桌面图标由 1024 源图经 `pnpm exec tauri icon ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --output src-tauri/icons` 重生；
+- Android 图标为四层派生（legacy 不透明 RGB / round RGBA / adaptive foreground 安全区 RGBA / monochrome RGBA）+ 11 张深色启动图，统一由 `python3 scripts/generate-brand-icons.py` 从 `yyc3-icons/ios` 1024 源图生成；修改源图后须重生 Android/iOS/Desktop 三端资产并跑 `pnpm run template:verify`。
 
 ---
 
@@ -94,6 +103,7 @@ pnpm run template:verify
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：全端 Logo 引用矩阵校准与审计证据 | YYC³ Team |
 | v1.0.1 | 2026-12-24 | 补齐 iOS AppIcon/启动图与桌面端 `src-tauri/icons` 引用矩阵 | YYC³ Team |
+| v1.0.2 | 2026-12-24 | 图标设计 v2 升级：Android 四层图标 + 11 张启动图 + iOS/Desktop 声波光环视觉；证据与重生命令更新 | YYC³ Team |
 
 ---
 

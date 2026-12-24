@@ -52,7 +52,7 @@ complexity: intermediate
 | 资产 | 路径 | 规格 |
 | ---- | ---- | ---- |
 | App 图标源 | `public/yyc3-icons/ios/AppIcon.appiconset/Icon-App-1024x1024@1x.png` | 1024×1024 RGBA 透明底品牌标 |
-| iOS 应用图标 | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` | **1024×1024 不透明 RGB**（`#0c1017` 画布合成，满足 App Store 无 alpha 要求） |
+| iOS 应用图标（v2） | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` | **1024×1024 不透明 RGB**（`#0C1017` 画布 + `#78E3FF` 声波光环 + 居中品牌标，满足 App Store 无 alpha 要求） |
 | 启动图 | `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732*.png` | 2732×2732 不透明 RGB：`#0c1017` 深色画布 + 居中品牌标（1200px） |
 | LaunchScreen | `ios/App/App/Base.lproj/LaunchScreen.storyboard` | 背景 `#0c1017`、`Splash` imageset，深色首帧避免白闪 |
 | Info.plist | `ios/App/App/Info.plist` | `ITSAppUsesNonExemptEncryption=false`（无自定义加密，简化出口合规）；`UIRequiredDeviceCapabilities` 等沿用 Capacitor 模板 |

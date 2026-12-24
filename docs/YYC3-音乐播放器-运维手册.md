@@ -85,7 +85,7 @@ pnpm test:browser     # Playwright（默认 3000 端口，MOYU_TEST_URL 覆盖�
 
 ```bash
 pnpm cap:sync         # vite build → cap sync android（纪律：禁止同步过期 dist）
-pnpm android:debug    # → android/app/build/outputs/apk/debug/app-debug.apk（~10MB）
+pnpm android:debug    # → android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk（~11MB；品牌命名 {artifactSlug}-v{version}-{buildType}[-unsigned].apk）
 pnpm android:release  # 需 android/keystore.properties；缺失时出 unsigned 包（仅本地验证）
 ```
 
@@ -191,7 +191,7 @@ echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n moyu-t
   -k "system-images;android-36;google_apis;arm64-v8a" -d pixel_7 --force
 $ANDROID_HOME/emulator/emulator -avd moyu-test -no-window -no-audio -gpu swiftshader_indirect
 adb wait-for-device && adb shell getprop sys.boot_completed   # 等 1
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk
 adb shell am start -n com.yyc3.music/.MainActivity
 adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
 ```
@@ -234,6 +234,7 @@ pnpm run desktop:build  # 发布 bundle → src-tauri/target/release/bundle/
 | v1.0.0 | 2026-12-24 | 初版：环境/回路/安装包/拓扑/CI/兼容/故障处理全量规程 | YYC³ Team |
 | v1.0.1 | 2026-12-24 | 生产闭环收尾：oxfmt 0.84 + format:check 门禁、移除链接导入说明、Android 离线复测与生成副本清理 | YYC³ Team |
 | v1.0.2 | 2026-12-24 | 五端落地：补充 iOS（Capacitor 8 SPM）与桌面端（Tauri 2）构建/测试/CI 运维说明与模板库文档入口 | YYC³ Team |
+| v1.0.3 | 2026-12-24 | MoYu（沫语）更正；APK 品牌命名路径与图标/启动图 v2 更新 | YYC³ Team |
 
 ---
 

@@ -55,7 +55,7 @@
       "targetSdk": 36,
       "buildCommand": "pnpm run android:debug",
       "releaseCommand": "pnpm run android:release",
-      "artifact": "android/app/build/outputs/apk/debug/app-debug.apk",
+      "artifact": "android/app/build/outputs/apk/debug/{artifactSlug}-v{versionName}-debug.apk",
       "workflow": ".github/workflows/android-apk.yml",
       "iconSource": "public/yyc3-icons/android/mipmap-*/ic_launcher.png",
       "capabilities": [

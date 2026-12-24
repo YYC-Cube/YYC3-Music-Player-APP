@@ -83,7 +83,7 @@ complexity: intermediate
 
 | 维度 | 取值 | 说明 |
 | ---- | ---- | ---- |
-| 产品品牌 | `MoYu` | 面向用户唯一显示品牌；中文叙述可称“MoYu（墨语）” |
+| 产品品牌 | `MoYu` | 面向用户唯一显示品牌；中文叙述统一为“MoYu（沫语）”（2026-12-24 更正） |
 | 产品口号 | `声音开启。世界静音。` | 首页主视觉 / 商店副标题 / 启动页可选 |
 | 产品副标语 | `你的音乐，由你做主。` | 落地页与 README 描述 |
 | 承诺短句 | `本地优先 · 零上传 · 零追踪 · 无需账号` | 元数据/商店描述/关于页 |
@@ -135,16 +135,49 @@ complexity: intermediate
 | 产品/显示名 | `siteConfiguration.title`（`{Brand} — 你的个人声音空间`） | manifest `name`（`{Brand} — 本地音乐播放器`）、`short_name`（`{Brand}`） | `app_name` / `title_activity_main` = `MoYu` | `CFBundleDisplayName` = `MoYu` | `productName` / 窗口 `title` = `MoYu` |
 | 工程包标识 | — | `start_url`/`scope` = `.`；`theme_color`/`background_color` = `#0c1017` | namespace/applicationId = `com.yyc3.music`；`MainActivity` 路径 = `com/yyc3/music/MainActivity.java` | `PRODUCT_BUNDLE_IDENTIFIER` = `com.yyc3.music`；scheme = `App`；target = `App` | `identifier` = `com.yyc3.music`；窗口 `label` = `main`；crate = `moyu-desktop`（豁免登记） |
 | 版本/构建 | `package.json.version` = `1.0.0` | 同左 | `versionName=1.0.0` / `versionCode=10000` | `MARKETING_VERSION=1.0.0` / `CURRENT_PROJECT_VERSION=10000` | `version=1.0.0`（`Cargo.toml`/`tauri.conf.json`） |
-| 图标命名 | `yyc3-icons/favicon/favicon-{16,32,48,96}.png`、`favicon.ico` | `pwa-192.png`、`pwa-512.png`、`pwa-maskable-512.png` | `res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher*.png` | `Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`（1024 RGB）+ `Splash.imageset/splash-2732x2732*.png` | `icons/{32x32.png,64x64.png,128x128.png,128x128@2x.png,icon.icns,icon.ico}` |
+| 图标命名 | `yyc3-icons/favicon/favicon-{16,32,48,96}.png`、`favicon.ico` | `pwa-192.png`、`pwa-512.png`、`pwa-maskable-512.png` | `mipmap-*/ic_launcher.png`（不透明 legacy）、`ic_launcher_round.png`、`ic_launcher_foreground.png`、`ic_launcher_monochrome.png` + `mipmap-anydpi-v26/v33` | `Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`（1024 RGB）+ `Splash.imageset/splash-2732x2732*.png` | `icons/{32x32.png,64x64.png,128x128.png,128x128@2x.png,icon.icns,icon.ico}` |
 | 构建命令 | `pnpm run build` | `pnpm run build` | `pnpm run android:debug` / `android:release` | `pnpm run ios:sync` / `ios:debug` / `ios:release` | `pnpm run desktop:dev` / `desktop:debug` / `desktop:build` |
 | 工作流 | `deploy-pages.yml` | `deploy-pages.yml` | `android-apk.yml` | `ios-build.yml` | `desktop-build.yml` |
-| 产物路径 | `dist/` | `dist/{manifest.webmanifest,sw.js,offline.html}` | `android/app/build/outputs/apk/debug/app-debug.apk` | `ios/build/Build/Products/{Debug-iphonesimulator,Release-iphoneos}/App.app` | `src-tauri/target/{debug,release}/bundle/` |
+| 产物路径 | `dist/` | `dist/{manifest.webmanifest,sw.js,offline.html}` | `android/app/build/outputs/apk/debug/MoYu-v1.0.0-debug.apk`（pattern `{artifactSlug}-v{versionName}-{buildType}[-unsigned].apk`） | `ios/build/Build/Products/{Debug-iphonesimulator,Release-iphoneos}/App.app` | `src-tauri/target/{debug,release}/bundle/` |
 
 **命名规则**：
 
 - 图标文件按“平台-尺寸/用途”命名，禁止跨平台混用源图（详见[品牌 Logo 规范](./YYC3-音乐播放器-品牌-全端Logo资产引用规范.md)）；
 - 原生工程的手工改动只允许在平台标准文件内进行，禁止另建同名变体（如 `Android/`、`iOS/`、`src-tauri-2/`）；
 - 所有模式 B 壳工程禁止出现远程 `server.url` 配置。
+
+### 6.3 Android 图标设计与 APK 命名（MoYu（沫语）升级）
+
+**APK 产物命名（强制）**：
+
+```text
+{artifactSlug}-v{versionName}-{buildType}[-unsigned].apk
+```
+
+| 构建类型 | 文件名示例（当前） | 说明 |
+| -------- | ------------------ | ---- |
+| Debug | `MoYu-v1.0.0-debug.apk` | `artifactSlug` 取产品 ASCII 品牌 `MoYu`（`android/app/build.gradle` `def artifactSlug`） |
+| Release（无签名材料） | `MoYu-v1.0.0-release-unsigned.apk` | 未配置 `keystore.properties` 自动追加 `-unsigned`，禁止直接分发 |
+| Release（已签名） | `MoYu-v1.0.0-release.apk` | 配置签名后自动去掉 `-unsigned` |
+| CI artifact | `MoYu-debug-apk` / `MoYu-release-apk` | `android-apk.yml` 产物归档名；文件本身保留版本化命名 |
+
+- 下游项目 `init-template` 会同步改写 `artifactSlug`（ASCII 品牌优先，否则用 `packageName` 去 `yyc3-` 前缀）与 `template.manifest.json` 的 `targets.android.output`；
+- 禁止发布仍使用 `app-debug.apk` / `app-release-unsigned.apk` 这类无品牌默认文件名的产物。
+
+**图标设计规范（四层 + 启动图，源图唯一）**：
+
+| 层级 | 文件/命名 | 规格 | 设计要点 |
+| ---- | --------- | ---- | -------- |
+| 源图 | `public/yyc3-icons/ios/AppIcon.appiconset/Icon-App-1024x1024@1x.png` | 1024×1024 透明底品牌标 | 全端图标唯一源，不得外链或手绘替代 |
+| Android legacy | `mipmap-{mdpi..xxxhdpi}/ic_launcher.png` | 48/72/96/144/192，**不透明 RGB** | `#0C1017` 深色画布 + 径向光晕 + 双声波环（沫语“声波之沫”意象）+ 白色品牌标 |
+| Android round | `mipmap-*/ic_launcher_round.png` | 同尺寸，RGBA 圆形裁切 | 与 legacy 同源；透明四角 |
+| Android adaptive foreground | `mipmap-*/ic_launcher_foreground.png` | 108/162/216/324/432，RGBA | 透明画布；Logo 与光环收敛在 66dp 安全区内（logo 约 50% 画布），避免启动器裁切 |
+| Android monochrome（API 33+） | `mipmap-*/ic_launcher_monochrome.png` + `mipmap-anydpi-v33/ic_launcher*.xml` | 同 adaptive 尺寸，RGBA 白色剪影 | 支持主题图标着色；与 v26 adaptive 并存 |
+| Android 启动图 | `drawable*/splash.png`（11 个尺寸） | 不透明 RGB，保持原尺寸 | 全量替换默认 Capacitor 蓝色启动图；`#0C1017` + 声波光环 + 居中品牌标 |
+| iOS AppIcon | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` | 1024×1024 RGB 无 alpha | 与 Android legacy 同一 v2 视觉（深色 + 光环 + 标） |
+| iOS / Desktop 启动/图标 | `ios/.../Splash.imageset/*`、`src-tauri/icons/*` | 2732 Splash；PNG/ICNS/ICO | 由 v2 AppIcon 派生（`tauri icon` 重新生成并移除多余移动端子目录） |
+
+> 说明：`public/yyc3-icons/android/*` 仍作为品牌 Logo 来源保留；Android 应用图标为派生设计（含深色画布/光环/安全区/单色层），不再与源 PNG 逐字节相等，`template:verify` 改为校验各层尺寸/色彩类型/真实 PNG。PWA 图标仍与 `yyc3-icons/android` 源图哈希一致。
 
 ## 七、源码文件与代码标识命名
 
@@ -186,7 +219,7 @@ complexity: intermediate
 | Job 名称 | 端/用途 + 中文动作（可读性优先） | `Capacitor 模式 B · APK 构建`、`Capacitor iOS · SPM · 模拟器与设备构建`、`Tauri 2 · ${{ matrix.os }}` |
 | 触发标签 | `vX.Y.Z`（`tags: ["v*"]`） | `v*` |
 | 版本锚点字段 | `web.version`；`android.versionName/versionCode`；`ios.bundleId/versionName/build`；`desktop.identifier/versionName/build` | 见 `VERSION_ANCHOR.yaml` |
-| 构建产物命名 | 由平台工具默认规则生成（不手工改名）；APK：`app-debug.apk`/`app-release*.apk`；iOS：`App.app`；Desktop：`MoYu.app` + `target/.../bundle/*`；Web：`dist/` | 保持一致 |
+| 构建产物命名 | APK 使用品牌命名：`{artifactSlug}-v{versionName}-{buildType}[-unsigned].apk`（当前 `MoYu-v1.0.0-debug.apk` / `MoYu-v1.0.0-release-unsigned.apk`）；CI artifact `MoYu-debug-apk` / `MoYu-release-apk`；iOS：`App.app`；Desktop：`MoYu.app` + `target/.../bundle/*`；Web：`dist/` | 命名门禁校验 |
 | 版本台账 | 每次标签发布写入 `GITHUB_STEP_SUMMARY`（标签、commit、版本字段、产物 SHA/签名状态） | CI 内已实现 |
 | 签名 Secrets | SCREAMING_SNAKE 语义前缀：`ANDROID_*`；Apple/Desktop 发布凭据按平台命名 | `ANDROID_KEYSTORE_BASE64` 等；禁止入库 |
 | 提交信息 | Conventional Commits：`type(scope): 摘要` | `feat(multiplatform): ...`、`fix(template): ...`、`docs(report): ...` |
@@ -256,7 +289,10 @@ complexity: intermediate
 - 产品显示名 `MoYu` 在 Android `strings.xml`、iOS `Info.plist`、Tauri `productName`/窗口标题、Capacitor config、Vite manifest 一致 ✅
 - 五端版本锚点 `1.0.0` / `10000` 与 `package.json`、构建配置一致 ✅
 - 工作流文件名、脚本文件名、组件/页面/Hook/样式命名符合规范 ✅
-- 文档 31 篇全部通过 frontmatter/标头标尾/变更历史/链接校验 ✅
+- 中文品牌名统一为 **MoYu（沫语）**（文化包/本规范/文化规划无旧写残留）✅
+- APK 产物品牌化命名 `MoYu-v1.0.0-debug.apk` / `MoYu-v1.0.0-release-unsigned.apk`（Gradle + CI + manifest/library 一致）✅
+- Android 四层图标 + 11 张品牌启动图 + v2 iOS/Desktop 图标已落地 ✅
+- 全量 docs（含模板库/命名/文化文档）通过 frontmatter/标头标尾/变更历史/链接校验 ✅
 
 ### 12.2 豁免登记（不得随意改名）
 
@@ -296,6 +332,7 @@ complexity: intermediate
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：基于 YYC³ 团队标规 v3.2.0 命名规范与五端版本，建立全端命名矩阵、品牌写法、模板库命名、自动化门禁与豁免清单 | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 品牌中文名更正为 MoYu（沫语）；新增 Android APK 品牌命名（`{artifactSlug}-v{version}-{buildType}[-unsigned].apk`）与四层图标/启动图设计规范，同步 Gradle/CI/门禁 | YYC³ Team |
 
 ---
 
