@@ -17,6 +17,9 @@ const assetUrls = [
 ]
 const indexUrl = new URL("index.html", self.registration.scope).href
 const offlineUrl = new URL("offline.html", self.registration.scope).href
+// 静态服务器（如 Vite preview / 部分 CDN）会返回 Vary: Origin；忽略 Vary 防止离线时
+// 同源模块/样式请求因请求头差异无法命中预缓存。
+const cacheMatchOptions = { ignoreSearch: true, ignoreVary: true }
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -58,8 +61,8 @@ self.addEventListener("fetch", (event) => {
       fetch(request).catch(async () => {
         const cache = await caches.open(CACHE_NAME)
         return (
-          (await cache.match(indexUrl)) ||
-          (await cache.match(offlineUrl)) ||
+          (await cache.match(indexUrl, { ignoreVary: true })) ||
+          (await cache.match(offlineUrl, { ignoreVary: true })) ||
           Response.error()
         )
       }),
@@ -67,7 +70,7 @@ self.addEventListener("fetch", (event) => {
     return
   }
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
+    caches.match(request, cacheMatchOptions).then((cached) => {
       return cached || fetch(request)
     }),
   )

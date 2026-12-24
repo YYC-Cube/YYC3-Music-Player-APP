@@ -147,12 +147,14 @@ pnpm run build:lib    # UI 套件构建 + 类型声明（输出 dist-lib/）
 pnpm run format
 pnpm exec tsc --noEmit
 pnpm run test
-pnpm run test:browser
+pnpm run test:browser         # dev：23 passed / 2 skipped（离线 PWA 门禁跳过）
 pnpm run build
 pnpm run build:lib
+# 生产 PWA 全量 25 例：先 PORT=3001 pnpm exec vite preview --host 127.0.0.1 --port 3001 --strictPort
+# MOYU_PWA_TEST=1 MOYU_TEST_URL=http://127.0.0.1:3001 pnpm run test:browser
 ```
 
-浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `MOYU_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
+浏览器测试自动生成测试音（不含受版权保护的素材），默认连接 3000 端口，可用 `MOYU_TEST_URL` 指定其他受监督服务器地址。自动化套件以 Chromium 为目标（dev + 生产构建 PWA 双轮均已接入 CI）；Safari/Firefox、真机后台播放、文件引用权限续期与真实配额驱逐仍需人工验收。
 
 ### 社区与贡献
 

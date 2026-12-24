@@ -1,28 +1,25 @@
 import { expect, test } from "@playwright/test"
+import { getAuraRecords, putAuraRecord } from "./helpers"
 
 test("smart playlist uses saved metadata, persists feedback, and saves exact draft", async ({
   page,
 }) => {
   await page.goto("/#discover")
-  await page.evaluate(async () => {
-    const { database } = await import("/src/storage.ts")
-    await (
-      await database()
-    ).put("tracks", {
-      id: "focus-track",
-      title: "Quiet Signal",
-      artist: "Local Artist",
-      album: "Study Room",
-      filename: "quiet.wav",
-      duration: 120,
-      size: 100,
-      fingerprint: "focus-fingerprint",
-      added: Date.now(),
-      favorite: false,
-      plays: 0,
-      moodTags: ["Focus"],
-      genres: ["Ambient"],
-    })
+  await expect(page.getByRole("button", { name: /学习与专注/ })).toBeVisible()
+  await putAuraRecord(page, "tracks", {
+    id: "focus-track",
+    title: "Quiet Signal",
+    artist: "Local Artist",
+    album: "Study Room",
+    filename: "quiet.wav",
+    duration: 120,
+    size: 100,
+    fingerprint: "focus-fingerprint",
+    added: Date.now(),
+    favorite: false,
+    plays: 0,
+    moodTags: ["Focus"],
+    genres: ["Ambient"],
   })
   await page.reload()
   await page.getByRole("button", { name: /学习与专注/ }).click()
@@ -45,10 +42,7 @@ test("smart playlist uses saved metadata, persists feedback, and saves exact dra
     .click()
   await expect(page.getByRole("heading", { name: "Deep work" })).toBeVisible()
   expect(
-    await page.evaluate(async () => {
-      const { database } = await import("/src/storage.ts")
-      return (await (await database()).getAll("playlists"))[0].tracks
-    }),
+    (await getAuraRecords<{ tracks: string[] }>(page, "playlists"))[0].tracks,
   ).toEqual(["focus-track"])
 })
 

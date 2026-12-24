@@ -424,6 +424,12 @@ check(
   "ci.yml / deploy-pages.yml 缺少 pnpm run format:check 格式门禁",
 )
 check(
+  ci.includes('MOYU_PWA_TEST: "1"') &&
+    ci.includes("vite preview --host 127.0.0.1 --port 3001"),
+  "ci.yml 含生产构建 PWA 浏览器测试（MOYU_PWA_TEST=1 + vite preview）",
+  "ci.yml 缺少生产构建 PWA 浏览器测试步骤（offline-pwa 用例会被跳过）",
+)
+check(
   ci.includes("pnpm run test:coverage") &&
     ci.includes("update-coverage-badge.mjs --check"),
   "ci.yml 含覆盖率与徽章校验",
@@ -519,6 +525,24 @@ check(
   businessNetworkApis.length === 0,
   "业务代码零外部网络请求（严格 CSP connect-src 'self'；仅 src/sw.js 允许同源缓存 fetch）",
   `发现业务代码网络请求（违背本地优先/严格 CSP）：${businessNetworkApis.join("、")}`,
+)
+const browserTestFiles = []
+const walkBrowserTests = (dir) => {
+  if (!existsSync(dir)) return
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) walkBrowserTests(full)
+    else if (/\.(ts|tsx|js)$/.test(entry)) browserTestFiles.push(full)
+  }
+}
+walkBrowserTests(join(root, "tests/browser"))
+const devOnlyTestRefs = browserTestFiles
+  .filter((f) => readFileSync(f, "utf8").includes("/src/storage.ts"))
+  .map((f) => relative(root, f))
+check(
+  devOnlyTestRefs.length === 0,
+  "浏览器测试不依赖 dev-only 源路径（可同时运行于 dev 与生产 dist 预览）",
+  `发现浏览器测试引用 /src/storage.ts（生产构建不可用）：${devOnlyTestRefs.join("、")}`,
 )
 
 const gitignore = read(".gitignore")

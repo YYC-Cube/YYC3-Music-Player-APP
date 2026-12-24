@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test"
-import { chooseCanvasMode, chooseOption } from "./helpers"
+import {
+  chooseCanvasMode,
+  chooseOption,
+  deleteAuraRecord,
+  getAuraRecords,
+} from "./helpers"
 function wav(seconds = 8) {
   const rate = 8000,
     count = rate * seconds,
@@ -239,14 +244,9 @@ test("duplicate import, unavailable audio and relink preserve track identity", a
     .getByRole("button", { name: "你的媒体库" })
     .click()
   await page.getByRole("button", { name: "收藏 Recover", exact: true }).click()
-  const originalId = await page.evaluate(async () => {
-    const path = "/src/storage.ts",
-      { database } = await import(path)
-    const db = await database()
-    const t = (await db.getAll("tracks"))[0]
-    await db.delete("sources", t.id)
-    return t.id
-  })
+  const tracks = await getAuraRecords<{ id: string }>(page, "tracks")
+  const originalId = tracks[0].id
+  await deleteAuraRecord(page, "sources", originalId)
   await page.getByRole("button", { name: "播放 Recover", exact: true }).click()
   await expect(
     page.getByText("这首曲目需要它的音频文件。请在媒体库中重新关联。", {
@@ -264,13 +264,9 @@ test("duplicate import, unavailable audio and relink preserve track identity", a
   await expect(
     page.getByRole("button", { name: "收藏 Recover", exact: true }),
   ).toHaveClass(/active/)
-  expect(
-    await page.evaluate(async () => {
-      const path = "/src/storage.ts",
-        { database } = await import(path)
-      return (await (await database()).getAll("tracks"))[0].id
-    }),
-  ).toBe(originalId)
+  expect((await getAuraRecords<{ id: string }>(page, "tracks"))[0].id).toBe(
+    originalId,
+  )
   await page.getByRole("button", { name: "播放 Recover", exact: true }).click()
   await expect(
     page

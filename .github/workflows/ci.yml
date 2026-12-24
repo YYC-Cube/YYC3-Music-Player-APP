@@ -109,6 +109,18 @@ jobs:
           MOYU_TEST_URL: http://localhost:3000
         run: pnpm run test:browser
 
+      - name: Production PWA browser tests (built dist)
+        env:
+          MOYU_PWA_TEST: "1"
+          MOYU_TEST_URL: http://127.0.0.1:3001
+        run: |
+          PORT=3001 pnpm exec vite preview --host 127.0.0.1 --port 3001 --strictPort > /tmp/moyu-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3001/ >/dev/null; then echo "preview ready"; break; fi
+            sleep 1
+          done
+          pnpm run test:browser
+
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4

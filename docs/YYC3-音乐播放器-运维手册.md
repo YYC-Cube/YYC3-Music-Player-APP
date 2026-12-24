@@ -65,8 +65,13 @@ pnpm run format:check # oxfmt 格式只读校验（CI / Pages 已接入）
 pnpm build            # 生产构建（PWA precache）
 pnpm build:lib        # UI 套件库构建 + 类型声明
 pnpm template:verify  # 模板仓体检（版本/品牌/Logo/工作流/安全边界/文档链接）
-pnpm test:browser     # Playwright（默认 3000 端口，MOYU_TEST_URL 覆盖；MOYU_PWA_TEST=1 跑离线门禁）
+pnpm test:browser     # Playwright（默认 3000 端口，MOYU_TEST_URL 覆盖；MOYU_PWA_TEST=1 跑生产 PWA 门禁）
 ```
+
+**浏览器测试双轮（Chromium）**：dev 套件 23 passed / 2 skipped（PWA 门禁跳过）；生产构建预览
+`PORT=3001 pnpm exec vite preview --host 127.0.0.1 --port 3001 --strictPort` 后
+`MOYU_PWA_TEST=1 MOYU_TEST_URL=http://127.0.0.1:3001 pnpm run test:browser` 全量 **25 passed**（含离线 shell/音频重开、manifest 图标）。
+测试直接操作 IndexedDB `aura`（`tests/browser/helpers.ts`），不依赖 dev-only `/src/storage.ts` 路径。
 
 **格式化工具**：`oxfmt` 已升级至 **0.84.0**（修复 0.2.0 删除内联对象类型成员分号的缺陷），
 配置见 `.oxfmtrc.json`（`semi: false`、`printWidth: 80`，忽略文档/静态资源/CSS/HTML/workflows/锁文件）。
@@ -101,7 +106,7 @@ APK 发布 = 打 `v*` 标签 → `android-apk.yml` 出 debug+release APK 与版�
 
 | Workflow | 触发 | 内容 |
 | -------- | ---- | ---- |
-| `ci.yml` | push/PR main | tsc · 覆盖率门禁 + 徽章校验 · PWA 构建（含 CNAME 校验）· build:lib · `template:verify` · Playwright（Chromium，3000 端口） |
+| `ci.yml` | push/PR main | format:check · tsc · 覆盖率门禁 + 徽章校验 · PWA 构建（含 CNAME 校验）· build:lib · `template:verify` · Playwright（Chromium：dev 3000 + 生产 preview 3001 `MOYU_PWA_TEST=1` 全量 25 例） |
 | `deploy-pages.yml` | push main / 手动 | 质量门禁 → 构建 → manifest 驱动校验 CNAME/PWA/品牌 → GitHub Pages 自动部署 → `https://my-music.yyc3.cn` 健康检查 |
 | `android-apk.yml` | `v*` 标签 / 手动 | cap sync → debug APK →（配置 Secrets 时）签名 release APK → 产物归档 + 版本台账 |
 

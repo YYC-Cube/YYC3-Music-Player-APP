@@ -115,7 +115,7 @@ Android 标签发布：推送 `v*` 标签（如 `git tag v1.0.0 && git push gith
 
 | 工作流 | 触发 | 核心动作 |
 | ---- | ---- | ---- |
-| [`ci.yml`](./.github/workflows/ci.yml) | push/PR `main`、手动 | format:check → tsc → test:coverage → 覆盖率徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 产物 artifact；Playwright Chromium 浏览器测试 |
+| [`ci.yml`](./.github/workflows/ci.yml) | push/PR `main`、手动 | format:check → tsc → test:coverage → 覆盖率徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 产物 artifact；Playwright Chromium 浏览器测试（dev 3000 + 生产 preview 3001 `MOYU_PWA_TEST=1` 全量 25 例） |
 | [`deploy-pages.yml`](./.github/workflows/deploy-pages.yml) | push `main`、手动 | 质量门禁 → 构建 → CNAME/PWA 产物校验 → configure-pages → upload-pages-artifact → deploy-pages → 线上健康探测 |
 | [`android-apk.yml`](./.github/workflows/android-apk.yml) | `v*` 标签、手动 | 构建 debug/release APK，签名凭据仅从 GitHub Secrets 注入 job `env`（不可写入 `if:` 条件） |
 
