@@ -1,6 +1,7 @@
 ---
 file: 2026-12-18-yyc3-music-player-app-试点审查-会话日志.md
 title: YYC3-Music-Player-APP 试点全局审查与文档补全 — 会话日志
+description: 2026-12-18 YYC3-Music-Player-APP 试点全局审查与文档补全会话日志（基线、CI 与问题清单）
 author: YYC³ Team <admin@0379.email>
 version: v1.0.0
 created: 2026-12-18
@@ -105,6 +106,15 @@ complexity: basic
 ## 七、验证方式
 
 全部结论基于实际命令执行结果（见第三节表格），无伪造项。
+
+---
+
+## 变更历史
+
+| 版本 | 日期 | 变更内容 | 作者 |
+| ---- | ---- | -------- | ---- |
+| v1.0.0 | 2026-12-18 | 初版：试点审查会话日志 | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 补全 frontmatter description 与变更历史（正文未改） | YYC³ Team |
 
 ---
 

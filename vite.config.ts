@@ -126,9 +126,6 @@ type FigmaSiteConfiguration = {
   openGraph?: {
     image?: string
   }
-  analytics?: {
-    googleAnalyticsId?: string
-  }
   customScripts?: {
     headStart?: string
     headEnd?: string
@@ -164,9 +161,6 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   const favicon = config.icons?.icon ?? ""
   const socialImage = config.openGraph?.image ?? ""
   const language = sanitizeHtmlValue(config.language) || "en"
-  const googleAnalyticsId = sanitizeHtmlValue(
-    config.analytics?.googleAnalyticsId,
-  )
   const headStart = config.customScripts?.headStart ?? ""
   const headEnd = config.customScripts?.headEnd ?? ""
   const bodyStart = config.customScripts?.bodyStart ?? ""
@@ -265,29 +259,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
           )
         }
 
-        if (googleAnalyticsId) {
-          tags.push(
-            {
-              tag: "script",
-              attrs: {
-                async: true,
-                src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
-              },
-              injectTo: "head",
-            },
-            {
-              tag: "script",
-              children: `
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', ${JSON.stringify(googleAnalyticsId)});
-`,
-              injectTo: "head",
-            },
-          )
-        }
-
+        // 本地优先/零追踪不变量：不注入任何外部统计或第三方脚本
         if (config.accessibility?.addBypassLinks) {
           tags.push(
             {

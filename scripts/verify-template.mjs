@@ -269,12 +269,26 @@ check(
   "deploy-pages.yml 应通过 template.manifest.json 读取品牌名与域名（而非硬编码）",
 )
 check(androidWf.includes("assembleDebug") && androidWf.includes("assembleRelease"), "android-apk.yml 构建 debug + release APK")
+check(
+  /^permissions:\s*\n\s+contents:\s*read\s*$/m.test(androidWf) && /timeout-minutes:/.test(androidWf),
+  "android-apk.yml 具备最小权限 permissions（contents: read）与 timeout-minutes 保护",
+  "android-apk.yml 缺少顶层 permissions: contents: read 或 timeout-minutes 保护",
+)
 check(androidWf.includes("ANDROID_KEYSTORE_BASE64"), "android-apk.yml 签名凭据来自 Secrets（经 job env）")
 check(!/^\s*if:.*secrets\./m.test(androidWf), "android-apk.yml 未在 if 条件中直接引用 secrets 上下文", "android-apk.yml 在 if 条件中直接使用了 secrets（Actions 不支持）")
 
 // ── 6. 工程不变量与安全边界 ───────────────────────────────────────────────
 const storage = read("src/storage.ts")
 check(/openDB<[^>]*>\("aura"/.test(storage), "IndexedDB 库名保持兼容值 aura")
+check(
+  /default-src 'self'/.test(vite) && /script-src 'self'/.test(vite) && /connect-src 'self'/.test(vite),
+  "生产 CSP 严格同源（default-src / script-src / connect-src 'self'）",
+)
+check(
+  !/googletagmanager|googleAnalyticsId|\bgtag\s*\(/i.test(vite) && !/googletagmanager/i.test(read("index.html")),
+  "构建配置与入口无外部统计/追踪脚本（零追踪不变量）",
+  "发现外部统计/追踪脚本残留（违背本地优先零追踪不变量）",
+)
 
 const srcFiles = []
 const walkSrc = (dir) => {
@@ -336,6 +350,44 @@ for (const doc of linkDocs) {
   }
 }
 check(brokenLinks.length === 0, `文档相对链接可达（检查 ${linkDocs.length} 篇）`, `发现失效文档链接：\n      - ${brokenLinks.join("\n      - ")}`)
+
+// ── 8. 全量 docs 规范（frontmatter / 品牌标尾 / 变更历史 / 相对链接） ─────────
+const requiredDocKeys = ["file", "title", "description", "author", "version", "created", "updated", "status", "tags", "category", "language", "audience", "complexity"]
+const allDocs = []
+const walkDocs = (dir) => {
+  if (!existsSync(dir)) return
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) walkDocs(full)
+    else if (entry.endsWith(".md")) allDocs.push(full)
+  }
+}
+walkDocs(join(root, "docs"))
+const docIssues = []
+for (const full of allDocs) {
+  const rel = relative(root, full)
+  const content = readFileSync(full, "utf8")
+  const fm = content.match(/^---\n([\s\S]*?)\n---\n/)
+  if (!fm) docIssues.push(`${rel}：缺少 frontmatter`)
+  else {
+    const keys = [...fm[1].matchAll(/^([A-Za-z0-9_-]+):/gm)].map((m) => m[1])
+    const missing = requiredDocKeys.filter((k) => !keys.includes(k))
+    if (missing.length) docIssues.push(`${rel}：frontmatter 缺字段 ${missing.join(",")}`)
+  }
+  if (!content.includes("YYC³") || !content.includes("admin@0379.email") || !/<p align="center">[\s\S]*<\/p>\s*$/.test(content.trim())) {
+    docIssues.push(`${rel}：缺少 YYC³ 品牌标尾`)
+  }
+  if (!/变更历史|Change Log|Changelog/i.test(content)) docIssues.push(`${rel}：缺少变更历史`)
+  for (const m of content.matchAll(/\]\((\.{1,2}\/[^)\s]+?\.md)(?:#[^)]*)?\)/g)) {
+    const target = resolve(dirname(full), decodeURIComponent(m[1]))
+    if (!existsSync(target)) docIssues.push(`${rel}：失效链接 ${m[1]}`)
+  }
+}
+check(
+  allDocs.length > 0 && docIssues.length === 0,
+  `全量 docs 规范通过（${allDocs.length} 篇：frontmatter / 品牌标尾 / 变更历史 / 相对链接）`,
+  `docs 规范问题（${docIssues.length} 项）：\n      - ${docIssues.join("\n      - ")}`,
+)
 
 // ── 汇总 ─────────────────────────────────────────────────────────────────
 const total = passed.length + failures.length

@@ -36,6 +36,14 @@ complexity: intermediate
 
 ---
 
+## 变更历史
+
+| 版本 | 日期 | 变更内容 | 作者 |
+| ---- | ---- | -------- | ---- |
+| v1.0.0 | 2026-12-24 | 迁入 docs/ 设计指导集，补全标头标尾与变更历史 | YYC³ Team |
+
+---
+
 <p align="center">
   <b>YYC³</b>（YanYuCloudCube™ · 注册商标）<br>
   言启象限 | 语枢未来<br>
