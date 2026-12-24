@@ -58,8 +58,8 @@ export default function Library({
           ? b.plays - a.plays
           : sort === "duration"
             ? b.duration - a.duration
-            : a[(sort as "title" | "artist" | "album")].localeCompare(
-                b[(sort as "title" | "artist" | "album")],
+            : a[sort as "title" | "artist" | "album"].localeCompare(
+                b[sort as "title" | "artist" | "album"],
               ),
     )
   }, [moyu.tracks, search, filter, sort])

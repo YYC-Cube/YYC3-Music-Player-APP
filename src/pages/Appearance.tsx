@@ -381,7 +381,7 @@ export default function Appearance({
                 <Field
                   type="color"
                   aria-label={label}
-                  value={draft[(key as keyof Theme)] as string}
+                  value={draft[key as keyof Theme] as string}
                   onChange={(e) => change({ [key]: e.target.value })}
                 />
                 <span>{label}</span>

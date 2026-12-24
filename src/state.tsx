@@ -47,7 +47,9 @@ type State = {
   playlists: Playlist[]
   events: ListeningEvent[]
   prefs: Preferences
-  recommendationProfiles: Partial<Record<RecommendationPurpose, RecommendationProfile>>
+  recommendationProfiles: Partial<
+    Record<RecommendationPurpose, RecommendationProfile>
+  >
   recommendationFeedback: RecommendationFeedback[]
   recommendationSettings: RecommendationSettings
   ready: boolean
@@ -96,12 +98,12 @@ export default function Provider({ children }: { children: ReactNode }) {
     [ready, setReady] = useState(false),
     [error, setError] = useState<string>(),
     [toast, setToast] = useState<Toast>()
-  const [recommendationProfiles, setRecommendationProfiles] =
-      useState<Partial<Record<RecommendationPurpose, RecommendationProfile>>>(
-        {},
-      ),
-    [recommendationFeedback, setRecommendationFeedback] =
-      useState<RecommendationFeedback[]>([]),
+  const [recommendationProfiles, setRecommendationProfiles] = useState<
+      Partial<Record<RecommendationPurpose, RecommendationProfile>>
+    >({}),
+    [recommendationFeedback, setRecommendationFeedback] = useState<
+      RecommendationFeedback[]
+    >([]),
     [recommendationSettings, setRecommendationSettings] =
       useState<RecommendationSettings>(defaultRecommendationSettings)
   const notify = (message: string, action?: () => void, label?: string) =>
@@ -253,12 +255,15 @@ export default function Provider({ children }: { children: ReactNode }) {
           if (!source) continue
           const blob = await resolveSource(source, true)
           const artwork = await db.get("artwork", track.id)
-          await saveTrack({ ...track, access: "copy", missing: false }, {
-            ...source,
-            id: track.id,
-            blob,
-            artwork,
-          })
+          await saveTrack(
+            { ...track, access: "copy", missing: false },
+            {
+              ...source,
+              id: track.id,
+              blob,
+              artwork,
+            },
+          )
           converted++
         } catch {
           /* Left as a reference; the user can relink it. */

@@ -43,7 +43,8 @@ Android APK 标签发布、全链路阶段提示词闭环与模板体检脚本�
 | 版本锚点 | `VERSION_ANCHOR.yaml`（Web 版本 ↔ Android versionName/versionCode） | ✅ 现成可用 |
 | 品牌资产 | `public/yyc3-icons/` 全端 Logo 引用（favicon / Apple Touch / PWA / Android） | ✅ 现成可用 |
 | 提示词闭环 | `docs/YYC3-音乐播放器-全链路提示词闭环/`（总纲 + 00–08 阶段） | ✅ 现成可用 |
-| 模板工具 | `scripts/init-template.mjs`、`scripts/verify-template.mjs` | ✅ 现成可用 |
+| 模板工具 | `scripts/init-template.mjs`、`scripts/verify-template.mjs`、`.oxfmtrc.json` | ✅ 现成可用 |
+| 格式门禁 | `oxfmt 0.84` + `pnpm run format:check`（CI/Pages 已接入） | ✅ 现成可用 |
 
 ## 2. 从模板创建新项目
 
@@ -84,6 +85,7 @@ node scripts/init-template.mjs \
 
 ```bash
 pnpm install
+pnpm run format:check
 pnpm exec tsc --noEmit
 pnpm run test:coverage
 pnpm run build
@@ -113,7 +115,7 @@ Android 标签发布：推送 `v*` 标签（如 `git tag v1.0.0 && git push gith
 
 | 工作流 | 触发 | 核心动作 |
 | ---- | ---- | ---- |
-| [`ci.yml`](./.github/workflows/ci.yml) | push/PR `main`、手动 | tsc → test:coverage → 覆盖率徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 产物 artifact；Playwright Chromium 浏览器测试 |
+| [`ci.yml`](./.github/workflows/ci.yml) | push/PR `main`、手动 | format:check → tsc → test:coverage → 覆盖率徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 产物 artifact；Playwright Chromium 浏览器测试 |
 | [`deploy-pages.yml`](./.github/workflows/deploy-pages.yml) | push `main`、手动 | 质量门禁 → 构建 → CNAME/PWA 产物校验 → configure-pages → upload-pages-artifact → deploy-pages → 线上健康探测 |
 | [`android-apk.yml`](./.github/workflows/android-apk.yml) | `v*` 标签、手动 | 构建 debug/release APK，签名凭据仅从 GitHub Secrets 注入 job `env`（不可写入 `if:` 条件） |
 

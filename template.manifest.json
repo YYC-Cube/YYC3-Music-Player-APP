@@ -66,10 +66,17 @@
       "workflow": ".github/workflows/deploy-pages.yml",
       "domain": "my-music.yyc3.cn",
       "cnameFile": "public/CNAME",
-      "pagesPaths": ["/", "/CNAME", "/manifest.webmanifest", "/offline.html", "/pwa-192.png"]
+      "pagesPaths": [
+        "/",
+        "/CNAME",
+        "/manifest.webmanifest",
+        "/offline.html",
+        "/pwa-192.png"
+      ]
     }
   },
   "qualityGates": [
+    "pnpm run format:check",
     "pnpm exec tsc --noEmit",
     "pnpm run test:coverage",
     "node scripts/update-coverage-badge.mjs --check",

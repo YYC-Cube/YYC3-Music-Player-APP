@@ -174,7 +174,7 @@ export function scoreTrack(
     Object.entries(defaultRecommendationWeights).map(([key, fallback]) => [
       key,
       clampWeight(
-        profile.weights?.[(key as keyof RecommendationWeights)],
+        profile.weights?.[key as keyof RecommendationWeights],
         fallback,
       ),
     ]),

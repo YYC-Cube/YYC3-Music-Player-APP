@@ -164,9 +164,11 @@ function Shell() {
         navigate("library")
         setTimeout(
           () =>
-            (document.querySelector(
-              '[aria-label="搜索你的媒体库"]',
-            ) as HTMLInputElement)?.focus(),
+            (
+              document.querySelector(
+                '[aria-label="搜索你的媒体库"]',
+              ) as HTMLInputElement
+            )?.focus(),
           0,
         )
         return

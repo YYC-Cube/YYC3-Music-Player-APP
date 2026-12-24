@@ -6,7 +6,9 @@ test("smart playlist uses saved metadata, persists feedback, and saves exact dra
   await page.goto("/#discover")
   await page.evaluate(async () => {
     const { database } = await import("/src/storage.ts")
-    await (await database()).put("tracks", {
+    await (
+      await database()
+    ).put("tracks", {
       id: "focus-track",
       title: "Quiet Signal",
       artist: "Local Artist",

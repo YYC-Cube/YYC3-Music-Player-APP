@@ -88,8 +88,9 @@ describe("initNativeShell (§5.5 R2 Web no-op / R4 兜底)", () => {
 
   it("wires back button to route history and hides the splash", async () => {
     injectCapacitor("android")
-    const historyStub = (globalThis as { history: { back: ReturnType<typeof vi.fn> } })
-      .history
+    const historyStub = (
+      globalThis as { history: { back: ReturnType<typeof vi.fn> } }
+    ).history
     const dispose = initNativeShell({ canGoBack: () => true })
     await vi.waitFor(() => expect(handlers.backButton.length).toBe(1))
     await vi.waitFor(() => expect(SplashScreen.hide).toHaveBeenCalled())

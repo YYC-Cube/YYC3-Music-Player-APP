@@ -34,12 +34,14 @@ export async function createBackup(): Promise<Backup> {
     playlists: await db.getAll("playlists"),
     events: await db.getAll("events"),
     preferences:
-      (await db.get("settings", "preferences")) as Preferences || defaults,
+      ((await db.get("settings", "preferences")) as Preferences) || defaults,
     recommendationProfiles: await db.getAll("recommendationProfiles"),
     recommendationFeedback: await db.getAll("recommendationFeedback"),
     recommendationSettings:
-      (await db.get("settings", "recommendations")) as RecommendationSettings ||
-      defaultRecommendationSettings,
+      ((await db.get(
+        "settings",
+        "recommendations",
+      )) as RecommendationSettings) || defaultRecommendationSettings,
   }
 }
 const str = (s: unknown, max = 1000): s is string =>
@@ -130,7 +132,7 @@ export function validateBackup(value: unknown): Backup {
     !["off", "all", "one"].includes(p.repeat) ||
     !(canvasModeIds as readonly string[]).includes(p.mode) ||
     !["muted", "shuffle", "reducedMotion", "companion"].every(
-      (k) => typeof p[(k as keyof Preferences)] === "boolean",
+      (k) => typeof p[k as keyof Preferences] === "boolean",
     ) ||
     ![
       "trackListeningHistory",
@@ -138,8 +140,8 @@ export function validateBackup(value: unknown): Backup {
       "rememberPlaybackPosition",
     ].every(
       (k) =>
-        p[(k as keyof Preferences)] === undefined ||
-        typeof p[(k as keyof Preferences)] === "boolean",
+        p[k as keyof Preferences] === undefined ||
+        typeof p[k as keyof Preferences] === "boolean",
     ) ||
     !Array.isArray(p.customs) ||
     p.customs.length > 100 ||
@@ -208,7 +210,7 @@ export function validateBackup(value: unknown): Backup {
       Object.entries(b.recommendationSettings.refreshSeeds).some(
         ([purpose, seed]) =>
           !recommendationPurposeIds.includes(
-            purpose as typeof recommendationPurposeIds[number],
+            purpose as (typeof recommendationPurposeIds)[number],
           ) ||
           typeof seed !== "number" ||
           !Number.isFinite(seed),
@@ -248,7 +250,8 @@ export async function restoreBackup(b: Backup) {
           ? normalizeMetadataList(track.moodTags)
           : match.moodTags,
       })
-    } else await tx.objectStore("tracks").put({
+    } else
+      await tx.objectStore("tracks").put({
         id,
         title: cleanText(track.title),
         artist: cleanText(track.artist),
@@ -266,7 +269,8 @@ export async function restoreBackup(b: Backup) {
       })
   }
   const existingPlaylists = await tx.objectStore("playlists").getAll()
-  for (const p of b.playlists) await tx.objectStore("playlists").put({
+  for (const p of b.playlists)
+    await tx.objectStore("playlists").put({
       id: crypto.randomUUID(),
       description: cleanText(p.description, 2000),
       created: p.created,

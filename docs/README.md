@@ -43,6 +43,7 @@ complexity: basic
 | [FigmaMake 移除归档](./YYC3-音乐播放器-FigmaMake-移除归档.md) | `.figma/` 平台目录移除记录与关键内容归档 |
 | [团队通用标规（指针存根）](./YYC3-团队通用-标规文档/README.md) | SSOT：`~/YYC-Cube/docs/YYC3-团队通用-标规文档/` |
 | [全维度扫描覆盖报告](./reports/2026-12-24-全维度扫描覆盖报告.md) | 9 维度扫描覆盖：仓库/密钥/品牌/Logo/文档/运行时/CI/依赖/Mimosa/线上证据与整改 |
+| [生产闭环收尾报告](./reports/2026-12-24-生产闭环收尾报告.md) | 5 项残余边界关闭：链接导入/CSP、Android 模拟器复测、oxfmt 0.84、GitHub Template、Mimosa 清洁重扫 |
 | [历史会话日志](./logs/2026-12-18-yyc3-music-player-app-试点审查-会话日志.md) | 2026-12-18 试点审查全记录 |
 | [历史审核报告](./reports/2026-12-18-yyc3-music-player-app-国际化与品牌化闭环审核报告.md) | 品牌化/中文化/i18n 闭环审核 |
 | [历史试点总结](./reports/2026-12-18-yyc3-music-player-app-试点总结报告与建议.md) | 试点总结与改进建议 |

@@ -8,7 +8,16 @@
  *
  * 仅改写本仓内的项目标识/品牌/域名/包名，不执行 git 或网络操作；--dry-run 仅预览不落盘。
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, statSync, unlinkSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmdirSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -44,7 +53,13 @@ YYC³ 多端生产包模板初始化
 
 function parseArgs(argv) {
   const out = { dryRun: false, help: false }
-  const flags = new Set(["app-name", "app-id", "package-name", "domain", "repository"])
+  const flags = new Set([
+    "app-name",
+    "app-id",
+    "package-name",
+    "domain",
+    "repository",
+  ])
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i]
     if (token === "-h" || token === "--help") {
@@ -64,7 +79,8 @@ function parseArgs(argv) {
     if (eq >= 0) value = body.slice(eq + 1)
     else {
       value = argv[i + 1]
-      if (value === undefined || value.startsWith("--")) throw new Error(`--${key} 缺少参数值`)
+      if (value === undefined || value.startsWith("--"))
+        throw new Error(`--${key} 缺少参数值`)
       i += 1
     }
     out[key.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = value
@@ -77,7 +93,10 @@ function escapeRegExp(s) {
 }
 /** 仅替换独立品牌词，保留 useMoYu / MoYuDB 等内部标识符与 IndexedDB 库名 aura */
 function standaloneToken(token) {
-  return new RegExp(`(?<![A-Za-z0-9_$])${escapeRegExp(token)}(?![A-Za-z0-9_$])`, "g")
+  return new RegExp(
+    `(?<![A-Za-z0-9_$])${escapeRegExp(token)}(?![A-Za-z0-9_$])`,
+    "g",
+  )
 }
 function replaceAllLiteral(text, from, to) {
   if (!from || !to || from === to) return text
@@ -108,21 +127,38 @@ if (!appName) errors.push("缺少 --app-name")
 if (!appId) errors.push("缺少 --app-id")
 if (!packageName) errors.push("缺少 --package-name")
 if (!domain) errors.push("缺少 --domain")
-if (appName && (appName.length > 40 || !/^[^\u0000-\u001f"'\\<>&]+$/u.test(appName))) {
-  errors.push("--app-name 非法：长度需 ≤ 40 且不能含控制字符、引号、反斜杠、<、>、&")
+if (
+  appName &&
+  (appName.length > 40 || !/^[^\u0000-\u001f"'\\<>&]+$/u.test(appName))
+) {
+  errors.push(
+    "--app-name 非法：长度需 ≤ 40 且不能含控制字符、引号、反斜杠、<、>、&",
+  )
 }
 if (appId && !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(appId)) {
   errors.push("--app-id 非法：需为小写反向域名（如 com.yyc3.nebula）")
 }
-if (packageName && (packageName.length > 80 || !/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(packageName))) {
+if (
+  packageName &&
+  (packageName.length > 80 ||
+    !/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(packageName))
+) {
   errors.push("--package-name 非法：需为合法 npm 包名（小写）")
 }
-if (domain && !/^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(domain)) {
+if (
+  domain &&
+  !/^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
+    domain,
+  )
+) {
   errors.push("--domain 非法：需为合法域名（如 nebula.yyc3.cn）")
 }
-if (repository && !/^[A-Za-z0-9._-]+$/.test(repository)) errors.push("--repository 非法：仅允许字母/数字/._-")
+if (repository && !/^[A-Za-z0-9._-]+$/.test(repository))
+  errors.push("--repository 非法：仅允许字母/数字/._-")
 if (errors.length > 0) {
-  console.error(`\n[template:init] 参数校验失败：\n  - ${errors.join("\n  - ")}\n`)
+  console.error(
+    `\n[template:init] 参数校验失败：\n  - ${errors.join("\n  - ")}\n`,
+  )
   usage()
   process.exit(1)
 }
@@ -133,7 +169,9 @@ if (existsSync(manifestPath)) {
   try {
     manifest = JSON.parse(readFileSync(manifestPath, "utf8"))
   } catch (error) {
-    console.error(`[template:init] template.manifest.json 解析失败：${error.message}`)
+    console.error(
+      `[template:init] template.manifest.json 解析失败：${error.message}`,
+    )
     process.exit(1)
   }
 }
@@ -166,77 +204,116 @@ function collect(rel, label, transform) {
   if (after !== before) edits.push({ rel, label, before, after })
 }
 
-const rebrandText = (text) => text.replace(standaloneToken(oldBrand.name), () => appName)
+const rebrandText = (text) =>
+  text.replace(standaloneToken(oldBrand.name), () => appName)
 
 // 1) package.json
 collect("package.json", "package.json 更新包名/描述", (text) => {
   const pkg = JSON.parse(text)
   pkg.name = packageName
-  if (typeof pkg.description === "string") pkg.description = rebrandText(pkg.description)
+  if (typeof pkg.description === "string")
+    pkg.description = rebrandText(pkg.description)
   return `${JSON.stringify(pkg, null, 2)}\n`
 })
 
 // 2) Capacitor 配置
-collect("capacitor.config.ts", "capacitor.config.ts 更新 appId/appName", (text) =>
-  rebrandText(text)
-    .split(oldBrand.appId)
-    .join(appId),
+collect(
+  "capacitor.config.ts",
+  "capacitor.config.ts 更新 appId/appName",
+  (text) => rebrandText(text).split(oldBrand.appId).join(appId),
 )
 
 // 3) Android 工程
-collect("android/app/build.gradle", "android/app/build.gradle 更新 namespace/applicationId", (text) =>
-  text.split(oldBrand.appId).join(appId),
+collect(
+  "android/app/build.gradle",
+  "android/app/build.gradle 更新 namespace/applicationId",
+  (text) => text.split(oldBrand.appId).join(appId),
 )
-collect("android/app/src/main/res/values/strings.xml", "strings.xml 更新 app_name/package_name/custom_url_scheme", (text) => {
-  let next = text.split(oldBrand.appId).join(appId)
-  next = next.replace(/(<string name="app_name">)[^<]*(<\/string>)/, (_m, a, b) => `${a}${appName}${b}`)
-  next = next.replace(/(<string name="title_activity_main">)[^<]*(<\/string>)/, (_m, a, b) => `${a}${appName}${b}`)
-  return next
-})
-collect("android/app/src/main/assets/capacitor.config.json", "Android capacitor.config.json 同步 appId/appName", (text) => {
-  try {
-    const cfg = JSON.parse(text)
-    cfg.appId = appId
-    cfg.appName = appName
-    return `${JSON.stringify(cfg, null, 2)}\n`
-  } catch {
-    return text.split(oldBrand.appId).join(appId)
-  }
-})
+collect(
+  "android/app/src/main/res/values/strings.xml",
+  "strings.xml 更新 app_name/package_name/custom_url_scheme",
+  (text) => {
+    let next = text.split(oldBrand.appId).join(appId)
+    next = next.replace(
+      /(<string name="app_name">)[^<]*(<\/string>)/,
+      (_m, a, b) => `${a}${appName}${b}`,
+    )
+    next = next.replace(
+      /(<string name="title_activity_main">)[^<]*(<\/string>)/,
+      (_m, a, b) => `${a}${appName}${b}`,
+    )
+    return next
+  },
+)
+collect(
+  "android/app/src/main/assets/capacitor.config.json",
+  "Android capacitor.config.json 同步 appId/appName",
+  (text) => {
+    try {
+      const cfg = JSON.parse(text)
+      cfg.appId = appId
+      cfg.appName = appName
+      return `${JSON.stringify(cfg, null, 2)}\n`
+    } catch {
+      return text.split(oldBrand.appId).join(appId)
+    }
+  },
+)
 
 // 4) 版本锚点
-collect("VERSION_ANCHOR.yaml", "VERSION_ANCHOR.yaml 更新 project/日期", (text) => {
-  let next = text.replace(/^(\s*project:\s*).*$/m, (_m, a) => `${a}${packageName}`)
-  next = next.replace(/^(\s*updated:\s*).*$/m, (_m, a) => `${a}${today}`)
-  return next
-})
+collect(
+  "VERSION_ANCHOR.yaml",
+  "VERSION_ANCHOR.yaml 更新 project/日期",
+  (text) => {
+    let next = text.replace(
+      /^(\s*project:\s*).*$/m,
+      (_m, a) => `${a}${packageName}`,
+    )
+    next = next.replace(/^(\s*updated:\s*).*$/m, (_m, a) => `${a}${today}`)
+    return next
+  },
+)
 
 // 5) 模板清单
-collect("template.manifest.json", "template.manifest.json 更新品牌字段", (text) => {
-  const next = JSON.parse(text)
-  next.brand = {
-    ...next.brand,
-    name: appName,
-    packageName,
-    appId,
-    domain,
-    repository: repository || oldBrand.repository,
-  }
-  if (next.deployment?.web) next.deployment.web.domain = domain
-  next.initialized = {
-    fromTemplate: `${next.templateId ?? "yyc3-multiplatform-production-template"}@${next.templateVersion ?? "1.0.0"}`,
-    at: today,
-  }
-  return `${JSON.stringify(next, null, 2)}\n`
-})
+collect(
+  "template.manifest.json",
+  "template.manifest.json 更新品牌字段",
+  (text) => {
+    const next = JSON.parse(text)
+    next.brand = {
+      ...next.brand,
+      name: appName,
+      packageName,
+      appId,
+      domain,
+      repository: repository || oldBrand.repository,
+    }
+    if (next.deployment?.web) next.deployment.web.domain = domain
+    next.initialized = {
+      fromTemplate: `${next.templateId ?? "yyc3-multiplatform-production-template"}@${next.templateVersion ?? "1.0.0"}`,
+      at: today,
+    }
+    return `${JSON.stringify(next, null, 2)}\n`
+  },
+)
 
 // 6) 部署域名
 collect("public/CNAME", "public/CNAME 更新自定义域名", () => `${domain}\n`)
-collect(".github/workflows/ci.yml", "ci.yml 更新 CNAME 校验域名", (text) => text.split(oldDomain).join(domain))
-collect(".github/workflows/deploy-pages.yml", "deploy-pages.yml 更新域名与健康探测地址", (text) => text.split(oldDomain).join(domain))
+collect(".github/workflows/ci.yml", "ci.yml 更新 CNAME 校验域名", (text) =>
+  text.split(oldDomain).join(domain),
+)
+collect(
+  ".github/workflows/deploy-pages.yml",
+  "deploy-pages.yml 更新域名与健康探测地址",
+  (text) => text.split(oldDomain).join(domain),
+)
 
 // 7) Web 构建与源码品牌
-collect("vite.config.ts", "vite.config.ts 更新站点标题/描述/manifest 品牌名", (text) => rebrandText(text))
+collect(
+  "vite.config.ts",
+  "vite.config.ts 更新站点标题/描述/manifest 品牌名",
+  (text) => rebrandText(text),
+)
 collect("README.md", "README.md 更新品牌/仓库/域名/appId 引用", (text) => {
   let next = rebrandText(text)
   next = next.split(oldDomain).join(domain)
@@ -291,26 +368,37 @@ if (oldMain) {
 
 // ── 输出计划 ─────────────────────────────────────────────────────────────
 const dryRun = args.dryRun
-console.log(`\n[template:init] ${dryRun ? "DRY-RUN 预览（不写入文件）" : "开始初始化"} — root = ${root}`)
+console.log(
+  `\n[template:init] ${dryRun ? "DRY-RUN 预览（不写入文件）" : "开始初始化"} — root = ${root}`,
+)
 console.log(`  应用显示名 : ${oldBrand.name} → ${appName}`)
 console.log(`  Android ID : ${oldBrand.appId} → ${appId}`)
 console.log(`  npm 包名   : ${oldBrand.packageName} → ${packageName}`)
 console.log(`  Pages 域名 : ${oldDomain} → ${domain}`)
-if (repository) console.log(`  仓库名     : ${oldBrand.repository} → ${repository}`)
-console.log(`  计划改写文件：${edits.length} 个${movePlan ? " + MainActivity 包迁移" : ""}\n`)
+if (repository)
+  console.log(`  仓库名     : ${oldBrand.repository} → ${repository}`)
+console.log(
+  `  计划改写文件：${edits.length} 个${movePlan ? " + MainActivity 包迁移" : ""}\n`,
+)
 for (const edit of edits) console.log(`  ~ ${edit.rel}（${edit.label}）`)
 if (movePlan) {
-  console.log(`  → ${relative(root, movePlan.from)} → ${relative(root, movePlan.to)}（package ${appId}）`)
+  console.log(
+    `  → ${relative(root, movePlan.from)} → ${relative(root, movePlan.to)}（package ${appId}）`,
+  )
 }
 for (const warning of warnings) console.log(`  ! ${warning}`)
 
 if (edits.length === 0 && !movePlan) {
-  console.log("\n[template:init] 没有需要改写的内容（参数可能与当前值相同）。\n")
+  console.log(
+    "\n[template:init] 没有需要改写的内容（参数可能与当前值相同）。\n",
+  )
   process.exit(0)
 }
 
 if (dryRun) {
-  console.log(`\n[template:init] DRY-RUN 完成：共 ${edits.length} 个文件将被修改${movePlan ? "，1 个 Java 文件迁移" : ""}；未写入任何文件。\n`)
+  console.log(
+    `\n[template:init] DRY-RUN 完成：共 ${edits.length} 个文件将被修改${movePlan ? "，1 个 Java 文件迁移" : ""}；未写入任何文件。\n`,
+  )
   process.exit(0)
 }
 
@@ -323,7 +411,10 @@ if (movePlan) {
   if (resolve(movePlan.to) !== resolve(movePlan.from)) unlinkSync(movePlan.from)
   // 清理旧包路径遗留空目录（停在 javaRoot 内）
   let dir = dirname(movePlan.from)
-  while (resolve(dir) !== resolve(javaRoot) && resolve(dir).startsWith(resolve(javaRoot))) {
+  while (
+    resolve(dir) !== resolve(javaRoot) &&
+    resolve(dir).startsWith(resolve(javaRoot))
+  ) {
     if (existsSync(dir) && readdirSync(dir).length === 0) {
       rmdirSync(dir)
       dir = dirname(dir)
@@ -331,7 +422,9 @@ if (movePlan) {
   }
 }
 
-console.log(`\n[template:init] 完成：已改写 ${edits.length} 个文件${movePlan ? "，迁移 MainActivity" : ""}。`)
+console.log(
+  `\n[template:init] 完成：已改写 ${edits.length} 个文件${movePlan ? "，迁移 MainActivity" : ""}。`,
+)
 console.log(`
 下一步：
   1. pnpm install

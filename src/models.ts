@@ -34,7 +34,7 @@ export const recommendationPurposeIds = [
   "nostalgic",
   "late-night",
 ] as const
-export type RecommendationPurpose = typeof recommendationPurposeIds[number]
+export type RecommendationPurpose = (typeof recommendationPurposeIds)[number]
 export type RecommendationWeights = {
   moodTag: number
   genre: number
@@ -64,7 +64,11 @@ export type RecommendationSettings = {
   excludedTrackIds: string[]
   refreshSeeds: Partial<Record<RecommendationPurpose, number>>
 }
-export type TrackAvailability = "stored" | "original" | "permission-required" | "missing"
+export type TrackAvailability =
+  | "stored"
+  | "original"
+  | "permission-required"
+  | "missing"
 export type Playlist = {
   id: string
   name: string
@@ -97,7 +101,7 @@ export const canvasModeIds = [
   "Radio",
   "Orbit",
 ] as const
-export type CanvasMode = typeof canvasModeIds[number]
+export type CanvasMode = (typeof canvasModeIds)[number]
 export type CanvasPalette = "theme" | "cover" | "rainbow"
 export interface CanvasSettings {
   intensity: number
@@ -124,7 +128,19 @@ export type Theme = {
   glow?: boolean
   background?: "solid" | "gradient" | "texture"
   motion?: "none" | "gentle" | "full"
-  material?: "studio" | "glass" | "neon" | "solar" | "holographic" | "aurora" | "analog" | "chrome" | "velvet" | "rainbow" | "anime" | "nature"
+  material?:
+    | "studio"
+    | "glass"
+    | "neon"
+    | "solar"
+    | "holographic"
+    | "aurora"
+    | "analog"
+    | "chrome"
+    | "velvet"
+    | "rainbow"
+    | "anime"
+    | "nature"
   secondary?: string
 }
 export type Preferences = {

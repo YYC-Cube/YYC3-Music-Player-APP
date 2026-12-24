@@ -6,7 +6,6 @@ import {
   FileAudio,
   ShieldCheck,
   ArrowUpRight,
-  Link2,
   ChevronDown,
 } from "lucide-react"
 import { Button, Field, Modal, Heading } from "./ui"
@@ -79,7 +78,6 @@ export default function ImportDialog({
     [review, setReview] = useState<Candidate[]>([]),
     [folderMode, setFolderMode] = useState<"copy" | "reference">("copy"),
     [protectedStorage, setProtectedStorage] = useState<boolean>(),
-    [linkUrl, setLinkUrl] = useState(""),
     [guide, setGuide] = useState(false)
   async function verifySaved(id: string, size: number) {
     const stored = await (await database()).get("sources", id)
@@ -246,56 +244,17 @@ export default function ImportDialog({
       setProgress("")
     }
   }
-  async function importFromLink() {
-    let url: URL
-    try {
-      url = new URL(linkUrl.trim())
-      if (!/^https?:$/.test(url.protocol)) throw new Error()
-    } catch {
-      setMessages(["请粘贴以 http 或 https 开头的完整网址。"])
-      return
-    }
-    setBusy(true)
-    setMessages([])
-    setProgress(`正在获取 ${url.hostname}……`)
-    let file: File | undefined
-    try {
-      const response = await fetch(url)
-      if (!response.ok) throw new Error(`服务器返回了 ${response.status}。`)
-      const blob = await response.blob()
-      const name =
-        decodeURIComponent(url.pathname.split("/").pop() || "") || "audio-link"
-      const candidate = new File([blob], name, {
-        type: blob.type || response.headers.get("content-type") || "",
-      })
-      if (!isAudio(candidate)) throw new Error("该链接不是直接的音频文件。")
-      file = candidate
-    } catch (e) {
-      setMessages([
-        e instanceof TypeError
-          ? "该网站不允许直接下载。请自行下载文件后，再拖到这里。"
-          : e instanceof Error
-            ? e.message
-            : "无法读取该链接。",
-      ])
-    } finally {
-      setBusy(false)
-      setProgress("")
-    }
-    if (file) {
-      await importFiles([{ file }])
-      setLinkUrl("")
-    }
-  }
   async function pickFolder() {
     try {
       const directory = await (window as PickerWindow).showDirectoryPicker?.()
       if (!directory) return
       const files: ImportFile[] = []
       async function walk(dir: FileSystemDirectoryHandle, path = "") {
-        for await (const handle of (dir as unknown as {
-          values(): AsyncIterable<FileSystemHandle>
-        }).values()) {
+        for await (const handle of (
+          dir as unknown as {
+            values(): AsyncIterable<FileSystemHandle>
+          }
+        ).values()) {
           if (handle.kind === "directory")
             await walk(
               handle as FileSystemDirectoryHandle,
@@ -398,9 +357,9 @@ export default function ImportDialog({
             variant="primary"
             disabled={busy}
             onClick={() =>
-              (document.getElementById(
-                "audio-import",
-              ) as HTMLInputElement)?.click()
+              (
+                document.getElementById("audio-import") as HTMLInputElement
+              )?.click()
             }
           >
             <FileAudio size={17} />
@@ -415,9 +374,9 @@ export default function ImportDialog({
                 if ((window as PickerWindow).showDirectoryPicker)
                   void pickFolder()
                 else
-                  (document.getElementById(
-                    "folder-import",
-                  ) as HTMLInputElement)?.click()
+                  (
+                    document.getElementById("folder-import") as HTMLInputElement
+                  )?.click()
               }}
             >
               <FolderOpen size={16} />
@@ -540,28 +499,6 @@ export default function ImportDialog({
           </div>
         </div>
       )}
-      {!review.length && !relink && (
-        <form
-          className="link-import"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!busy && linkUrl.trim()) void importFromLink()
-          }}
-        >
-          <Link2 size={16} />
-          <Field
-            type="url"
-            aria-label="音频文件的直接链接"
-            placeholder="或粘贴音频文件的直接链接"
-            value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
-          />
-          <Button type="submit" disabled={busy || !linkUrl.trim()}>
-            从链接添加
-          </Button>
-          <small className="muted">只添加你拥有或有权使用的音频。</small>
-        </form>
-      )}
       {!review.length && (
         <div className="import-guide" data-open={guide || undefined}>
           <Button
@@ -575,7 +512,6 @@ export default function ImportDialog({
           {guide && (
             <ol>
               <li>把歌曲或整个文件夹拖进上方的框里。</li>
-              <li>有音频文件的直接链接？粘贴后选择“从链接添加”。</li>
               <li>
                 收藏很多？使用“导入文件夹”，确认列表后选择“保存永久副本”，即可离线使用。
               </li>

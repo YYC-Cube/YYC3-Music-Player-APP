@@ -46,7 +46,7 @@ complexity: intermediate
 
 | 类别 | 文件 / 目录 | 作用 |
 | ---- | ----------- | ---- |
-| 模板说明 | `TEMPLATE.md`、`template.manifest.json` | 人类可读说明 + 机器可读清单（品牌、目标端、门禁、文档、图标源） |
+| 模板说明 | `TEMPLATE.md`、`template.manifest.json`、`.oxfmtrc.json` | 人类可读说明 + 机器可读清单（品牌、目标端、门禁、文档、图标源）+ 格式化配置 |
 | 初始化 | `scripts/init-template.mjs`（`pnpm run template:init`） | 参数化改写包名/应用名/Android ID/域名/仓库/品牌显示名，支持 `--dry-run` |
 | 体检 | `scripts/verify-template.mjs`（`pnpm run template:verify`） | 校验模板完备性、版本/品牌一致性、Logo 源哈希、工作流门禁、安全边界、文档链接 |
 | Web/PWA | `index.html`、`vite.config.ts`、`public/`、`src/sw.js` | favicon/Apple Touch、PWA manifest、离线壳、严格 CSP |
@@ -110,6 +110,7 @@ node scripts/init-template.mjs \
 
 ```bash
 pnpm install
+pnpm run format:check
 pnpm run template:verify
 pnpm exec tsc --noEmit
 pnpm run test:coverage
@@ -149,7 +150,7 @@ pnpm run build:lib
 
 | 工作流 | 触发 | 流程 |
 | ---- | ---- | ---- |
-| `ci.yml` | push/PR `main`、手动 | tsc → test:coverage → 徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 上传 dist artifact；并行 browser-test（Chromium + Playwright） |
+| `ci.yml` | push/PR `main`、手动 | format:check → tsc → test:coverage → 徽章校验 → build → CNAME 校验 → build:lib → **template:verify** → 上传 dist artifact；并行 browser-test（Chromium + Playwright） |
 | `deploy-pages.yml` | push `main`、手动 | 同质量门禁 → 构建 → 读取 manifest 校验 CNAME/PWA/品牌 → configure-pages → upload-pages-artifact → deploy-pages → verify-online（探测 `/`、`/CNAME`、`/manifest.webmanifest`、`/offline.html`、`/pwa-192.png` 200 且首页含品牌名） |
 | `android-apk.yml` | `v*` 标签、手动 | 构建 debug + release APK；签名从 Secrets 注入 job `env`，产物与版本台账上传 artifact |
 
@@ -188,7 +189,7 @@ pnpm run build:lib
 | 初始化后 `template:verify` 报 MainActivity 路径不一致 | 确认 `--app-id` 为合法小写反向域名；重跑初始化脚本会幂等迁移；或手动移动 `android/app/src/main/java/<pkg>/MainActivity.java` 并更新 `package` 行 |
 | 修改 `version` 后 CI 失败 | 同步更新 `VERSION_ANCHOR.yaml`（web.version、android.versionName、versionCode 按公式）与 `android/app/build.gradle` |
 | 更新 Logo 后 CI 报哈希不一致 | 用 `public/yyc3-icons/android/mipmap-*/ic_launcher.png` 覆盖 `android/app/src/main/res/mipmap-*/ic_launcher.png`，并派生 `pwa-192/512.png`、`pwa-maskable-512.png`；验证命令见 [Logo 规范](./YYC3-音乐播放器-品牌-全端Logo资产引用规范.md) |
-| `pnpm format` 后 TypeScript 报错 | oxfmt 0.2.0 存在破坏内联对象类型分号的问题：回滚该文件并按需手工格式化，随后 `pnpm exec tsc --noEmit` 复验 |
+| `pnpm format` 后 TypeScript 报错 / 格式校验失败 | oxfmt 已升级至 0.84.0（修复 0.2.0 分号 bug），配置见 `.oxfmtrc.json`；执行 `pnpm run format` 后跑 `pnpm run format:check` 与 `pnpm exec tsc --noEmit` 复验 |
 | Android workflow 报 `Unrecognized named-value: 'secrets'` | Actions 不允许在 step `if:` 使用 `secrets` 上下文；将凭据放到 job 级 `env`，在 `if` 中判断 `env.XXX != ''` |
 | Pages 部署成功但页面 404 | 首次部署有 1–2 分钟延迟；核对 Pages Source=GitHub Actions、Custom domain、DNS；`/public/CNAME` 为 404 属预期，正确路径是 `/CNAME` |
 | 线上图片/图标 200 但显示破损，内容为 `version https://git-lfs.github.com/spec/v1` | checkout 未拉取 LFS：给所有 workflow checkout 加 `lfs: true`，本地执行 `git lfs pull`，重新构建部署；`template:verify` 会检测 PNG 魔数与 LFS 指针 |
@@ -207,6 +208,7 @@ pnpm run build:lib
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：模板仓多端生产包模板使用手册（初始化、体检、发布、收尾、升级） | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 生产闭环：oxfmt 0.84 配置/format:check 门禁、FAQ 与自检命令更新 | YYC³ Team |
 
 ---
 

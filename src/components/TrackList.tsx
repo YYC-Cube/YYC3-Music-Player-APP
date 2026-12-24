@@ -67,8 +67,9 @@ export default function TrackList({
   }
   const [menu, setMenu] = useState<Track>(),
     [playlistId, setPlaylistId] = useState(""),
-    [availability, setAvailability] =
-      useState<"stored" | "original" | "permission-required" | "missing">(),
+    [availability, setAvailability] = useState<
+      "stored" | "original" | "permission-required" | "missing"
+    >(),
     [canRemoveCopy, setCanRemoveCopy] = useState(false)
   useEffect(() => {
     if (!menu) {

@@ -467,23 +467,24 @@ class Playback {
         artist: track.artist,
         album: track.album,
       })
-    const handlers: Partial<Record<MediaSessionAction, MediaSessionActionHandler>> =
-      {
-        play: () => {
-          if (!this.state.playing) void this.toggle()
-        },
-        pause: () => {
-          this.accumulate()
-          this.audio.pause()
-        },
-        nexttrack: () => {
-          void this.next()
-        },
-        previoustrack: () => this.previous(),
-        seekto: (d) => {
-          if (d.seekTime != null) this.seek(d.seekTime)
-        },
-      }
+    const handlers: Partial<
+      Record<MediaSessionAction, MediaSessionActionHandler>
+    > = {
+      play: () => {
+        if (!this.state.playing) void this.toggle()
+      },
+      pause: () => {
+        this.accumulate()
+        this.audio.pause()
+      },
+      nexttrack: () => {
+        void this.next()
+      },
+      previoustrack: () => this.previous(),
+      seekto: (d) => {
+        if (d.seekTime != null) this.seek(d.seekTime)
+      },
+    }
     Object.entries(handlers).forEach(([action, handler]) => {
       try {
         navigator.mediaSession.setActionHandler(

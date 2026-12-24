@@ -72,8 +72,9 @@ export default function Discover({
     defaultRecommendationProfiles[purpose]
   const [preferredGenres, setPreferredGenres] = useState("")
   const [preferredTags, setPreferredTags] = useState("")
-  const [drafts, setDrafts] =
-    useState<Partial<Record<RecommendationPurpose, string[]>>>({})
+  const [drafts, setDrafts] = useState<
+    Partial<Record<RecommendationPurpose, string[]>>
+  >({})
   const [rulesOpen, setRulesOpen] = useState(false)
   const [excludedOpen, setExcludedOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)

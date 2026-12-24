@@ -16,12 +16,15 @@ export default function Stats() {
   )
   const seconds = events.reduce((sum, e) => sum + e.seconds, 0),
     plays = events.filter((e) => e.qualified).length
-  const rankings = new Map<string, {
-    name: string
-    id: string
-    count: number
-    artist: string
-  }>()
+  const rankings = new Map<
+    string,
+    {
+      name: string
+      id: string
+      count: number
+      artist: string
+    }
+  >()
   for (const event of events.filter((e) => e.qualified)) {
     const t = moyu.tracks.find((t) => t.id === event.trackId)
     if (!t) continue

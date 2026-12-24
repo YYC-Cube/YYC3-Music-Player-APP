@@ -218,9 +218,7 @@ test("live analysis, seeking, repeat and theme changes preserve one audio elemen
     .locator(".main-nav")
     .getByRole("button", { name: "你的媒体库" })
     .click()
-  await page
-    .getByRole("button", { name: "Long signal 的更多操作" })
-    .click()
+  await page.getByRole("button", { name: "Long signal 的更多操作" }).click()
   await expect(page.getByText(/0 次有效播放/)).toBeVisible()
 })
 test("duplicate import, unavailable audio and relink preserve track identity", async ({

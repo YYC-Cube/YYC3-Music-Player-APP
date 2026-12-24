@@ -1619,10 +1619,7 @@ html.lite * { backdrop-filter: none !important; -webkit-backdrop-filter: none !i
 html.lite .aurora-stage > span:not(.visual-caption) { filter: none; }
 html.lite .app { --scene-blur: 0px; }
 
-/* Import dialog: link import and guide */
-.link-import { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s4); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--s3); color: var(--muted); }
-.link-import input { flex: 1 1 180px; min-width: 0; background: transparent; border: 0; }
-.link-import small { flex-basis: 100%; font-size: 10px; }
+/* Import dialog: guide */
 .import-guide { margin-top: var(--s3); }
 .import-guide > .button { font-size: 11px; padding-left: 0; }
 .import-guide[data-open] svg { transform: rotate(180deg); }

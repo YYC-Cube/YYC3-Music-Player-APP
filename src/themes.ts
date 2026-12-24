@@ -316,7 +316,7 @@ export function validTheme(value: unknown): value is Theme {
     !!t.name.trim() &&
     t.name.length <= 80 &&
     ["bg", "surface", "accent", "text", "muted"].every((k) =>
-      /^#[0-9a-f]{6}$/i.test(String(t[(k as keyof Theme)])),
+      /^#[0-9a-f]{6}$/i.test(String(t[k as keyof Theme])),
     ) &&
     (t.background === undefined ||
       ["solid", "gradient", "texture"].includes(t.background)) &&

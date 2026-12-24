@@ -80,7 +80,7 @@ complexity: intermediate
 标识：包 yyc3-music-player-app；appId com.yyc3.music；版本 1.0.0 / Android 1.0.0(10000)（VERSION_ANCHOR.yaml）。
 域名：https://my-music.yyc3.cn（public/CNAME；Pages Actions 部署；站点根 /CNAME 200，/public/CNAME 404 属预期）。
 远程：origin=Gitea 主源；github=GitHub 镜像；推送双推 origin + github main。
-命令：pnpm exec tsc --noEmit · pnpm test · pnpm test:coverage · node scripts/update-coverage-badge.mjs --check · pnpm build · pnpm build:lib · pnpm test:browser · pnpm cap:sync · pnpm android:debug / android:release · pnpm template:verify。
+命令：pnpm run format:check · pnpm exec tsc --noEmit · pnpm test · pnpm test:coverage · node scripts/update-coverage-badge.mjs --check · pnpm build · pnpm build:lib · pnpm test:browser · pnpm cap:sync · pnpm android:debug / android:release · pnpm template:verify。
 铁律：本地优先零上传；IndexedDB 库名 aura 不改；CSP 严格；密钥不入库；模式 B 上架；LFS 资源 checkout/构建必须 lfs: true；文档改一次带标头标尾/变更历史；事实以实测为准。
 文档：docs/README.md（索引）· 全链路提示词闭环 · 项目记录压缩总结 · 品牌全端Logo规范 · 运维手册 · 安装包落地手册 · 模板仓手册。
 模板：Gitea 主源 template=true；GitHub 镜像因 LFS 不支持 Template repository；新项目克隆/模板派生后运行 scripts/init-template.mjs。

@@ -61,15 +61,18 @@ pnpm test             # Vitest 单测（29 例）
 pnpm test:coverage    # 覆盖率 + 阈值门禁（stmts 63 / branch 52 / funcs 56 / lines 65）
 node scripts/update-coverage-badge.mjs --check   # 徽章漂移校验（±2% 容差）
 pnpm exec tsc --noEmit
+pnpm run format:check # oxfmt 格式只读校验（CI / Pages 已接入）
 pnpm build            # 生产构建（PWA precache）
 pnpm build:lib        # UI 套件库构建 + 类型声明
 pnpm template:verify  # 模板仓体检（版本/品牌/Logo/工作流/安全边界/文档链接）
 pnpm test:browser     # Playwright（默认 3000 端口，MOYU_TEST_URL 覆盖；MOYU_PWA_TEST=1 跑离线门禁）
 ```
 
-⚠️ **oxfmt 已知 bug**：`pnpm format` 会删除内联对象类型成员间的分号（`{ a: string; b: string }` →
-`{ a: string b: string }`）导致 tsc 语法错误，且会整文件改写未改动的脚本风格。跑完 format
-**必须** `tsc --noEmit` 核验并 revert 无关文件的改写（见 §9.2）。
+**格式化工具**：`oxfmt` 已升级至 **0.84.0**（修复 0.2.0 删除内联对象类型成员分号的缺陷），
+配置见 `.oxfmtrc.json`（`semi: false`、`printWidth: 80`，忽略文档/静态资源/CSS/HTML/workflows/锁文件）。
+`pnpm run format` 写入，`pnpm run format:check` 只读校验（CI 与 Deploy Pages 均作为门禁）。
+
+> 本地文件导入说明：应用支持文件/文件夹拖拽与文件夹选择器导入；外部链接导入能力已移除（业务代码零外部网络请求，生产 CSP 保持 `connect-src 'self'` 严格同源）。
 
 ## 4. 安装包生产（Android）
 
@@ -126,6 +129,8 @@ Secrets 清单（GitHub）：`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSW
 | `docs/YYC3-音乐播放器-全链路提示词闭环/` | 01–08 阶段提示词闭环（DoD/证据包/回灌） |
 | `docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md` | `yyc3-icons` 全端引用矩阵与证据 |
 | `docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md` | 模板初始化、体检、发布与升级 |
+| `docs/reports/2026-12-24-全维度扫描覆盖报告.md` | 9 维度扫描覆盖与整改证据 |
+| `docs/reports/2026-12-24-生产闭环收尾报告.md` | 5 项残余边界关闭证据（CSP/Android/oxfmt/Template/Mimosa） |
 | `docs/YYC3-音乐播放器-安装包生产-落地手册.md` | Capacitor 生产线操作规程 |
 | `docs/YYC3-音乐播放器-设计指导/` | UI 套件指导（接入/令牌/组件/视觉） |
 | `docs/YYC3-音乐播放器-FigmaMake-移除归档.md` | 平台目录移除归档 |
@@ -145,10 +150,12 @@ unzip -q /tmp/gradle-8.14.3-bin.zip -d "$HOME/.gradle/wrapper/dists/gradle-8.14.
 
 CI（GitHub runner）网络正常，不受影响。
 
-### 9.2 oxfmt 破坏内联类型
+### 9.2 oxfmt 格式校验失败 / 工具回归
 
-`pnpm format` 后 tsc 报 `TS1005: ';' expected` 且指向类型字面量 → 手工补回成员分号；
-同时检查 `git diff` 是否有整文件风格改写（如 `scripts/*.mjs`），无关文件一律 revert。
+`pnpm run format:check` 红 → 本地执行 `pnpm run format`（oxfmt 0.84 + `.oxfmtrc.json`），
+随后跑 `pnpm exec tsc --noEmit` 与 `pnpm run test` 复验并提交格式化差异。
+历史 `oxfmt 0.2.0` 删除内联类型分号的 bug 已通过升级 0.84.0 关闭；若怀疑工具回归，
+回退 `package.json` / `pnpm-lock.yaml` 的 oxfmt 版本并用 `git diff` 核查。
 
 ### 9.3 覆盖率徽章漂移
 
@@ -173,6 +180,13 @@ adb shell am start -n com.yyc3.music/.MainActivity
 adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
 ```
 
+离线冷启动：`adb shell cmd connectivity airplane-mode enable` 后 `am force-stop com.yyc3.music`
+再 `am start -W -n com.yyc3.music/.MainActivity`，截图/日志确认首页正常渲染且 0 `FATAL EXCEPTION`；
+测完 `cmd connectivity airplane-mode disable` 并 `adb emu kill`。
+
+> `pnpm android:debug` 会经 `cap sync` 生成 gitignored 副本 `android/app/src/main/assets/public/`；
+> 本地提交前可 `rm -rf android/app/src/main/assets/public` 消除 Mimosa 对生成压缩包的误报（APK 不受影响，`pnpm cap:sync` 可再生）。
+
 ## 10. 度量与值班
 
 - 发版后观察：GitHub Actions 两 workflow 全绿；Pages 站点 `my-music.yyc3.cn` 可达且版本正确；
@@ -184,6 +198,7 @@ adb logcat -d | grep -iE "fatal|capacitor"   # 崩溃与桥接调用核验
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
 | v1.0.0 | 2026-12-24 | 初版：环境/回路/安装包/拓扑/CI/兼容/故障处理全量规程 | YYC³ Team |
+| v1.0.1 | 2026-12-24 | 生产闭环收尾：oxfmt 0.84 + format:check 门禁、移除链接导入说明、Android 离线复测与生成副本清理 | YYC³ Team |
 
 ---
 

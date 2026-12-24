@@ -1,0 +1,14 @@
+{
+  "semi": false,
+  "printWidth": 80,
+  "ignorePatterns": [
+    "docs/**",
+    "*.md",
+    "public/**",
+    "android/**",
+    ".github/**",
+    "pnpm-lock.yaml",
+    "*.css",
+    "*.html"
+  ]
+}

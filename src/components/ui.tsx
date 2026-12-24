@@ -39,7 +39,10 @@ export function IconButton({
 export function Field(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`field ${props.className || ""}`} />
 }
-type SelectProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" | "defaultValue" | "onChange" | "children"> & {
+type SelectProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "value" | "defaultValue" | "onChange" | "children"
+> & {
   value?: string | number
   defaultValue?: string | number
   onValueChange?: (value: string) => void

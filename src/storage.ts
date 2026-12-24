@@ -112,9 +112,11 @@ export async function loadLibrary() {
         }
         continue
       }
-      const handle = source?.handle as FileSystemFileHandle & {
-        queryPermission?(options: { mode: string }): Promise<string>
-      } | undefined
+      const handle = source?.handle as
+        | (FileSystemFileHandle & {
+            queryPermission?(options: { mode: string }): Promise<string>
+          })
+        | undefined
       const missing = !handle
       if (track.missing !== missing) {
         track.missing = missing
@@ -137,7 +139,7 @@ export async function loadLibrary() {
     recommendationFeedback: feedback,
     recommendationSettings: {
       ...defaultRecommendationSettings,
-      ...recommendationSettings as RecommendationSettings | undefined,
+      ...(recommendationSettings as RecommendationSettings | undefined),
     },
   }
 }
@@ -191,9 +193,9 @@ export async function removeTrack(id: string) {
   for (const item of await tx.objectStore("recommendationFeedback").getAll())
     if (item.trackId === id)
       await tx.objectStore("recommendationFeedback").delete(item.id)
-  const settings = (await tx
-    .objectStore("settings")
-    .get("recommendations")) as RecommendationSettings | undefined
+  const settings = (await tx.objectStore("settings").get("recommendations")) as
+    | RecommendationSettings
+    | undefined
   if (settings?.excludedTrackIds.includes(id))
     await tx.objectStore("settings").put(
       {
@@ -256,9 +258,11 @@ export async function trackAvailability(
   if (source?.blob?.size) return "stored"
   if (!source?.handle) return "missing"
   try {
-    const permission = await (source.handle as FileSystemFileHandle & {
-      queryPermission?(options: { mode: string }): Promise<string>
-    }).queryPermission?.({ mode: "read" })
+    const permission = await (
+      source.handle as FileSystemFileHandle & {
+        queryPermission?(options: { mode: string }): Promise<string>
+      }
+    ).queryPermission?.({ mode: "read" })
     return !permission || permission === "granted"
       ? "original"
       : "permission-required"
