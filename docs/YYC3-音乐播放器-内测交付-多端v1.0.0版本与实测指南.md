@@ -1,0 +1,215 @@
+---
+file: YYC3-音乐播放器-内测交付-多端v1.0.0版本与实测指南.md
+title: YYC³ 音乐播放器 — 内测交付：多端 v1.0.0 版本产物与实测指南
+description: MoYu（沫语）v1.0.0 五端内测产物清单、SHA256、安装步骤、实测清单与签名边界
+author: YYC³ Team <admin@0379.email>
+version: v1.0.0
+created: 2026-12-24
+updated: 2026-12-24
+status: stable
+tags: [release, internal-test, artifacts, android, ios, desktop, web, pwa]
+category: guide
+language: zh-CN
+audience: developers,testers,devops
+complexity: intermediate
+---
+
+# YYC³ 音乐播放器 — 内测交付：多端 v1.0.0 版本产物与实测指南
+
+> **_YYC³_**（YanYuCloudCube™ · 注册商标）
+> _言启象限 | 语枢未来_
+> **_Words Initiate Quadrants, Language Serves as Core for Future_**
+> _万象归元于云枢 | 深栈智启新纪元_
+> **_All things converge in cloud pivot; Deep stacks ignite a new era of intelligence_**
+
+## 一、交付摘要
+
+| 项 | 值 |
+| -- | -- |
+| 产品品牌 | **MoYu（沫语）**；面向用户唯一显示名 `MoYu` |
+| 版本锚点 | `1.0.0` / build（Android `versionCode`、iOS `CFBundleVersion`）`10000` |
+| 应用标识 | `com.yyc3.music` / 包名 `yyc3-music-player-app` |
+| 域名 | `my-music.yyc3.cn` |
+| 源码提交 | `d4c8ccf190a42abae3604e3ca60f180aa51b68aa`（`main`，双远程已同步） |
+| 产物目录（仓库外） | `~/YYC-Cube/artifacts/MoYu-v1.0.0/`（默认不入库，含 `README.md`、`SHA256SUMS.txt`、`release-manifest.json`） |
+| 签名基线 | Android 内测签名（仓库外 keystore，v2 签名）；iOS 模拟器包可用 / 设备包无签名；Desktop macOS ad-hoc 未公证、Windows/Linux 未代码签名 |
+| 工程不变量 | 本地优先、零上传、零追踪、严格 CSP；IndexedDB 库名 `aura`；原生桥接仅 `src/native/bridge.ts` |
+
+## 二、产物清单（14 项）
+
+| # | 端 | 文件（相对产物目录） | 大小 | 说明 |
+| - | -- | -------------------- | ---- | ---- |
+| 1 | Web / PWA | `web/MoYu-v1.0.0-web-pwa.zip` | 6,337,604 B（6.0 MB） | `dist/` 静态包：`index.html`、`manifest.webmanifest`、`sw.js`、`offline.html`、`CNAME` |
+| 2 | Android Debug | `android/MoYu-v1.0.0-debug.apk` | 11,538,549 B（11.0 MB） | Android Debug 签名（v2 验证通过） |
+| 3 | Android Release（内测签名） | `android/MoYu-v1.0.0-release.apk` | 10,482,124 B（10.0 MB） | 内测 keystore 签名（v2 验证通过，`CN=MoYu Internal Test, OU=YYC3, O=YYC3, L=Luoyang, ST=Henan, C=CN`） |
+| 4 | iOS 模拟器 | `ios/MoYu-v1.0.0-ios-simulator.zip` | 8,978,048 B（8.6 MB） | Debug 模拟器 `App.app`（arm64，可直接 `simctl install`） |
+| 5 | iOS 设备（无签名） | `ios/MoYu-v1.0.0-ios-device-unsigned.zip` | 7,843,477 B（7.5 MB） | Release 设备 `App.app`，需 Xcode 团队重签后安装真机 |
+| 6 | iOS 远端归档 | `ios/MoYu-v1.0.0-ios-remote-unsigned-apps.zip` | 16,722,999 B（16 MB） | GitHub Actions run `51572906365` 归档（模拟器 + 设备无签名） |
+| 7 | macOS | `desktop/macos/MoYu_1.0.0_aarch64.dmg` | 8,477,716 B（8.1 MB） | Tauri 2 Release 安装镜像（arm64，ad-hoc 签名，未公证） |
+| 8 | macOS | `desktop/macos/MoYu-v1.0.0-macos-app.zip` | 8,051,379 B（7.7 MB） | `MoYu.app` 压缩包 |
+| 9 | Windows | `desktop/windows/MoYu_1.0.0_x64-setup.exe` | 6,940,133 B（6.6 MB） | NSIS 安装包（未代码签名） |
+| 10 | Windows | `desktop/windows/MoYu_1.0.0_x64_en-US.msi` | 7,864,320 B（7.5 MB） | MSI 安装包（未代码签名） |
+| 11 | Linux | `desktop/linux/MoYu_1.0.0_amd64.AppImage` | 86,370,808 B（82 MB） | AppImage（x86_64） |
+| 12 | Linux | `desktop/linux/MoYu_1.0.0_amd64.deb` | 8,050,812 B（7.7 MB） | Debian/Ubuntu 安装包 |
+| 13 | Linux | `desktop/linux/MoYu-1.0.0-1.x86_64.rpm` | 8,056,545 B（7.7 MB） | RPM 安装包 |
+| 14 | Linux | `desktop/linux/MoYu_1.0.0_x86_64.tar.gz` | 8,049,857 B（7.7 MB） | 通用压缩包 |
+
+### 2.1 SHA256 校验
+
+```text
+d1fca7a90abaaf7029a19edb80d7e1ccec8ceb3381b6c66c3d7c44e1db6c5a50  android/MoYu-v1.0.0-debug.apk
+53a15c0f1f1481d6ac401628ad1d2c4ff26f0f85059d14f7f5bc6d07520bc947  android/MoYu-v1.0.0-release.apk
+f6d0183ec25a25af44e10cdb5bd099ebea613fe78879c7325eeb9347740872e7  desktop/linux/MoYu_1.0.0_amd64.AppImage
+c470089757bed39a49087216bd71ac61b0fcfb07aef962c9bb688d504b5700c3  desktop/linux/MoYu_1.0.0_amd64.deb
+b6975233135e6ec49865b28f6b04ad75d092731f09c4f78ed80058112697b079  desktop/linux/MoYu_1.0.0_x86_64.tar.gz
+fb3c639bc91b60a69795e6dd8e914bcf24409478f48e17ce665b09260eeefbd2  desktop/linux/MoYu-1.0.0-1.x86_64.rpm
+f2d5ed7809f1ff91427684ffa3e1c7633fb93059a95dc4d3bb310a1199af15e7  desktop/macos/MoYu_1.0.0_aarch64.dmg
+71eef82b079e5c0d9c7f4ea4060b65de512a2754d19e8d46ab27996992e2e442  desktop/macos/MoYu-v1.0.0-macos-app.zip
+f42a8b31cbada8ad5d84a7b24de8f8cc611f862babe1e6bdccc08e7754c0a1a5  desktop/windows/MoYu_1.0.0_x64_en-US.msi
+41607d36badbfe5e767aa7a4b533d35378f17f0fad4702913eb6fd8cffd5173e  desktop/windows/MoYu_1.0.0_x64-setup.exe
+9b1740b511146429e72d7a42c2d71457ce273cf76ca4e9c54dc8a437f8d2a00d  ios/MoYu-v1.0.0-ios-device-unsigned.zip
+957c25de63150ac1c061a14dda2cf8a45a159fbf890bdc46abff80e3fcfc24e6  ios/MoYu-v1.0.0-ios-remote-unsigned-apps.zip
+0d1b9a77181a29fd9dcaf7dc0fcb4fd7513dc099d9e7284b73cceba2f9166b85  ios/MoYu-v1.0.0-ios-simulator.zip
+6ae92a46364307268cdffb3fdaa52bb270dc265c86485eff2cf2b88e94c29d2a  web/MoYu-v1.0.0-web-pwa.zip
+```
+
+核验命令：`cd ~/YYC-Cube/artifacts/MoYu-v1.0.0 && shasum -a 256 -c SHA256SUMS.txt`（交付前 14/14 全部 `OK`）。
+
+## 三、封装与验证记录
+
+| 端 | 封装动作 | 验证结果 |
+| -- | -------- | -------- |
+| Web / PWA | `pnpm run build` → 压缩 `dist/` | PASS：CNAME `my-music.yyc3.cn`、PNG 魔数 `89504e47`、precache 114 entries；zip 完整性通过 |
+| Android | `pnpm run android:debug` + `pnpm run android:release`（内测 keystore，经 gitignored `android/keystore.properties` 注入） | 双构建 `BUILD SUCCESSFUL`；`apksigner verify` v2 通过；`aapt` 校验 label `MoYu`、`com.yyc3.music`、`1.0.0 (10000)`、`mipmap-anydpi-v33`；模拟器干净安装签名 Release 成功、启动 PID 存活、无崩溃 |
+| iOS 模拟器/设备 | `pnpm run ios:debug` + `pnpm run ios:release` → `ditto` 打包 `App.app` | 双构建 `** BUILD SUCCEEDED **`；`Info.plist` 显示名 `MoYu`、Bundle `com.yyc3.music`、版本 `1.0.0 (10000)`；模拟器安装/启动/截图已通过（深色启动屏、首页、SpringBoard v2 图标） |
+| macOS 本地 | `pnpm run desktop:build`（Tauri 2 Release） | `MoYu.app` 14.65 MiB、`MoYu_1.0.0_aarch64.dmg` 8.08 MiB；`hdiutil verify` checksum `VALID`；Identifier `moyu_desktop`、Signature `adhoc` |
+| 远端 iOS | `gh workflow run ios-build.yml --ref main` | run `51572906365` **success**；下载归档 `ios-unsigned-apps` |
+| 远端 Desktop | `gh workflow run desktop-build.yml --ref main` | run `51572912931` **success**：`macos-latest` / `ubuntu-22.04` / `windows-latest` 三 job 全 success；下载 Windows/Linux/macOS 产物 |
+| 交付前门禁 | `format:check` / `tsc --noEmit` / `vitest` / `build` / `build:lib` / `template:verify` | 46/46 tests、`template:verify` 193/193 PASS（文档提交后由 CI 复跑） |
+
+源码提交 `d4c8ccf` 的 CI/Pages：`CI` run `51565552197` success、`Deploy Pages` run `51565552161` success，线上 `https://my-music.yyc3.cn/` HTTP 200。
+
+## 四、安装与实测步骤
+
+### 4.1 Web / PWA
+
+```bash
+cd ~/YYC-Cube/artifacts/MoYu-v1.0.0
+unzip -q web/MoYu-v1.0.0-web-pwa.zip -d /tmp/moyu-web
+cd /tmp/moyu-web && python3 -m http.server 8080
+# 浏览器打开 http://127.0.0.1:8080
+```
+
+- 也可直接访问线上：`https://my-music.yyc3.cn/`；
+- 首次打开允许 Service Worker 注册；断网后刷新应回落本地壳/离线页；DevTools Network 应无外部请求。
+
+### 4.2 Android
+
+```bash
+cd ~/YYC-Cube/artifacts/MoYu-v1.0.0
+adb install -r android/MoYu-v1.0.0-release.apk   # 若装过旧测试签名版本先 adb uninstall com.yyc3.music
+adb shell am start -n com.yyc3.music/.MainActivity
+```
+
+- 内测签名证书 DN：`CN=MoYu Internal Test, OU=YYC3, O=YYC3, L=Luoyang, ST=Henan, C=CN`；签名验证命令：`apksigner verify --verbose --print-certs android/MoYu-v1.0.0-release.apk`；
+- Debug 包：`adb install -r android/MoYu-v1.0.0-debug.apk`（与 Release 签名不同，切换前需卸载）；
+- 模拟器参考（本机已装 `aura-test`）：`$ANDROID_HOME/emulator/emulator -avd aura-test`。
+
+### 4.3 iOS
+
+```bash
+# 模拟器（需 macOS + Xcode 26+ 与 iOS Simulator Runtime）
+cd ~/YYC-Cube/artifacts/MoYu-v1.0.0
+ditto -x -k ios/MoYu-v1.0.0-ios-simulator.zip /tmp/moyu-ios
+xcrun simctl boot "iPhone 18 Pro"
+xcrun simctl install booted /tmp/moyu-ios/App.app
+xcrun simctl launch booted com.yyc3.music
+xcrun simctl io booted screenshot /tmp/moyu-ios.png
+```
+
+- 设备包（`MoYu-v1.0.0-ios-device-unsigned.zip`）为无签名 `Release-iphoneos/App.app`：构建机无 Apple 签名身份（`security find-identity -v -p codesigning` 为 0）；
+- 真机内测需在 Xcode 打开 `ios/App/App.xcodeproj`，为 App target 选择自己的 Team/Bundle ID 或签名证书后重签安装（或配置 CI Secrets 走 `ios-build.yml` 出签名 IPA）。
+
+### 4.4 macOS / Windows / Linux
+
+```bash
+# macOS（ad-hoc 未公证：首次被 Gatekeeper 拦截时右键“打开”）
+cd ~/YYC-Cube/artifacts/MoYu-v1.0.0
+open desktop/macos/MoYu_1.0.0_aarch64.dmg
+
+# Linux（AppImage / deb / rpm / tar.gz 任选）
+chmod +x desktop/linux/MoYu_1.0.0_amd64.AppImage && ./desktop/linux/MoYu_1.0.0_amd64.AppImage
+sudo apt install ./desktop/linux/MoYu_1.0.0_amd64.deb
+sudo dnf install ./desktop/linux/MoYu-1.0.0-1.x86_64.rpm
+```
+
+- Windows 运行 `desktop\windows\MoYu_1.0.0_x64-setup.exe` 或安装 `.msi`；未代码签名，SmartScreen 提示属预期。
+
+## 五、内部实测清单（建议逐项勾选）
+
+| 编号 | 端 | 实测项 | 预期结果 |
+| ---- | -- | ------ | -------- |
+| W-01 | Web/PWA | 首屏加载与暗色主题 | 渲染正常，无控制台报错；显示“MoYu / 数码版”与五端页脚 |
+| W-02 | Web/PWA | 离线与 PWA 安装 | 首访后断网刷新仍可进本地壳/离线页；manifest 图标可安装 |
+| W-03 | Web/PWA | 网络与隐私 | DevTools Network 无外部请求；无账号/无上传；数据在 IndexedDB `aura` |
+| A-01 | Android | 安装与启动 | `MoYu-v1.0.0-release.apk` 安装成功，冷启动进入首页，无崩溃 |
+| A-02 | Android | 启动屏与图标 | 深色 `#0C1017` 启动屏 + v2 光环品牌标；桌面/抽屉 `MoYu` 图标正常（含圆形/主题图标） |
+| A-03 | Android | 页面与导航 | 首页/媒体库/播放列表/统计/外观切换正常；系统返回键路由回退符合预期 |
+| A-04 | Android | 离线冷启 | 飞行模式 force-stop 后冷启仍可渲染本地静态包 |
+| A-05 | Android | 本地导入与播放 | 系统文件选择器导入音频副本、播放/暂停/切歌/进度与元数据正常 |
+| I-01 | iOS 模拟器 | 安装与启动 | `App.app` 安装启动成功；深色启动屏、首页与 SpringBoard `MoYu` v2 图标正常 |
+| I-02 | iOS 模拟器 | 交互与离线 | 页面导航、返回/手势、离线冷启、本地导入/播放正常 |
+| I-03 | iOS 设备 | 重签与真机安装 | 使用测试 Team 重签后真机可安装启动（需 Apple 签名身份） |
+| D-01 | macOS | DMG 安装与启动 | 打开 DMG 拖入应用后启动成功；窗口/侧栏/播放坞正常，离线可用 |
+| D-02 | macOS | 图标与品牌 | Dock/应用图标为 v2 深色光环品牌标；应用名 `MoYu` |
+| D-03 | Windows | exe / msi 安装 | 安装成功、启动正常、WebView2 加载本地页面（未签名提示属预期） |
+| D-04 | Linux | AppImage / deb / rpm | 安装或直接运行成功，窗口渲染与离线可用 |
+| S-01 | 全端 | 数据与备份 | 备份导出/导入、主题切换、统计与推荐等本地能力正常；无数据外传 |
+
+## 六、回传格式（便于定位问题）
+
+```text
+端/平台：Android 16 / iOS 27.3 Simulator / macOS 15 / Windows 11 / Ubuntu 22.04 / Web
+产物文件 + SHA256：例如 android/MoYu-v1.0.0-release.apk / 53a15c0f...
+设备或环境：机型 / OS 版本 / 浏览器或模拟器版本
+复现步骤：1) … 2) … 3) …
+预期结果 / 实际结果：
+日志或截图：logcat / 模拟器截图 / DevTools Network 截图
+```
+
+## 七、签名与边界说明
+
+- **Android 内测密钥**：位于本机仓库外 `~/YYC-Cube/.yyc3/keys/moyu-internal-test.keystore`（别名 `moyu-internal`，凭据仅保存在同目录未入库凭据文件）；`android/keystore.properties` 构建后已删除、未入库；正式发布必须替换为项目正式 keystore 与 GitHub Secrets，不得将内测密钥用于商店分发；
+- **iOS**：模拟器包可直接运行；设备包为无签名产物，需重签；签名 IPA 需 Apple 证书与 Provisioning Profile（Secrets，不入库）；
+- **Desktop**：macOS 为 ad-hoc 签名未公证，Windows/Linux 未代码签名；Windows/Linux 包由 GitHub Actions 构建产出，未在本机运行验证，首次内部实测以实际平台反馈为准；
+- 真机三档机型（Android 10+ / iOS 15+）的导入/播放与系统文件选择器行为需人工验收；
+- 本内测包不含任何签名材料、远端服务或分析追踪；如发现缺陷，按第六节格式回传后按门禁修复并重新封包。
+
+## 八、关联文档
+
+- [MoYu（沫语）品牌修正与 APK/图标升级报告](./reports/2026-12-24-MoYu沫语品牌修正-APK命名与图标升级报告.md)
+- [安装包生产-落地手册](./YYC3-音乐播放器-安装包生产-落地手册.md)
+- [运维手册](./YYC3-音乐播放器-运维手册.md)
+- [品牌-全端 Logo 资产引用规范](./YYC3-音乐播放器-品牌-全端Logo资产引用规范.md)
+- [全端命名指导规范](./YYC3-音乐播放器-全端命名指导规范.md)
+- [模板仓-多端生产包模板使用手册](./YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)
+- [文档总索引](./README.md)
+
+---
+
+## 变更历史
+
+| 版本 | 日期 | 变更内容 | 作者 |
+| ---- | ---- | -------- | ---- |
+| v1.0.0 | 2026-12-24 | 初版：MoYu（沫语）v1.0.0 五端内测产物清单、SHA256、安装步骤、实测清单与签名边界 | YYC³ Team |
+
+---
+
+<p align="center">
+  <b>YYC³</b>（YanYuCloudCube™ · 注册商标）<br>
+  言启象限 | 语枢未来<br>
+  <i>Words Initiate Quadrants, Language Serves as Core for Future</i><br>
+  万象归元于云枢 | 深栈智启新纪元<br>
+  <i>All things converge in cloud pivot; Deep stacks ignite a new era of intelligence</i><br>
+  <sub>© 2026 YanYuCloudCube™（YYC³）· <a href="mailto:admin@0379.email">admin@0379.email</a></sub>
+</p>
