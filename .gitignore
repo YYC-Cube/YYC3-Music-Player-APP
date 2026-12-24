@@ -24,3 +24,25 @@ coverage/
 /.opencode-skills/
 /test-results/
 /playwright-report/
+
+# Capacitor 安装包生产（《YYC³ 团队通用-安装生产》§8.1：签名与密钥禁止入库）
+# 原生工程 android/ 本身纳入版本管理（§5.3 R2），仅排除本地构建产物与签名材料。
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/app/src/main/assets/public/
+android/local.properties
+android/.idea/
+android/captures/
+android/.kotlin/
+*.jks
+*.keystore
+android/keystore.properties
+*.aab.sig
+*.apk.sig
+
+# 第三方工具本地状态（Mimosa 扫描 / video2code / video-agent 插件），与项目源码无关
+/.mimosa/
+/.v2c/
+/.video_agent/
