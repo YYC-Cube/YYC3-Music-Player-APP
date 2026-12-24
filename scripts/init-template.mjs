@@ -141,9 +141,11 @@ if (appId && !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(appId)) {
 if (
   packageName &&
   (packageName.length > 80 ||
-    !/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(packageName))
+    !/^yyc3-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(packageName))
 ) {
-  errors.push("--package-name 非法：需为合法 npm 包名（小写）")
+  errors.push(
+    "--package-name 非法：需为 yyc3- 前缀 kebab-case 包名（如 yyc3-nebula）",
+  )
 }
 if (
   domain &&

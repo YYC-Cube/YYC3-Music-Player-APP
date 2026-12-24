@@ -12,6 +12,7 @@
     "repository": "YYC3-Music-Player-APP"
   },
   "templateLibrary": "templates/library.json",
+  "cultureKit": "templates/culture.json",
   "templateHost": {
     "primary": "gitea",
     "giteaFullName": "yyc3/YYC3-Music-Player-APP",
@@ -125,6 +126,8 @@
     "templateLibrary": "docs/YYC3-音乐播放器-模板库-多端模板矩阵.md",
     "templateManual": "docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md",
     "platformDesign": "docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md",
+    "namingGuide": "docs/YYC3-音乐播放器-全端命名指导规范.md",
+    "culturePlan": "docs/YYC3-音乐播放器-YYC3文化带入规划.md",
     "recordSummary": "docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md",
     "logoSpec": "docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md",
     "promptSystem": "docs/YYC3-音乐播放器-全链路提示词闭环/README.md",

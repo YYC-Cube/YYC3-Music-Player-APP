@@ -90,7 +90,7 @@
         "swift-package-manager",
         "wkwebview",
         "mode-b-local-bundle",
-        "app-store-4.2-mitigation",
+        "app-store-42-mitigation",
         "safe-area",
         "statusbar-theme-sync",
         "idevice-unsigned-build"
@@ -142,7 +142,7 @@
       "key": "packageName",
       "cli": "--package-name",
       "required": true,
-      "description": "npm 包名（package.json / VERSION_ANCHOR.project / Cargo 包名派生前缀）"
+      "description": "yyc3- 前缀 kebab-case 包名（package.json / VERSION_ANCHOR.project / Cargo 包名派生前缀）"
     },
     {
       "key": "domain",
@@ -203,10 +203,13 @@
       "pnpm run desktop:build（全平台 bundle）"
     ]
   },
+  "cultureKit": "templates/culture.json",
   "docs": {
     "manual": "docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md",
     "libraryMatrix": "docs/YYC3-音乐播放器-模板库-多端模板矩阵.md",
     "platformDesign": "docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md",
+    "namingGuide": "docs/YYC3-音乐播放器-全端命名指导规范.md",
+    "culturePlan": "docs/YYC3-音乐播放器-YYC3文化带入规划.md",
     "promptLoop": "docs/YYC3-音乐播放器-全链路提示词闭环/README.md",
     "logoSpec": "docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md",
     "opsManual": "docs/YYC3-音乐播放器-运维手册.md",

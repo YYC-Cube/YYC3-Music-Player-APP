@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "cultureId": "yyc3-culture-kit",
+  "version": "1.0.0",
+  "description": "YYC³ 文化要素与带入规范（模板库随附）— 品牌写法、官方标语、五高五标五化五维、产品口号与各端带入边界",
+  "brand": {
+    "main": "YYC³",
+    "legal": "YanYuCloudCube™（YYC³）",
+    "ascii": "YYC3",
+    "team": "YYC³ Team",
+    "email": "admin@0379.email",
+    "copyrightYear": 2026,
+    "copyright": "© 2026 YanYuCloudCube™（YYC³）"
+  },
+  "slogans": {
+    "zh1": "言启象限 | 语枢未来",
+    "en1": "Words Initiate Quadrants, Language Serves as Core for Future",
+    "zh2": "万象归元于云枢 | 深栈智启新纪元",
+    "en2": "All things converge in cloud pivot; Deep stacks ignite a new era of intelligence"
+  },
+  "coreMechanisms": {
+    "fiveHigh": ["高可用", "高性能", "高安全", "高扩展", "高智能"],
+    "fiveStandard": ["标准化", "规范化", "自动化", "可视化", "智能化"],
+    "fiveTransformation": ["流程化", "数字化", "生态化", "工具化", "服务化"],
+    "fiveDimension": ["时间维", "空间维", "属性维", "事件维", "关联维"]
+  },
+  "aiFamily": {
+    "useScope": "AI 协作与团队内部文档/提示词（非必需产品 UI 文案）",
+    "motto": "人从众曌众从人",
+    "familyPrecept": "亦师亦友亦伯乐，一言一语一协同",
+    "mission": "以AI为魂，以流程为骨，以规范为脉，以情感为血"
+  },
+  "product": {
+    "brand": "MoYu",
+    "brandEtymology": "墨语 / 默语：本地、私密、个人声音空间",
+    "tagline": "声音开启。世界静音。",
+    "subheadline": "你的音乐，由你做主。",
+    "promise": "本地优先 · 零上传 · 零追踪 · 无需账号",
+    "engineeringNamespace": "yyc3"
+  },
+  "writingRules": {
+    "prose": "YYC³",
+    "pathsAndIds": "YYC3",
+    "prohibited": [
+      { "value": "YYC3", "context": "正文/标题（应写 YYC³）" },
+      { "value": "YYC³", "context": "路径/文件名/包名/代码标识（应写 YYC3）" },
+      {
+        "value": "YanYuCloudCube 02",
+        "context": "任何位置（禁止带序号/后缀的品牌变体）"
+      }
+    ]
+  },
+  "channelBoundaries": {
+    "docs": "标头标尾必含官方中英文标语；正文以 YYC³ 书写，路径 ASCII YYC3",
+    "readme": "顶部品牌标头 + 标语，底部品牌标尾；不堆叠无关徽章",
+    "appUi": "以 MoYu 产品品牌与产品口号为主；YYC³ 仅在关于/版权/页脚/首次启动等低干扰位置出现",
+    "nativeShells": "应用名/启动图/图标保持 MoYu 品牌；不在系统权限弹窗或商店标题堆叠集团口号",
+    "release": "版本台账/Release Notes 可附 YYC³ 标尾与五维验收摘要；不改变产物命名规则",
+    "templateLibrary": "模板库文档、脚手架标头与生成项目继承品牌写法、标语与版权主体；可一键替换品牌字段",
+    "hub": "项目与模板条目保留 YYC3 命名与 YYC³ 文化标签，作为全景索引元数据"
+  },
+  "docs": {
+    "namingGuide": "docs/YYC3-音乐播放器-全端命名指导规范.md",
+    "culturePlan": "docs/YYC3-音乐播放器-YYC3文化带入规划.md"
+  }
+}

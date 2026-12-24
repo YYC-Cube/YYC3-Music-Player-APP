@@ -85,6 +85,7 @@ const requiredPaths = [
   "public/offline.html",
   "public/thumbnail.png",
   "templates/library.json",
+  "templates/culture.json",
   "scripts/template-info.mjs",
   "scripts/init-template.mjs",
   "scripts/verify-template.mjs",
@@ -95,6 +96,8 @@ const requiredPaths = [
   "docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md",
   "docs/YYC3-音乐播放器-模板库-多端模板矩阵.md",
   "docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md",
+  "docs/YYC3-音乐播放器-全端命名指导规范.md",
+  "docs/YYC3-音乐播放器-YYC3文化带入规划.md",
   "docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md",
   "docs/YYC3-音乐播放器-运维手册.md",
   "docs/YYC3-音乐播放器-安装包生产-落地手册.md",
@@ -795,6 +798,8 @@ check(
       "templateLibrary",
       "templateManual",
       "platformDesign",
+      "namingGuide",
+      "culturePlan",
       "promptSystem",
     ].every((key) => libraryDocPaths.includes(manifest?.docs?.[key])),
   "模板库文档索引全部可达并与 manifest.docs 对齐",
@@ -809,6 +814,130 @@ check(
     Boolean(pkg?.scripts?.["template:info"]),
   "模板库预设/变量/命令完整（full-multiplatform + 5 参数 + template:info）",
   "模板库预设、初始化变量或命令声明不完整",
+)
+
+// ── 5.6 命名规范与文化要素门禁 ────────────────────────────────────────────
+const kebabCase = (value) =>
+  typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+let culture = null
+const cultureRaw = read("templates/culture.json")
+if (cultureRaw) {
+  try {
+    culture = JSON.parse(cultureRaw)
+  } catch (error) {
+    fail(`templates/culture.json 解析失败：${error.message}`)
+  }
+}
+check(
+  manifest?.cultureKit === "templates/culture.json" &&
+    library?.cultureKit === "templates/culture.json" &&
+    culture?.schemaVersion === 1,
+  "文化要素包 templates/culture.json 就绪并被 manifest/library 引用",
+  "templates/culture.json 缺失或未在 manifest/library 中登记",
+)
+check(
+  culture?.brand?.main === "YYC³" &&
+    culture?.brand?.ascii === "YYC3" &&
+    String(culture?.brand?.legal ?? "").includes("YanYuCloudCube™") &&
+    culture?.brand?.team === "YYC³ Team" &&
+    culture?.brand?.email === "admin@0379.email",
+  "文化包品牌写法符合标规（YYC³ 正文 / YYC3 ASCII / YanYuCloudCube™ / YYC³ Team）",
+  "文化包品牌字段与《标头标尾》/《命名规范》不一致",
+)
+check(
+  culture?.slogans?.zh1 === "言启象限 | 语枢未来" &&
+    culture?.slogans?.en1 ===
+      "Words Initiate Quadrants, Language Serves as Core for Future" &&
+    culture?.slogans?.zh2 === "万象归元于云枢 | 深栈智启新纪元" &&
+    culture?.slogans?.en2 ===
+      "All things converge in cloud pivot; Deep stacks ignite a new era of intelligence",
+  "文化包中英文标语与《标头标尾》完全一致",
+  "文化包标语与《标头标尾》不一致",
+)
+check(
+  ["fiveHigh", "fiveStandard", "fiveTransformation", "fiveDimension"].every(
+    (key) =>
+      Array.isArray(culture?.coreMechanisms?.[key]) &&
+      culture.coreMechanisms[key].length === 5,
+  ),
+  "文化包五高/五标/五化/五维机制各 5 项齐全",
+  "文化包核心机制缺失或数量不为 5",
+)
+check(
+  culture?.product?.brand === appName &&
+    culture?.product?.engineeringNamespace === "yyc3" &&
+    Boolean(culture?.product?.tagline),
+  `文化包产品品牌/口号与 manifest 品牌一致（${appName} / yyc3）`,
+  "文化包 product 字段与 manifest 品牌或工程命名空间不一致",
+)
+check(
+  culture?.docs?.namingGuide === manifest?.docs?.namingGuide &&
+    culture?.docs?.culturePlan === manifest?.docs?.culturePlan &&
+    Object.values(culture?.docs ?? {}).every((rel) => exists(rel)),
+  "文化包命名/文化文档索引与 manifest.docs 对齐且文件存在",
+  "文化包 docs 索引与 manifest.docs 不一致或文档缺失",
+)
+check(
+  /^yyc3-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(packageName) &&
+    /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/.test(appId) &&
+    /^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
+      domain,
+    ),
+  `命名规范校验：package ${packageName}（yyc3-*）· appId ${appId}（反向域名）· domain ${domain}`,
+  `命名不合规：packageName=${packageName || "?"}，appId=${appId || "?"}，domain=${domain || "?"}`,
+)
+check(
+  kebabCase(manifest?.templateId) &&
+    kebabCase(library?.libraryId) &&
+    kebabCase(library?.canonicalTemplate?.templateId) &&
+    Object.keys(library?.platforms ?? {}).every(kebabCase) &&
+    Object.values(library?.platforms ?? {}).every((p) => kebabCase(p.id)) &&
+    Object.keys(library?.presets ?? {}).every(kebabCase) &&
+    Object.values(library?.platforms ?? {}).every(
+      (p) =>
+        Array.isArray(p.capabilities) &&
+        p.capabilities.length > 0 &&
+        p.capabilities.every(kebabCase),
+    ) &&
+    (library?.variables ?? []).every((v) => /^--[a-z][a-z0-9-]*$/.test(v.cli)),
+  "模板库 ID / 平台键与 ID / 预设键 / 能力键 / 变量 CLI 全量 kebab-case",
+  "模板库存在非 kebab-case 标识或非法变量 CLI",
+)
+const workflowFiles = readdirSync(join(root, ".github/workflows")).filter((f) =>
+  /\.ya?ml$/.test(f),
+)
+check(
+  workflowFiles.length >= 5 &&
+    workflowFiles.every((f) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.ya?ml$/.test(f)),
+  `工作流文件名 kebab-case（${workflowFiles.length} 个）`,
+  `存在非法工作流文件名：${workflowFiles.filter((f) => !/^[a-z0-9]+(?:-[a-z0-9]+)*\.ya?ml$/.test(f)).join("、")}`,
+)
+const componentFiles = readdirSync(join(root, "src/components")).filter((f) =>
+  f.endsWith(".tsx"),
+)
+const badComponents = componentFiles.filter(
+  (f) => f !== "ui.tsx" && !/^[A-Z][A-Za-z0-9]*\.tsx$/.test(f),
+)
+const hookFiles = readdirSync(join(root, "src/components")).filter((f) =>
+  /^use.*\.ts$/.test(f),
+)
+const scriptFiles = readdirSync(join(root, "scripts")).filter((f) =>
+  /\.(mjs|sh)$/.test(f),
+)
+check(
+  badComponents.length === 0 &&
+    hookFiles.every((f) => /^use[A-Z][A-Za-z0-9]*\.ts$/.test(f)) &&
+    scriptFiles.every((f) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.(mjs|sh)$/.test(f)),
+  "源码命名规范：组件 PascalCase / Hook useXxx.ts / 脚本 kebab-case（ui.tsx 已登记豁免）",
+  `源码命名异常：${badComponents.join("、") || "hook/script naming"}`,
+)
+check(
+  (cargo.match(/^name = "([^"]+)"$/m)?.[1] ?? "") === "moyu-desktop" ||
+    /^yyc3-[a-z0-9-]+-desktop$/.test(
+      cargo.match(/^name = "([^"]+)"$/m)?.[1] ?? "",
+    ),
+  "桌面 crate 命名遵循 yyc3-*-desktop（当前 moyu-desktop 已登记豁免）",
+  "桌面 crate 名称不符合命名规范且未登记豁免",
 )
 
 // ── 6. 工程不变量与安全边界 ───────────────────────────────────────────────
@@ -1008,6 +1137,15 @@ walkDocs(join(root, "docs"))
 const docIssues = []
 for (const full of allDocs) {
   const rel = relative(root, full)
+  const docName = rel.split(/[\\/]/).pop() ?? ""
+  if (docName.includes("YYC³")) {
+    docIssues.push(`${rel}：文件名不得包含上标 YYC³（应使用 ASCII YYC3）`)
+  } else if (
+    docName !== "README.md" &&
+    !/^(?:YYC3-|\d{2}-|\d{4}-\d{2}-\d{2}-)/.test(docName)
+  ) {
+    docIssues.push(`${rel}：文档命名不符合 YYC3- / 序号 / 日期前缀规范`)
+  }
   const content = readFileSync(full, "utf8").replace(/\r\n/g, "\n")
   const fm = content.match(/^---\n([\s\S]*?)\n---\n/)
   if (!fm) docIssues.push(`${rel}：缺少 frontmatter`)

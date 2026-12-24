@@ -21,6 +21,7 @@ const pngInfo = (rel: string) => {
 type Manifest = {
   brand: { name: string; packageName: string; appId: string; domain: string }
   templateLibrary: string
+  cultureKit: string
   targets: Record<string, { status: string; workflow?: string }>
   docs: Record<string, string>
   scripts: Record<string, unknown>
@@ -54,6 +55,7 @@ describe("模板库目录（templates/library.json）", () => {
   it("声明五端 ready 且与 template.manifest.json 一致", () => {
     expect(library.schemaVersion).toBe(1)
     expect(manifest.templateLibrary).toBe("templates/library.json")
+    expect(manifest.cultureKit).toBe("templates/culture.json")
     const platforms = Object.keys(library.platforms).sort()
     expect(platforms).toEqual(["android", "desktop", "ios", "pwa", "web"])
     for (const key of platforms) {
@@ -88,6 +90,8 @@ describe("模板库目录（templates/library.json）", () => {
       "templateLibrary",
       "templateManual",
       "platformDesign",
+      "namingGuide",
+      "culturePlan",
       "promptSystem",
       "logoSpec",
       "opsManual",
@@ -95,6 +99,67 @@ describe("模板库目录（templates/library.json）", () => {
     ]) {
       expect(libraryDocPaths).toContain(manifest.docs[key])
     }
+  })
+})
+
+describe("命名规范与文化包", () => {
+  const culture = readJson<{
+    brand: {
+      main: string
+      ascii: string
+      legal: string
+      team: string
+      email: string
+    }
+    slogans: { zh1: string; en1: string; zh2: string; en2: string }
+    coreMechanisms: Record<string, string[]>
+    product: {
+      brand: string
+      tagline: string
+      engineeringNamespace: string
+    }
+    docs: { namingGuide: string; culturePlan: string }
+  }>("templates/culture.json")
+
+  it("文化包品牌/标语/机制与团队标规一致", () => {
+    expect(culture.brand.main).toBe("YYC³")
+    expect(culture.brand.ascii).toBe("YYC3")
+    expect(culture.brand.legal).toContain("YanYuCloudCube™")
+    expect(culture.brand.team).toBe("YYC³ Team")
+    expect(culture.brand.email).toBe("admin@0379.email")
+    expect(culture.slogans).toEqual({
+      zh1: "言启象限 | 语枢未来",
+      en1: "Words Initiate Quadrants, Language Serves as Core for Future",
+      zh2: "万象归元于云枢 | 深栈智启新纪元",
+      en2: "All things converge in cloud pivot; Deep stacks ignite a new era of intelligence",
+    })
+    for (const key of [
+      "fiveHigh",
+      "fiveStandard",
+      "fiveTransformation",
+      "fiveDimension",
+    ]) {
+      expect(culture.coreMechanisms[key]).toHaveLength(5)
+    }
+    expect(culture.product.brand).toBe(manifest.brand.name)
+    expect(culture.product.engineeringNamespace).toBe("yyc3")
+    expect(culture.product.tagline).toBeTruthy()
+    for (const rel of Object.values(culture.docs)) {
+      expect(existsSync(resolve(root, rel)), rel).toBe(true)
+    }
+  })
+
+  it("命名规范文档与豁免标识保持一致", () => {
+    const namingDoc = read(culture.docs.namingGuide)
+    expect(namingDoc).toContain("YYC³")
+    expect(namingDoc).toContain("YYC3")
+    expect(namingDoc).toContain("aura")
+    expect(namingDoc).toContain("useMoYu")
+    expect(namingDoc).toContain(manifest.brand.appId)
+    expect(manifest.brand.packageName).toMatch(/^yyc3-[a-z0-9-]+$/)
+    expect(manifest.brand.appId).toMatch(
+      /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/,
+    )
   })
 })
 
@@ -232,6 +297,19 @@ describe("桌面端（Tauri 2）", () => {
     expect(read("src/native/bridge.ts")).toContain("__TAURI_INTERNALS__")
     expect(read("src/native/bridge.ts")).toContain("isDesktopApp")
     expect(read("src/pwa.ts")).toContain("isEmbeddedShell")
+  })
+
+  it("应用显示名在五端配置中一致", () => {
+    expect(read("capacitor.config.ts")).toContain(
+      `appName: "${manifest.brand.name}"`,
+    )
+    expect(read("android/app/src/main/res/values/strings.xml")).toContain(
+      `<string name="app_name">${manifest.brand.name}</string>`,
+    )
+    expect(read("ios/App/App/Info.plist")).toContain(
+      `<string>${manifest.brand.name}</string>`,
+    )
+    expect(tauri.productName).toBe(manifest.brand.name)
   })
 
   it("桌面图标集为真实 PNG / ICNS / ICO 资产", () => {

@@ -59,7 +59,7 @@ pnpm run template:verify        # 模板库 + 全端工程体检
 | Web | static-spa · hash-routing · strict-csp · indexeddb-local-first · zero-upload |
 | PWA | web-manifest · service-worker · offline-shell · install-prompt · cache-ignore-vary |
 | Android | capacitor-8 · mode-b-local-bundle · bridge-single-entry · back-button-routing · statusbar-theme-sync · apk-debug-release |
-| iOS | capacitor-8 · swift-package-manager · wkwebview · mode-b-local-bundle · app-store-4.2-mitigation · safe-area · statusbar-theme-sync · idevice-unsigned-build |
+| iOS | capacitor-8 · swift-package-manager · wkwebview · mode-b-local-bundle · app-store-42-mitigation · safe-area · statusbar-theme-sync · idevice-unsigned-build |
 | Desktop | tauri-2 · reuse-vite-dist · webkit-webview · strict-csp-plus-ipc · core-default-capability-only · no-network-plugin · local-first-indexeddb |
 
 ## 四、模板预设组合（Presets）

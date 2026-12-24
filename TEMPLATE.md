@@ -31,6 +31,8 @@ complexity: intermediate
 - 模板库矩阵文档：[`docs/YYC3-音乐播放器-模板库-多端模板矩阵.md`](./docs/YYC3-音乐播放器-模板库-多端模板矩阵.md)
 - 深度使用手册：[`docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md`](./docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md)
 - iOS/桌面端设计规范：[`docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](./docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md)
+- 全端命名指导规范：[`docs/YYC3-音乐播放器-全端命名指导规范.md`](./docs/YYC3-音乐播放器-全端命名指导规范.md)
+- YYC³ 文化带入规划：[`docs/YYC3-音乐播放器-YYC3文化带入规划.md`](./docs/YYC3-音乐播放器-YYC3文化带入规划.md) + 文化要素包 [`templates/culture.json`](./templates/culture.json)
 - 文档总索引：[`docs/README.md`](./docs/README.md)
 
 ## 1. 模板包含什么
@@ -45,7 +47,8 @@ complexity: intermediate
 | CI/CD | `ci.yml`、`deploy-pages.yml`、`android-apk.yml`、`ios-build.yml`、`desktop-build.yml` | ✅ 现成可用 |
 | 版本锚点 | `VERSION_ANCHOR.yaml`（Web ↔ Android ↔ iOS ↔ Desktop 四处版本/构建号绑定） | ✅ 现成可用 |
 | 品牌资产 | `public/yyc3-icons/` 全端 Logo 源 + iOS 1024 图标/2732 启动图 + 桌面 Tauri 图标集 | ✅ 现成可用 |
-| 模板库目录 | `templates/library.json`（平台矩阵/能力/预设/变量/门禁）+ `template:info` | ✅ 现成可用 |
+| 模板库目录 | `templates/library.json`（平台矩阵/能力/预设/变量/门禁）+ `templates/culture.json`（品牌/标语/文化边界）+ `template:info` | ✅ 现成可用 |
+| 命名与文化 | 全端命名指导规范 + YYC³ 文化带入规划 + 自动化命名/文化门禁 | ✅ 现成可用 |
 | 提示词闭环 | `docs/YYC3-音乐播放器-全链路提示词闭环/`（总纲 + 00–08 阶段） | ✅ 现成可用 |
 | 模板工具 | `scripts/init-template.mjs`、`scripts/verify-template.mjs`、`scripts/template-info.mjs`、`.oxfmtrc.json` | ✅ 现成可用 |
 | 格式门禁 | `oxfmt 0.84` + `pnpm run format:check`（CI/Pages 已接入） | ✅ 现成可用 |

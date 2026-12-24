@@ -380,6 +380,9 @@ YYC3-Music-Player-APP/
 | [templates/library.json](templates/library.json) | 模板库目录（Web/PWA/Android/iOS/Desktop 能力、预设、变量、门禁） |
 | [docs/YYC3-音乐播放器-模板库-多端模板矩阵.md](docs/YYC3-音乐播放器-模板库-多端模板矩阵.md) | 模板库五端矩阵、能力清单、预设与验收 |
 | [docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md](docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md) | iOS（Capacitor 8 SPM）与桌面端（Tauri 2）设计规范与测试矩阵 |
+| [docs/YYC3-音乐播放器-全端命名指导规范.md](docs/YYC3-音乐播放器-全端命名指导规范.md) | 全端命名指导：品牌双轨写法、五端工程/代码/文档/模板库命名矩阵与豁免清单 |
+| [docs/YYC3-音乐播放器-YYC3文化带入规划.md](docs/YYC3-音乐播放器-YYC3文化带入规划.md) | YYC³ 文化带入规划：标语/五高五标五化五维/文案库/分阶段路线/KPI |
+| [templates/culture.json](templates/culture.json) | 模板库文化要素包（品牌/标语/机制/产品口号/渠道边界） |
 | [docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md](docs/YYC3-音乐播放器-项目记录-压缩检索与需求总结.md) | 项目记录压缩、需求台账与关键不变量 |
 | [docs/YYC3-音乐播放器-全链路提示词闭环/README.md](docs/YYC3-音乐播放器-全链路提示词闭环/README.md) | 全链路阶段提示词闭环（总纲 + 00–08 阶段） |
 | [docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md](docs/YYC3-音乐播放器-品牌-全端Logo资产引用规范.md) | 全端 Logo（yyc3-icons）引用矩阵与审计证据 |

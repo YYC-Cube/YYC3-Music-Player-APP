@@ -42,6 +42,9 @@ complexity: intermediate
 | 机器可读模板清单 | [`template.manifest.json`](../template.manifest.json) |
 | 模板库多端矩阵文档 | [`YYC3-音乐播放器-模板库-多端模板矩阵.md`](./YYC3-音乐播放器-模板库-多端模板矩阵.md) |
 | iOS 与桌面端设计规范 | [`YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md`](./YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md) |
+| 全端命名指导规范 | [`YYC3-音乐播放器-全端命名指导规范.md`](./YYC3-音乐播放器-全端命名指导规范.md) |
+| YYC³ 文化带入规划 | [`YYC3-音乐播放器-YYC3文化带入规划.md`](./YYC3-音乐播放器-YYC3文化带入规划.md) |
+| 文化要素包（模板库） | [`templates/culture.json`](../templates/culture.json) |
 | 文档总索引 | [`docs/README.md`](./README.md) |
 | 全端 Logo 引用规范 | [`YYC3-音乐播放器-品牌-全端Logo资产引用规范.md`](./YYC3-音乐播放器-品牌-全端Logo资产引用规范.md) |
 | 项目记录压缩与需求总结 | [`YYC3-音乐播放器-项目记录-压缩检索与需求总结.md`](./YYC3-音乐播放器-项目记录-压缩检索与需求总结.md) |
@@ -100,7 +103,7 @@ node scripts/init-template.mjs \
 | ---- | ---- | -------- | -------- |
 | `--app-name` | 是 | ≤ 40 字符；不含控制字符、引号、反斜杠、`< > &` | `capacitor.config.ts`、`strings.xml`、`vite.config.ts`、`README.md`、`src/**/*.{ts,tsx,css}` 中独立 `MoYu` 字样、iOS `Info.plist`（`CFBundleDisplayName`）、`src-tauri/tauri.conf.json`（`productName`/窗口标题/描述）、`template.manifest.json` |
 | `--app-id` | 是 | 小写反向域名（如 `com.yyc3.nebula`） | `capacitor.config.ts`、`android/app/build.gradle`、`strings.xml`、`MainActivity.java` 包声明与目录迁移、iOS `project.pbxproj`（`PRODUCT_BUNDLE_IDENTIFIER`）、`src-tauri/tauri.conf.json`（`identifier`）、`VERSION_ANCHOR.yaml`（android/ios/desktop）、`README.md`、`template.manifest.json` |
-| `--package-name` | 是 | 合法小写 npm 包名（如 `yyc3-nebula`） | `package.json` 的 `name`、`VERSION_ANCHOR.yaml` 的 `project`、`src-tauri/Cargo.toml`（crate 包名派生前缀）、`template.manifest.json` |
+| `--package-name` | 是 | `yyc3-` 前缀 kebab-case 包名（如 `yyc3-nebula`） | `package.json` 的 `name`、`VERSION_ANCHOR.yaml` 的 `project`、`src-tauri/Cargo.toml`（crate 包名派生前缀）、`template.manifest.json` |
 | `--domain` | 是 | 合法域名（转小写） | `public/CNAME`、`.github/workflows/ci.yml`、`.github/workflows/deploy-pages.yml`、`README.md`、`template.manifest.json` |
 | `--repository` | 否 | 仅字母/数字/`._-` | `README.md` 仓库名引用、`template.manifest.json` 的 `brand.repository` |
 | `--dry-run` | 否 | 只打印计划变更，不落盘 | — |

@@ -142,6 +142,8 @@ Secrets 清单（GitHub，仅签名/发布阶段需要）：Android `ANDROID_KEY
 | `docs/YYC3-音乐播放器-模板库-多端模板矩阵.md` | 模板库五端矩阵、能力、预设、变量与验收（`templates/library.json`） |
 | `docs/YYC3-音乐播放器-模板仓-多端生产包模板使用手册.md` | 模板初始化、体检、发布与升级 |
 | `docs/YYC3-音乐播放器-多端平台设计规范-iOS与桌面端.md` | iOS（Capacitor 8 SPM）与桌面端（Tauri 2）设计/资产/安全/测试 |
+| `docs/YYC3-音乐播放器-全端命名指导规范.md` | 全端命名指导、品牌写法双轨、模板库命名与豁免清单 |
+| `docs/YYC3-音乐播放器-YYC3文化带入规划.md` | YYC³ 文化带入规划、标语/文案库/分阶段路线/KPI |
 | `docs/reports/2026-12-24-全维度扫描覆盖报告.md` | 9 维度扫描覆盖与整改证据 |
 | `docs/reports/2026-12-24-生产闭环收尾报告.md` | 5 项残余边界关闭证据（CSP/Android/oxfmt/Template/Mimosa） |
 | `docs/reports/2026-12-24-多端生产落地-iOS与桌面端及模板库报告.md` | iOS/Desktop 落地、构建实测、模板库完成度证据 |

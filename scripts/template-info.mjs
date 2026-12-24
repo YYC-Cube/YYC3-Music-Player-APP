@@ -44,6 +44,11 @@ if (asJson) {
         ),
         presets: library.presets,
         variables: library.variables,
+        culture: {
+          kit: library.cultureKit ?? null,
+          namingGuide: library.docs?.namingGuide ?? null,
+          culturePlan: library.docs?.culturePlan ?? null,
+        },
       },
       null,
       2,
@@ -59,6 +64,12 @@ console.log(
 if (manifest?.brand) {
   console.log(
     `Brand: ${manifest.brand.name} · ${manifest.brand.packageName} · ${manifest.brand.appId} · ${manifest.brand.domain}`,
+  )
+}
+if (library.cultureKit) {
+  console.log(`Culture: ${library.cultureKit}`)
+  console.log(
+    `Docs: ${library.docs?.namingGuide ?? "—"} · ${library.docs?.culturePlan ?? "—"}`,
   )
 }
 
