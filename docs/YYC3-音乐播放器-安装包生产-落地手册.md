@@ -118,6 +118,8 @@ keyPassword=***
 
 ## 5. 版本管理与发版（标规 §5.8）
 
+**版本库拓扑**（2026-12-24 起）：`origin` = **Gitea 主源**（`http://192.168.3.45:8026/yyc3/YYC3-Music-Player-APP.git`，本地 NAS）；`github` = 镜像（`git@github.com:YYC-Cube/YYC3-Music-Player-APP.git`，承载 GitHub Pages `my-music.yyc3.cn` 与 CI）。推送纪律：`git push origin main && git push github main` 双推，主源为准。
+
 发版流程（任何一步缺失即中止）：
 
 1. 更新 `package.json` `version` 与 `VERSION_ANCHOR.yaml`（web ↔ android 一一对应）；
