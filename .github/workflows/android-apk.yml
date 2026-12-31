@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   apk:
+    if: github.server_url == 'https://github.com'
     name: Capacitor 模式 B · APK 构建
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -67,20 +68,21 @@ jobs:
         run: ./gradlew assembleRelease
 
       - name: Archive debug APK
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: MoYu-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
 
       - name: Archive release APK
-        if: github.ref_type == 'tag'
+        if: (github.ref_type == 'tag') && github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: MoYu-release-apk
           path: android/app/build/outputs/apk/release/*.apk
 
       - name: Archive release mapping (R8 崩溃堆栈回译)
-        if: github.ref_type == 'tag'
+        if: (github.ref_type == 'tag') && github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: MoYu-release-mapping

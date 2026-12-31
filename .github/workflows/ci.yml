@@ -61,6 +61,7 @@ jobs:
         run: pnpm run template:verify
 
       - name: Upload build artifact
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: dist
@@ -69,6 +70,7 @@ jobs:
           if-no-files-found: error
 
   browser-test:
+    if: github.server_url == 'https://github.com'
     name: Browser tests (Playwright · Chromium)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -122,7 +124,7 @@ jobs:
           pnpm run test:browser
 
       - name: Upload Playwright report on failure
-        if: failure()
+        if: (failure()) && github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
