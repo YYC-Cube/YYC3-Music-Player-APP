@@ -27,6 +27,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.server_url == 'https://github.com'
     name: Build · 质量门禁与 Pages 产物
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -85,6 +86,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.server_url == 'https://github.com'
     name: Deploy · GitHub Pages
     needs: build
     runs-on: ubuntu-latest

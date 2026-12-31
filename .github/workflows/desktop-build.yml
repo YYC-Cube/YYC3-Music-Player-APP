@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   desktop:
+    if: github.server_url == 'https://github.com'
     name: Tauri 2 · ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -62,6 +63,7 @@ jobs:
         run: pnpm run desktop:build
 
       - name: Archive desktop bundles
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: moyu-desktop-${{ matrix.os }}

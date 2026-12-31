@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   ios:
+    if: github.server_url == 'https://github.com'
     name: Capacitor iOS · SPM · 模拟器与设备构建
     runs-on: macos-latest
     timeout-minutes: 45
@@ -50,6 +51,7 @@ jobs:
         run: pnpm run ios:release
 
       - name: Archive unsigned iOS artifacts
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: ios-unsigned-apps
